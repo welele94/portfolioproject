@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { createFountain } from './fountain.js';
+import { createPeople } from './people.js';
 import { createHelpTerminal } from './help-terminal.js';
 import { createNextSeatDemo } from './nextseat-demo.js';
 import { dutchFacade, dutchRow } from './architecture.js';
@@ -232,6 +233,7 @@ label('DACHSER',0,10.65,-56,42);
 // Centro Tecnológico: paredes reais com abertura transitável, quatro quadros
 // interativos e teto separado, sem o antigo bloco maciço.
 const projectsHall=createProjectsHall({scene,obstacles});
+const campusPeople=createPeople({scene,obstacles});
 billboard('Galeria de Projetos',8,-5);
 billboard('Centro Tecnológico',10,3);
 billboard('One more thing...',5,25);
@@ -731,6 +733,7 @@ renderer.setAnimationLoop(()=>{
   const playerPosition=navigation.getPlayerPosition();
   projectsHall.update(dt,playerPosition,navigation.getMode(),camera);
   interiors.update(dt,playerPosition,navigation.getMode());
+  campusPeople.update(dt,playerPosition,camera,navigation.getMode());
   interactionTick+=dt;
   if(interactionTick>=.10){interactionTick=0;cachedAction=getInteraction();}
   const action=cachedAction;
