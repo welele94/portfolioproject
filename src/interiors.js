@@ -292,9 +292,9 @@ export function createInteriors({scene,obstacles}){
       box(2.85,3.65,.085,X,2.02,-12.79,dock);
       for(let j=1;j<8;j++)box(2.84,.045,.02,X,.35+j*.44,-12.735,dark);
     }
-    // Two forklifts on independent straight working lanes, facing the direction of travel.
-    // Local Z=8.5 stays clear of staging (Z=5.1) and the southern wall (Z=13).
-    function forklift(start,end,phase){
+    // Forklifts work inside two longitudinal rack aisles, with loading stations at both ends.
+    function forklift(aisle,phase){
+      const start=-8.9,end=7.1;
       const vehicle=new THREE.Group();r.group.add(vehicle);
       const parts=[],wheels=[];
       function piece(W,H,D,X,Y,Z,M,parent=vehicle){const o=box(W,H,D,X,Y,Z,M,false,parent);o.userData.noBatch=true;parts.push(o);return o;}
@@ -315,7 +315,7 @@ export function createInteriors({scene,obstacles}){
       piece(.15,.16,.15,0,2.49,.33,beaconMat);
       for(const side of [-1,1])piece(.10,.10,.045,side*.37,.83,-.79,new THREE.MeshBasicMaterial({color:0xfff0cc}));
       // One real pallet per work cell, moved continuously between two marked stations.
-      const laneZ=8.75,reach=1.38,mid=(start+end)/2;
+      const laneX=aisle,reach=1.38,mid=-1.5;
       const pallet=new THREE.Group();r.group.add(pallet);
       const palletWood=mat(0xc49359);
       function cargoPiece(w,h,d,x,y,z,material){const o=box(w,h,d,x,y,z,material,false,pallet);o.userData.noBatch=true;return o;}
@@ -326,12 +326,12 @@ export function createInteriors({scene,obstacles}){
       for(const x of [-.30,.30])cargoPiece(.045,.75,.88,x,.60,0,white);
       const left=start-reach,right=end+reach;
       for(const sx of [left,right]){
-        box(1.55,.012,1.55,sx,.178,laneZ,stripe);
-        box(1.37,.014,1.37,sx,.187,laneZ,industrialFloor);
+        box(1.55,.012,1.55,laneX,.178,sx,stripe);
+        box(1.37,.014,1.37,laneX,.187,sx,industrialFloor);
       }
       const collider={type:'oriented',x:0,z:0,w:1.30,d:2.86,angle:0};obstacles.push(collider);
-      const cargoCollider={type:'box',x:left,z:-56+laneZ,w:1.10,d:1.0};obstacles.push(cargoCollider);
-      const L=Math.PI/2,R=-Math.PI/2,H=.38;
+      const cargoCollider={type:'box',x:laneX,z:-56+left,w:1.10,d:1.0};obstacles.push(cargoCollider);
+      const L=0,R=Math.PI,H=.38;
       // Each keyframe specifies vehicle x, yaw, fork lift, pallet attachment and station.
       // Reverse away from a pallet, turn only at the clear central point, then approach.
       const frames=[
@@ -352,25 +352,25 @@ export function createInteriors({scene,obstacles}){
         return {x:a[1]+(b[1]-a[1])*s,yaw:a[2]+(b[2]-a[2])*s,lift:a[3]+(b[3]-a[3])*s,loaded,station:a[5]};
       }
       function sync(q){
-        vehicle.position.set(q.x,0,laneZ);vehicle.rotation.y=q.yaw;forks.position.y=q.lift;
+        vehicle.position.set(laneX,0,q.x);vehicle.rotation.y=q.yaw;forks.position.y=q.lift;
         const sn=Math.sin(q.yaw),co=Math.cos(q.yaw);
-        Object.assign(collider,{x:q.x-.48*sn,z:-56+laneZ-.48*co,angle:q.yaw});
-        const px=q.loaded?q.x-reach*sn:q.station,pz=q.loaded?laneZ-reach*co:laneZ;
+        Object.assign(collider,{x:laneX-.48*sn,z:-56+q.x-.48*co,angle:q.yaw});
+        const px=q.loaded?laneX-reach*sn:laneX,pz=q.loaded?q.x-reach*co:q.station;
         pallet.position.set(px,.20+q.lift*(q.loaded?1:0),pz);
-        pallet.rotation.y=q.loaded?q.yaw:Math.PI/2;
+        pallet.rotation.y=q.loaded?q.yaw:0;
         Object.assign(cargoCollider,{x:px,z:-56+pz,w:1.12,d:1.12});
       }
       sync(pose(t));
       movingVehicles.push((dt,p,mode)=>{
-        if(mode==='first'&&Math.hypot(p.x-vehicle.position.x,p.z+56-laneZ)>55)return;
+        if(mode==='first'&&Math.hypot(p.x-laneX,p.z+56-vehicle.position.z)>55)return;
         const q=pose(t+dt);
-        if(Math.hypot(p.x-q.x,p.z+56-laneZ)<2.55||Math.hypot(p.x-vehicle.position.x,p.z+56-laneZ)<2.55){beaconMat.color.setHex(0xff5020);return;}
+        if(Math.hypot(p.x-laneX,p.z+56-q.x)<2.55||Math.hypot(p.x-laneX,p.z+56-vehicle.position.z)<2.55){beaconMat.color.setHex(0xff5020);return;}
         t+=dt;const travel=previousX===null?0:q.x-previousX;previousX=q.x;sync(q);
-        for(const wheel of wheels)wheel.rotation.x+=(-travel*Math.sin(q.yaw))/.25;
+        for(const wheel of wheels)wheel.rotation.x+=(-travel*Math.cos(q.yaw))/.25;
         beaconMat.color.setHex(Math.sin(t*7)>0?0xffbe38:0x9e5914);
       });
     }
-    forklift(-21,-13,0);forklift(-3,6,9);
+    forklift(-19,0);forklift(-7,9);
     // Receção, open space e zona técnica, à escala humana.
     const extraStart=r.group.children.length;
     function signAt(text,X,Y,Z,W=2.5,H=.5,rot=0){

@@ -198,11 +198,14 @@ walkCurve([[-13.7,-26],[-15,-26.3],[-15,-27]],1.8);
 walkCurve([[0,-23],[8,-23],[15,-24],[21,-25],[21,-28]],2.3);
 // Fonte: diâmetro 5 m; borda a 0.50 m, água pouco abaixo.
 addCircleObstacle(0,15,2.55);
-const fountainBase=new THREE.Mesh(new THREE.CylinderGeometry(2.5,2.55,HUMAN.fountainRimHeight,32),white);
-fountainBase.position.set(0,HUMAN.fountainRimHeight/2,15);fountainBase.castShadow=true;scene.add(fountainBase);
-const fountainWater=new THREE.Mesh(new THREE.CylinderGeometry(2.12,2.12,.05,32),water);
-fountainWater.position.set(0,HUMAN.fountainRimHeight-.07,15);scene.add(fountainWater);
-const fountainAnimation=createFountain(scene,0,15,HUMAN.fountainRimHeight-.045);
+// Hollow stone basin: bottom below the water, rim only around the perimeter.
+const basinProfile=[new THREE.Vector2(2.55,.14),new THREE.Vector2(2.55,.46),new THREE.Vector2(2.48,.55),new THREE.Vector2(2.23,.55),new THREE.Vector2(2.18,.43),new THREE.Vector2(2.18,.20)];
+const fountainBase=new THREE.Mesh(new THREE.LatheGeometry(basinProfile,64),white);
+fountainBase.material=white.clone();fountainBase.material.side=THREE.DoubleSide;fountainBase.position.z=15;fountainBase.castShadow=true;scene.add(fountainBase);
+const basinBottom=new THREE.Mesh(new THREE.CylinderGeometry(2.48,2.48,.08,64),white);basinBottom.position.set(0,.18,15);scene.add(basinBottom);
+const fountainWater=new THREE.Mesh(new THREE.CircleGeometry(2.20,64),new THREE.MeshStandardMaterial({color:0x249ac5,roughness:.22,metalness:.18}));fountainWater.rotation.x=-Math.PI/2;fountainWater.position.set(0,.39,15);scene.add(fountainWater);
+const nozzle=new THREE.Mesh(new THREE.CylinderGeometry(.13,.21,.23,24),dark);nozzle.position.set(0,.40,15);scene.add(nozzle);
+const fountainAnimation=createFountain(scene,0,15,.395);
 for(const [x,z] of [[-5,8],[-4.5,22],[12,11],[15,19],[-5,30],[5,30]]) tree(x,z,.85);
 // Rest bays at the perimeter, leaving the plaza and main paths unobstructed.
 const benchWood=exteriorMaterial('wood','#a1805d'),benchMetal=mat('#39474b');
