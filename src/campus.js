@@ -204,17 +204,22 @@ const fountainWater=new THREE.Mesh(new THREE.CylinderGeometry(2.12,2.12,.05,32),
 fountainWater.position.set(0,HUMAN.fountainRimHeight-.07,15);scene.add(fountainWater);
 const fountainAnimation=createFountain(scene,0,15,HUMAN.fountainRimHeight-.045);
 for(const [x,z] of [[-5,8],[-4.5,22],[12,11],[15,19],[-5,30],[5,30]]) tree(x,z,.85);
-// Bancos: assento a 45 cm (antes ~81 cm), 1.60 x 0.43 m.
-const benchWood=exteriorMaterial('wood','#a1805d');
-for(const [x,z] of [[-3.7,14],[3.7,16],[0,19.5],[-5,27]]) {
-  addBoxObstacle(x,z,HUMAN.benchLength,HUMAN.seatDepth);
-  const seatThickness=.10;
-  block(HUMAN.benchLength,seatThickness,HUMAN.seatDepth,x,HUMAN.seatHeight-seatThickness/2,z,benchWood);
-  for(const side of [-1,1]) block(.09,HUMAN.seatHeight-seatThickness,.09,x+side*.61,(HUMAN.seatHeight-seatThickness)/2,z,trunk);
-  const back=block(HUMAN.benchLength,.35,.08,x,.65,z-HUMAN.seatDepth/2+.04,benchWood);
-  back.rotation.x=-.12;
+// Rest bays at the perimeter, leaving the plaza and main paths unobstructed.
+const benchWood=exteriorMaterial('wood','#a1805d'),benchMetal=mat('#39474b');
+for(const [x,z,r] of [[-4.45,10.55,1.42],[6.15,15,1.42],[0,21.1,2.25]])pavedCircle(x,z,r);
+for(const [x,z] of [[-4.65,10.35],[6.35,15],[-1.10,21.55],[1.10,21.55]]){
+  const yaw=Math.atan2(-x,15-z);
+  const bench=new THREE.Group();bench.position.set(x,.15,z);bench.rotation.y=yaw;scene.add(bench);
+  obstacles.push({type:'oriented',x,z,w:1.6,d:.55,angle:yaw});
+  for(let k=0;k<4;k++)block(1.6,.055,.095,0,.42,-.15+k*.10,benchWood,bench);
+  for(const s of [-1,1]){
+    block(.075,.37,.38,s*.61,.185,0,benchMetal,bench);
+    block(.055,.48,.055,s*.61,.54,-.205,benchMetal,bench);
+    block(.075,.055,.34,s*.73,.61,0,benchMetal,bench);
+  }
+  for(let k=0;k<3;k++)block(1.6,.085,.045,0,.54+k*.105,-.205,benchWood,bench);
 }
-
+ 
 // Casa, UAb e Dachser: volumes transitáveis e mobiliário procedural.
 const interiors=createInteriors({scene,obstacles});
 label('CASA',-19,10.1,34,14);

@@ -314,29 +314,63 @@ export function createInteriors({scene,obstacles}){
       const beaconMat=new THREE.MeshBasicMaterial({color:0xffa629});
       piece(.15,.16,.15,0,2.49,.33,beaconMat);
       for(const side of [-1,1])piece(.10,.10,.045,side*.37,.83,-.79,new THREE.MeshBasicMaterial({color:0xfff0cc}));
-      // A rectangle accounts for the complete vehicle and its protruding forks.
-      const collider={type:'oriented',x:0,z:0,w:1.28,d:2.60,angle:0};obstacles.push(collider);
-      let t=phase,previousX=null;
-      function pose(time){const cycle=time%20;
-        // travel, stationary turn, return, stationary turn; smooth yaw at endpoints
-        if(cycle<8)return {x:start+(end-start)*cycle/8,yaw:-Math.PI/2,lift:0};
-        if(cycle<10)return {x:end,yaw:-Math.PI/2+Math.PI*(cycle-8)/2,lift:.32*Math.sin((cycle-8)*Math.PI/2)};
-        if(cycle<18)return {x:end-(end-start)*(cycle-10)/8,yaw:Math.PI/2,lift:0};
-        return {x:start,yaw:Math.PI/2+Math.PI*(cycle-18)/2,lift:.32*Math.sin((cycle-18)*Math.PI/2)};
+      // One real pallet per work cell, moved continuously between two marked stations.
+      const laneZ=8.75,reach=1.38,mid=(start+end)/2;
+      const pallet=new THREE.Group();r.group.add(pallet);
+      const palletWood=mat(0xc49359);
+      function cargoPiece(w,h,d,x,y,z,material){const o=box(w,h,d,x,y,z,material,false,pallet);o.userData.noBatch=true;return o;}
+      for(const z of [-.38,0,.38])cargoPiece(1.10,.055,.15,0,.025,z,palletWood);
+      for(const x of [-.43,0,.43])for(const z of [-.38,0,.38])cargoPiece(.12,.12,.13,x,.105,z,palletWood);
+      for(let j=0;j<5;j++)cargoPiece(1.10,.055,.17,0,.19,-.4+j*.20,palletWood);
+      cargoPiece(.98,.74,.87,0,.60,0,cardboard);
+      for(const x of [-.30,.30])cargoPiece(.045,.75,.88,x,.60,0,white);
+      const left=start-reach,right=end+reach;
+      for(const sx of [left,right]){
+        box(1.55,.012,1.55,sx,.178,laneZ,stripe);
+        box(1.37,.014,1.37,sx,.187,laneZ,industrialFloor);
       }
-      function sync(q){vehicle.position.set(q.x,0,8.75);vehicle.rotation.y=q.yaw;forks.position.y=q.lift;Object.assign(collider,{x:q.x-.48*Math.sin(q.yaw),z:-56+8.75-.48*Math.cos(q.yaw),angle:q.yaw});}
+      const collider={type:'oriented',x:0,z:0,w:1.30,d:2.86,angle:0};obstacles.push(collider);
+      const cargoCollider={type:'box',x:left,z:-56+laneZ,w:1.10,d:1.0};obstacles.push(cargoCollider);
+      const L=Math.PI/2,R=-Math.PI/2,H=.38;
+      // Each keyframe specifies vehicle x, yaw, fork lift, pallet attachment and station.
+      // Reverse away from a pallet, turn only at the clear central point, then approach.
+      const frames=[
+        [0,start+1.5,L,0,false,left],[2,start,L,0,false,left],
+        [3.4,start,L,H,true,left],[7,mid,L,H,true,left],[9,mid,R,H,true,left],
+        [13,end,R,H,true,left],[14.5,end,R,0,true,right],[14.6,end,R,0,false,right],
+        [16.4,end-1.5,R,0,false,right],[18,end,R,0,false,right],
+        [19.4,end,R,H,true,right],[23,mid,R,H,true,right],[25,mid,L,H,true,right],
+        [29,start,L,H,true,right],[30.5,start,L,0,true,left],[30.6,start,L,0,false,left],
+        [32.5,start+1.5,L,0,false,left]
+      ];
+      let t=phase,previousX=null;
+      function pose(time){
+        const cycle=time%32.5;let j=0;while(j<frames.length-2&&cycle>=frames[j+1][0])j++;
+        const a=frames[j],b=frames[j+1],u=(cycle-a[0])/(b[0]-a[0]),s=u*u*(3-2*u);
+        // Attach exactly when lifting begins; detach only after fully lowering.
+        const loaded=a[4]||(b[4]&&b[3]>a[3]);
+        return {x:a[1]+(b[1]-a[1])*s,yaw:a[2]+(b[2]-a[2])*s,lift:a[3]+(b[3]-a[3])*s,loaded,station:a[5]};
+      }
+      function sync(q){
+        vehicle.position.set(q.x,0,laneZ);vehicle.rotation.y=q.yaw;forks.position.y=q.lift;
+        const sn=Math.sin(q.yaw),co=Math.cos(q.yaw);
+        Object.assign(collider,{x:q.x-.48*sn,z:-56+laneZ-.48*co,angle:q.yaw});
+        const px=q.loaded?q.x-reach*sn:q.station,pz=q.loaded?laneZ-reach*co:laneZ;
+        pallet.position.set(px,.20+q.lift*(q.loaded?1:0),pz);
+        pallet.rotation.y=q.loaded?q.yaw:Math.PI/2;
+        Object.assign(cargoCollider,{x:px,z:-56+pz,w:1.12,d:1.12});
+      }
       sync(pose(t));
       movingVehicles.push((dt,p,mode)=>{
-        if(mode==='first'&&Math.hypot(p.x-vehicle.position.x,p.z+56-8.75)>55)return;
+        if(mode==='first'&&Math.hypot(p.x-vehicle.position.x,p.z+56-laneZ)>55)return;
         const q=pose(t+dt);
-        // Stop before a player can be struck, including while turning.
-        if(Math.hypot(p.x-q.x,p.z+56-8.75)<2.35||Math.hypot(p.x-vehicle.position.x,p.z+56-8.75)<2.35){beaconMat.color.setHex(0xff5020);return;}
+        if(Math.hypot(p.x-q.x,p.z+56-laneZ)<2.55||Math.hypot(p.x-vehicle.position.x,p.z+56-laneZ)<2.55){beaconMat.color.setHex(0xff5020);return;}
         t+=dt;const travel=previousX===null?0:q.x-previousX;previousX=q.x;sync(q);
-        for(const wheel of wheels)wheel.rotation.x+=Math.abs(travel)/.25;
+        for(const wheel of wheels)wheel.rotation.x+=(-travel*Math.sin(q.yaw))/.25;
         beaconMat.color.setHex(Math.sin(t*7)>0?0xffbe38:0x9e5914);
       });
     }
-    forklift(-21,-13,0);forklift(-3,6,5);
+    forklift(-21,-13,0);forklift(-3,6,9);
     // Receção, open space e zona técnica, à escala humana.
     const extraStart=r.group.children.length;
     function signAt(text,X,Y,Z,W=2.5,H=.5,rot=0){
