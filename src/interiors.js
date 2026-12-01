@@ -5,7 +5,7 @@ import { exteriorMaterial, interiorMaterial, metricBox } from './materials.js';
 
 // Modelação procedural dos interiores. Todas as dimensões em metros.
 export function createInteriors({scene,obstacles}){
-  const interactables=[],rooms=[],internalDoors=[];
+  const interactables=[],rooms=[],internalDoors=[],movingVehicles=[];
   const mat=(color)=>new THREE.MeshStandardMaterial({color,roughness:.78});
   const oak=mat(0xb78a58),dark=mat(0x303b48),white=mat(0xece9df),black=mat(0x151b21),steel=mat(0x687785),blue=mat(0x276ba5),yellow=mat(0xe7ae28),cardboard=mat(0xb38a5d),fabric=mat(0x708881);
   const lit=new THREE.MeshBasicMaterial({color:0xe9f3ff});
@@ -292,22 +292,51 @@ export function createInteriors({scene,obstacles}){
       box(2.85,3.65,.085,X,2.02,-12.79,dock);
       for(let j=1;j<8;j++)box(2.84,.045,.02,X,.35+j*.44,-12.735,dark);
     }
-    // Dois empilhadores estáticos, com garfos, rodas, mastro e cabine.
-    function forklift(X,Z){
-      box(1.03,.64,1.55,X,.62,Z,yellow,true);box(.88,.16,1.13,X,1.0,Z,black);
-      box(.44,.12,.43,X,1.11,Z,black);box(.44,.48,.12,X,1.32,Z-.18,black);
-      for(const a of [-1,1]){
-        for(const b of [-1,1]){
-          const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,.16,16),black);wheel.rotation.z=Math.PI/2;wheel.position.set(X+a*.53,.36,Z+b*.52);r.group.add(wheel);
-          box(.065,1.4,.065,X+a*.46,1.62,Z+b*.43,dark);
+    // Two forklifts on independent straight working lanes, facing the direction of travel.
+    // Local Z=8.5 stays clear of staging (Z=5.1) and the southern wall (Z=13).
+    function forklift(start,end,phase){
+      const vehicle=new THREE.Group();r.group.add(vehicle);
+      const parts=[],wheels=[];
+      function piece(W,H,D,X,Y,Z,M,parent=vehicle){const o=box(W,H,D,X,Y,Z,M,false,parent);o.userData.noBatch=true;parts.push(o);return o;}
+      piece(1.03,.64,1.55,0,.62,0,yellow);piece(.88,.16,1.13,0,1.0,0,black);
+      piece(.44,.12,.43,0,1.11,0,black);piece(.44,.48,.12,0,1.32,.18,black);
+      const forks=new THREE.Group();vehicle.add(forks);
+      for(const side of [-1,1]){
+        for(const z of [-.52,.52]){
+          const axle=new THREE.Group();axle.position.set(side*.53,.36,z);vehicle.add(axle);
+          const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,.16,16),black);wheel.rotation.z=Math.PI/2;axle.add(wheel);wheel.userData.noBatch=true;wheels.push(axle);
+          piece(.065,1.4,.065,side*.46,1.62,z*.83,dark);
         }
-        box(.08,1.95,.10,X+a*.35,1.30,Z-.87,steel);
-        box(.12,.08,.92,X+a*.30,.29,Z-1.28,steel);
+        piece(.08,1.95,.10,side*.35,1.30,-.87,steel);
+        piece(.12,.08,.92,side*.30,.29,-1.28,steel,forks);
       }
-      box(1.04,.10,1.15,X,2.36,Z,dark);box(.82,.09,.09,X,.85,Z-.87,steel);
-      obstacles.push({type:'box',x:X,z:-56+Z-1.15,w:.85,d:1.0});
+      piece(1.04,.10,1.15,0,2.36,0,dark);piece(.82,.09,.09,0,.85,-.87,steel,forks);
+      const beaconMat=new THREE.MeshBasicMaterial({color:0xffa629});
+      piece(.15,.16,.15,0,2.49,.33,beaconMat);
+      for(const side of [-1,1])piece(.10,.10,.045,side*.37,.83,-.79,new THREE.MeshBasicMaterial({color:0xfff0cc}));
+      // A rectangle accounts for the complete vehicle and its protruding forks.
+      const collider={type:'oriented',x:0,z:0,w:1.28,d:2.60,angle:0};obstacles.push(collider);
+      let t=phase,previousX=null;
+      function pose(time){const cycle=time%20;
+        // travel, stationary turn, return, stationary turn; smooth yaw at endpoints
+        if(cycle<8)return {x:start+(end-start)*cycle/8,yaw:-Math.PI/2,lift:0};
+        if(cycle<10)return {x:end,yaw:-Math.PI/2+Math.PI*(cycle-8)/2,lift:.32*Math.sin((cycle-8)*Math.PI/2)};
+        if(cycle<18)return {x:end-(end-start)*(cycle-10)/8,yaw:Math.PI/2,lift:0};
+        return {x:start,yaw:Math.PI/2+Math.PI*(cycle-18)/2,lift:.32*Math.sin((cycle-18)*Math.PI/2)};
+      }
+      function sync(q){vehicle.position.set(q.x,0,8.75);vehicle.rotation.y=q.yaw;forks.position.y=q.lift;Object.assign(collider,{x:q.x-.48*Math.sin(q.yaw),z:-56+8.75-.48*Math.cos(q.yaw),angle:q.yaw});}
+      sync(pose(t));
+      movingVehicles.push((dt,p,mode)=>{
+        if(mode==='first'&&Math.hypot(p.x-vehicle.position.x,p.z+56-8.75)>55)return;
+        const q=pose(t+dt);
+        // Stop before a player can be struck, including while turning.
+        if(Math.hypot(p.x-q.x,p.z+56-8.75)<2.35||Math.hypot(p.x-vehicle.position.x,p.z+56-8.75)<2.35){beaconMat.color.setHex(0xff5020);return;}
+        t+=dt;const travel=previousX===null?0:q.x-previousX;previousX=q.x;sync(q);
+        for(const wheel of wheels)wheel.rotation.x+=Math.abs(travel)/.25;
+        beaconMat.color.setHex(Math.sin(t*7)>0?0xffbe38:0x9e5914);
+      });
     }
-    forklift(-12,7.0);forklift(3,8.0);
+    forklift(-21,-13,0);forklift(-3,6,5);
     // Receção, open space e zona técnica, à escala humana.
     const extraStart=r.group.children.length;
     function signAt(text,X,Y,Z,W=2.5,H=.5,rot=0){
@@ -389,5 +418,5 @@ export function createInteriors({scene,obstacles}){
     const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8;
     const sign=new THREE.Mesh(new THREE.PlaneGeometry(5,1.25),new THREE.MeshBasicMaterial({map:tex,toneMapped:false}));sign.position.set(-6,7.1,-12.86);r.group.add(sign);
   }
-  return {interactables,update(dt,p,mode){for(const r of rooms)r.update(dt,p,mode);for(const update of internalDoors)update(dt,p);}};
+  return {interactables,update(dt,p,mode){for(const r of rooms)r.update(dt,p,mode);for(const update of internalDoors)update(dt,p);for(const move of movingVehicles)move(dt,p,mode);}};
 }

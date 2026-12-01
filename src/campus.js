@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { createFountain } from './fountain.js';
 import { createHelpTerminal } from './help-terminal.js';
 import { createNextSeatDemo } from './nextseat-demo.js';
 import { dutchFacade, dutchRow } from './architecture.js';
@@ -201,8 +202,7 @@ const fountainBase=new THREE.Mesh(new THREE.CylinderGeometry(2.5,2.55,HUMAN.foun
 fountainBase.position.set(0,HUMAN.fountainRimHeight/2,15);fountainBase.castShadow=true;scene.add(fountainBase);
 const fountainWater=new THREE.Mesh(new THREE.CylinderGeometry(2.12,2.12,.05,32),water);
 fountainWater.position.set(0,HUMAN.fountainRimHeight-.07,15);scene.add(fountainWater);
-const fountainJet=new THREE.Mesh(new THREE.CylinderGeometry(.08,.15,1.10,12),water);
-fountainJet.position.set(0,HUMAN.fountainRimHeight+.49,15);scene.add(fountainJet);
+const fountainAnimation=createFountain(scene,0,15,HUMAN.fountainRimHeight-.045);
 for(const [x,z] of [[-5,8],[-4.5,22],[12,11],[15,19],[-5,30],[5,30]]) tree(x,z,.85);
 // Bancos: assento a 45 cm (antes ~81 cm), 1.60 x 0.43 m.
 const benchWood=exteriorMaterial('wood','#a1805d');
@@ -718,6 +718,7 @@ renderer.setAnimationLoop(()=>{
   if(frameTime>=1){fpsLabel.textContent=Math.round(frames/frameTime)+' FPS · '+renderer.info.render.calls+' draws';frames=0;frameTime=0;}
   if(shadowTick>=.25){renderer.shadowMap.needsUpdate=true;shadowTick=0;}
   gardenWindTime.value+=dt;
+  fountainAnimation.update(dt,camera);
   if(!modal || modal.hidden)navigation.update(dt);
   const playerPosition=navigation.getPlayerPosition();
   projectsHall.update(dt,playerPosition,navigation.getMode(),camera);
