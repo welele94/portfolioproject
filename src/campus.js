@@ -274,14 +274,14 @@ const uabPath=routeLen([[4.2,18.4],[8.5,24],[9.2,32],[9.8,42]]);
 const plazaToProjects=projectPath+4;
 const plazaToDachser=5+51.6+18+1.4;
 const junctionToPlaza=housePath+3;
-// First junction after the house: north to the plaza, east to UAb.
-// Position the pole at the edge, clear of the house facade and walking lane.
-directionalSign(-11.2,40.8,0,[
- {name:'Fonte',meters:junctionToPlaza,arrow:'↑'},
- {name:'Projetos',meters:junctionToPlaza+plazaToProjects,arrow:'↑'},
- {name:'DACHSER',meters:junctionToPlaza+plazaToDachser,arrow:'↑'},
- {name:'UAb',meters:30.5,arrow:'→'}
-]);
+// First junction: place the sign in the grass beyond the house corner,
+ // facing west toward the player walking east from the house.
+ directionalSign(-6.65,39.65,-Math.PI/2,[
+  {name:'Fonte',meters:junctionToPlaza+2,arrow:'←'},
+  {name:'Projetos',meters:junctionToPlaza+plazaToProjects+2,arrow:'←'},
+  {name:'DACHSER',meters:junctionToPlaza+plazaToDachser+2,arrow:'←'},
+  {name:'UAb',meters:28,arrow:'↑'}
+ ]);
 // Dedicated UAb reinforcement along the southern promenade, clear of west wall.
 directionalSign(11.25,41.05,0,[
  {name:'UAb',meters:10.25,arrow:'→'}
