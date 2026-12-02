@@ -266,39 +266,46 @@ const interiors=createInteriors({scene,obstacles});
 // interativos e teto separado, sem o antigo bloco maciço.
 const projectsHall=createProjectsHall({scene,obstacles});
 const campusPeople=createPeople({scene,obstacles});
-// Distances in virtual metres along the established walking paths (rounded).
+// Wayfinding follows the pedestrian network, not straight-line building bearings.
 const routeLen=points=>new THREE.CatmullRomCurve3(points.map(([x,z])=>new THREE.Vector3(x,0,z)),false,'centripetal').getLength();
-const fromHouse=10+routeLen([[-9,42],[-8.5,31],[-6,23],[-3.4,18.3]])+2;
-const toProjects=routeLen([[3.5,11.8],[7.8,7.3],[13.2,5.2],[20,5],[20,2.4]])+3;
-const toUab=routeLen([[4.2,18.4],[8.5,24],[9.2,32],[9.8,42]])+10.2+3;
-const toDachser=5+51.6+18+1.4;
-// On the side of each path, not its centre. Arrows refer to the sign's front.
+const housePath=routeLen([[-9,42],[-8.5,31],[-6,23],[-3.4,18.3]]);
+const projectPath=routeLen([[3.5,11.8],[7.8,7.3],[13.2,5.2],[20,5],[20,2.4]]);
+const uabPath=routeLen([[4.2,18.4],[8.5,24],[9.2,32],[9.8,42]]);
+const plazaToProjects=projectPath+4;
+const plazaToDachser=5+51.6+18+1.4;
+const junctionToPlaza=housePath+3;
+// First junction after the house: north to the plaza, east to UAb.
+// Position the pole at the edge, clear of the house facade and walking lane.
+directionalSign(-11.2,40.8,0,[
+ {name:'Fonte',meters:junctionToPlaza,arrow:'↑'},
+ {name:'Projetos',meters:junctionToPlaza+plazaToProjects,arrow:'↑'},
+ {name:'DACHSER',meters:junctionToPlaza+plazaToDachser,arrow:'↑'},
+ {name:'UAb',meters:30.5,arrow:'→'}
+]);
+// Dedicated UAb reinforcement along the southern promenade, clear of west wall.
+directionalSign(11.25,41.05,0,[
+ {name:'UAb',meters:10.25,arrow:'→'}
+]);
+// Northern plaza exit: only destinations reached from this branch.
 directionalSign(2.35,10.15,0,[
- {name:'DACHSER',meters:toDachser-5,arrow:'↑'},
- {name:'Projetos',meters:toProjects-3,arrow:'→'},
- {name:'Casa',meters:fromHouse+4,arrow:'←'},
- {name:'UAb',meters:toUab+3,arrow:'↓'}
+ {name:'DACHSER',meters:plazaToDachser-5,arrow:'↑'},
+ {name:'Projetos',meters:plazaToProjects-3,arrow:'→'}
 ]);
+// Project approach.
 directionalSign(10.6,8.35,0,[
- {name:'Projetos',meters:12,arrow:'→'},
- {name:'Fonte',meters:12,arrow:'←'},
- {name:'UAb',meters:toUab+7,arrow:'↓'}
+ {name:'Projetos',meters:routeLen([[10.6,5.9],[13.2,5.2],[20,5],[20,2.4]]),arrow:'→'},
+ {name:'Fonte',meters:12,arrow:'←'}
 ]);
-directionalSign(11.9,37.5,0,[
- {name:'UAb',meters:13,arrow:'→'},
- {name:'Casa',meters:34,arrow:'←'},
- {name:'Fonte',meters:28,arrow:'↑'}
+// South side of the plaza: face north, so a visitor leaving the fountain
+// reads west (Casa) on their right and east (UAb) on their left.
+directionalSign(2.8,20.45,Math.PI,[
+ {name:'Casa',meters:housePath+12,arrow:'→'},
+ {name:'UAb',meters:uabPath+11.7,arrow:'←'}
 ]);
+// Logistics junction: east to reception; south to the plaza.
 directionalSign(3.1,-40.1,0,[
  {name:'DACHSER',meters:17,arrow:'→'},
- {name:'Fonte',meters:55,arrow:'↓'},
- {name:'Projetos',meters:70,arrow:'↓'}
-]);
-directionalSign(-11.15,39.7,0,[
- {name:'Casa',meters:10,arrow:'←'},
- {name:'Fonte',meters:fromHouse-10,arrow:'↑'},
- {name:'Projetos',meters:fromHouse-10+toProjects,arrow:'↑'},
- {name:'UAb',meters:33,arrow:'→'}
+ {name:'Fonte',meters:55,arrow:'↓'}
 ]);
 buildingMarker('Casa',-17.5,41.0);
 buildingMarker('UAb',21.65,41.1);
