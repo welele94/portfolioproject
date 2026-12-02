@@ -1,7 +1,6 @@
 // Reusable branching dialogue; no network or AI dependency.
 export const micaelDialogue={name:'Micael Santos',role:'Autor do portfólio',start:'welcome',nodes:{
- welcome:{text:'Olá! Eu sou o Micael Santos. Bem-vindo ao meu portfólio 3D! Este campus reúne o meu percurso académico, profissional e alguns dos projetos que desenvolvi. O que gostarias de saber?',choices:[['Quem és tu?','about'],['O que posso explorar aqui?','projects'],['Como funciona o campus?','controls'],['Até já!','end']]},
- about:{text:'Sou aluno da Universidade Aberta desde 2024, onde estudo Engenharia Mecânica. Trabalho como Coordenador de IT na DACHSER, uma empresa de logística e transportes. Nos tempos livres gosto de correr!',choices:[['E os teus projetos?','projects'],['Voltar','welcome'],['Até já!','end']]},
+ welcome:{text:'Boas! Estás no edifício dos Projetos. Estava aqui a programar mais umas coisas! Queres conhecer algum dos meus projetos?',choices:[['Que projetos posso explorar?','projects'],['Como interagir com os projetos?','controls'],['Até já!','end']]},
  projects:{text:'Aqui tens quatro projetos com experiências diferentes: NextSeat, Help!, HuntRed e Buddha Club. Podes entrar numa cabine de avião, experimentar uma aplicação no terminal, jogar um desafio de lógica ou visitar uma pequena discoteca.',choices:[['NextSeat','nextseat'],['Help!','help'],['HuntRed','hunt'],['Buddha Club','buddha'],['Voltar','welcome']]},
  nextseat:{text:'O NextSeat é um companheiro de viagem pensado para reduzir a incerteza durante um voo. Entra na cabine, senta-te e experimenta a demonstração da aplicação, incluindo o Calm Mode.',choices:[['Outros projetos','projects'],['Até já!','end']]},
  help:{text:'O Help! é uma aplicação académica de mensagens motivacionais adaptadas ao estado de espírito. Aproxima-te do computador e carrega em E para experimentar o terminal.',choices:[['Outros projetos','projects'],['Até já!','end']]},
@@ -9,6 +8,14 @@ export const micaelDialogue={name:'Micael Santos',role:'Autor do portfólio',sta
  buddha:{text:'O Buddha Club foi um dos meus primeiros projetos. Aqui representei-o através de uma discoteca com pista iluminada, projetores e Budas decorativos.',choices:[['Outros projetos','projects'],['Até já!','end']]},
  controls:{text:'Usa WASD para andar, Shift para correr e o rato para olhar. Aponta para portas, personagens ou objetos e carrega em E para interagir. V alterna a vista aérea e Esc liberta o rato ou fecha os diálogos.',choices:[['Voltar','welcome'],['Até já!','end']]},
  end:{text:'Boa exploração! Se precisares de alguma coisa, volta a falar comigo.',choices:[]}
+}};
+export const gardenDialogue={name:'Visitante do jardim',role:'Conhece o autor',start:'welcome',nodes:{
+ welcome:{text:'Olá! Estás a conhecer o campus? Se quiseres saber quem está por detrás disto, posso contar-te um pouco.',choices:[['Conheces o Micael?','about'],['O que faz ele?','work'],['O que gosta de fazer?','hobbies'],['Até logo!','end']]},
+ about:{text:'Oh ya, conheço! É um miúdo altamente. Chama-se Micael Santos e é aluno da Universidade Aberta desde 2024, onde estuda Engenharia Mecânica.',choices:[['E trabalha?','work'],['O que gosta de fazer?','hobbies'],['Voltar','welcome']]},
+ work:{text:'Trabalha como Coordenador de IT na DACHSER, uma empresa de logística e transportes. Concilia o trabalho na área tecnológica com os estudos na UAb.',choices:[['O que gosta de fazer?','hobbies'],['Onde o encontro?','where'],['Voltar','welcome']]},
+ hobbies:{text:'Gosta de correr! Também podes conhecer melhor o seu lado criativo no edifício dos Projetos. Ele costuma estar lá a programar.',choices:[['Onde o encontro?','where'],['Voltar','welcome']]},
+ where:{text:'Segue os caminhos e as placas de madeira até ao edifício dos Projetos. Encontrá-lo-ás lá dentro, junto à entrada, no computador.',choices:[['Voltar','welcome'],['Obrigado!','end']]},
+ end:{text:'Até logo! Boa exploração.',choices:[]}
 }};
 export function createDialogueSystem(){
  const overlay=document.createElement('div');overlay.className='project-overlay';overlay.hidden=true;

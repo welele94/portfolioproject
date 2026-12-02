@@ -1,7 +1,7 @@
 // Lightweight articulated NPCs. Shared low-poly geometries; no skeletal assets or physics.
 import * as THREE from 'three';
 import { createAvatar } from './avatar.js';
-import { micaelDialogue } from './dialogue.js';
+import { micaelDialogue, gardenDialogue } from './dialogue.js';
 export function createPeople({scene,obstacles}){
  const sphere=new THREE.SphereGeometry(1,12,8),cylinder=new THREE.CylinderGeometry(1,1,1,10),boxGeo=new THREE.BoxGeometry(1,1,1);
  const materials=new Map();
@@ -12,7 +12,7 @@ export function createPeople({scene,obstacles}){
  function tube(p,c,x,y,z,r,h,d=r){return mesh(p,cylinder,c,x,y,z,r,h,d);}
  function cube(p,c,x,y,z,w,h,d){return mesh(p,boxGeo,c,x,y,z,w,h,d);}
  function pivot(p,x,y,z){const g=new THREE.Group();g.position.set(x,y,z);p.add(g);return g;}
- function person({x,z,y=.16,yaw=0,height=1.72,skin=0xc58c68,hair=0x34251e,shirt=0x486d87,trousers=0x303b4c,style='short',pose='idle',route=null,phase=0,worker=false,book=false}){
+ function person({x,z,y=.16,yaw=0,height=1.72,skin=0xc58c68,hair=0x34251e,shirt=0x486d87,trousers=0x303b4c,style='short',pose='idle',route=null,phase=0,worker=false,book=false,dialogue=null}){
   const root=new THREE.Group();root.position.set(x,y,z);root.rotation.y=yaw;root.scale.setScalar(height/1.72);scene.add(root);
   // +Z is the direction of the face and of walking.
   const hip=pivot(root,0,.84,0);
@@ -54,7 +54,8 @@ export function createPeople({scene,obstacles}){
   // Only walking NPCs need route state. A fixed route avoids expensive pathfinding.
   let distance=0,total=0,segments=[];
   if(route){for(let j=1;j<route.length;j++){const a=route[j-1],b=route[j],len=Math.hypot(b[0]-a[0],b[1]-a[1]);segments.push({a,b,len,start:total});total+=len;}}
-  let t=phase;
+  let t=phase,talking=false;
+  if(dialogue){const targets=[];root.traverse(o=>{if(o.isMesh)targets.push(o);});interactables.push({meshes:targets,label:()=> 'Falar com visitante',activate:()=>({dialogue,onTalk:()=>{talking=true;},onDone:()=>{talking=false;}})});}
   function sample(d){const s=segments.find(v=>d<=v.start+v.len)||segments[segments.length-1];const k=Math.max(0,Math.min(1,(d-s.start)/s.len));return [s.a[0]+(s.b[0]-s.a[0])*k,s.a[1]+(s.b[1]-s.a[1])*k];}
   function update(dt,player,camera,mode){
    const near=camera.position.distanceToSquared(root.position)<65*65;
@@ -65,7 +66,7 @@ export function createPeople({scene,obstacles}){
     const next=distance+dt*.88,period=2*total;
     const d=next%period,along=d<=total?d:period-d;
     const [nx,nz]=sample(along);
-    if(Math.hypot(player.x-nx,player.z-nz)>.85||mode!=='first'){
+    if(!talking&&(Math.hypot(player.x-nx,player.z-nz)>.85||mode!=='first')){
       const dx=nx-root.position.x,dz=nz-root.position.z;
       if(Math.hypot(dx,dz)>.0001){const wanted=Math.atan2(dx,dz);const delta=Math.atan2(Math.sin(wanted-root.rotation.y),Math.cos(wanted-root.rotation.y));root.rotation.y+=Math.max(-dt*5,Math.min(dt*5,delta));}
       root.position.x=nx;root.position.z=nz;collider.x=nx;collider.z=nz;distance=next;moving=true;
@@ -80,13 +81,14 @@ export function createPeople({scene,obstacles}){
    if(pose==='typing'){arms.forEach(({elbow},j)=>{elbow.rotation.x=-1.05+.075*Math.sin(t*8+j*2);});head.rotation.x=.12;}
    if(pose==='reading'){head.rotation.x=.23+.025*Math.sin(t);arms[0].elbow.rotation.x=-.94+.04*Math.sin(t*2);}
    if(pose==='idle'||pose==='visitor'){arms[1].a.rotation.x=.035*Math.sin(t*1.5);}
+   if(talking){const wanted=Math.atan2(player.x-root.position.x,player.z-root.position.z);const delta=Math.atan2(Math.sin(wanted-root.rotation.y),Math.cos(wanted-root.rotation.y));if(route)root.rotation.y+=Math.max(-dt*3,Math.min(dt*3,delta));else head.rotation.y=Math.max(-.65,Math.min(.65,delta));}
   }
   if(route){const [sx,sz]=route[0];root.position.x=sx;root.position.z=sz;collider.x=sx;collider.z=sz;}
   people.push({update});
  }
  // Garden: occupy a real bench and follow the existing western garden path.
- person({x:6.35,z:15,y:.24,yaw:-Math.PI/2,pose:'seated',shirt:0x9b684c,trousers:0x355774,style:'long',skin:0xe1b18c,height:1.67});
- person({x:-8.5,z:31,y:.15,pose:'walk',shirt:0x51755e,trousers:0x3c4659,skin:0xbb815c,route:[[-8.5,31],[-7.6,27.5],[-6.0,23],[-4.0,19.5]],phase:1.2});
+ person({x:6.35,z:15,y:.24,yaw:-Math.PI/2,pose:'seated',shirt:0x9b684c,trousers:0x355774,style:'long',skin:0xe1b18c,height:1.67,dialogue:gardenDialogue});
+ person({x:-8.5,z:31,y:.15,pose:'walk',shirt:0x51755e,trousers:0x3c4659,skin:0xbb815c,route:[[-8.5,31],[-7.6,27.5],[-6.0,23],[-4.0,19.5]],phase:1.2,dialogue:gardenDialogue});
  // DACHSER: reception employee behind desk; warehouse worker on the southern pedestrian strip.
  person({x:20.3,z:-49.1,y:.27,yaw:0,pose:'typing',shirt:0x2872ab,skin:0xd9a57c,style:'bun',height:1.68,phase:2});
  person({x:-10,z:-44.5,yaw:Math.PI,worker:true,shirt:0x345d82,trousers:0x344351,skin:0x956647,phase:4});
@@ -99,15 +101,26 @@ export function createPeople({scene,obstacles}){
  const host=createAvatar(),avatar=host.group;
  avatar.updateMatrixWorld(true);
  const bounds=new THREE.Box3().setFromObject(avatar),scale=1.64/(bounds.max.y-bounds.min.y);
- avatar.scale.setScalar(scale);avatar.position.set(17.25,.16-bounds.min.y*scale,3.85);avatar.rotation.y=.55;
- scene.add(avatar);obstacles.push({type:'circle',x:17.25,z:3.85,r:.30});
+ avatar.scale.setScalar(scale);avatar.position.set(21.75,.18-bounds.min.y*scale,.78);avatar.rotation.y=Math.PI/2;
+ scene.add(avatar);obstacles.push({type:'circle',x:21.75,z:.78,r:.30});
+ // Compact standing coding station, inside the entrance and clear of the main aisle.
+ const desk=new THREE.Group();desk.position.set(22.52,.18,.78);desk.rotation.y=-Math.PI/2;scene.add(desk);
+ cube(desk,0x354151,0,1.05,0,1.08,.08,.56);
+ for(const x of [-.45,.45])cube(desk,0x222c36,x,.51,0,.065,1.02,.46);
+ cube(desk,0x202832,0,1.19,-.16,.06,.24,.08);cube(desk,0x202832,0,1.12,-.16,.30,.03,.20);
+ cube(desk,0x111924,0,1.42,-.16,.78,.45,.065);
+ const cv=document.createElement('canvas');cv.width=512;cv.height=288;const ctx=cv.getContext('2d');const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;
+ const display=new THREE.Mesh(new THREE.PlaneGeometry(.72,.39),new THREE.MeshBasicMaterial({map:tex,toneMapped:false}));display.position.set(0,1.42,-.124);desk.add(display);
+ cube(desk,0x151d27,0,1.102,.14,.53,.025,.16);cube(desk,0x151d27,.38,1.108,.14,.09,.04,.13);
+ obstacles.push({type:'box',x:22.52,z:.78,w:.56,d:1.08});
+ let codeTick=-1;function drawCode(t){const tick=Math.floor(t*2);if(tick===codeTick)return;codeTick=tick;ctx.fillStyle='#111b2b';ctx.fillRect(0,0,512,288);ctx.fillStyle='#31465c';ctx.fillRect(0,0,512,32);ctx.font='16px monospace';ctx.fillStyle='#d5e7f2';ctx.fillText('portfolio / campus.js',14,22);const lines=["import * as THREE from 'three';",'const scene = new THREE.Scene();','function update(dt) {','  projects.update(dt);','  people.update(dt);','  renderer.render(scene, camera);','}'];for(let j=0;j<lines.length;j++){ctx.fillStyle='#72849a';ctx.fillText(String(j+1),12,60+j*28);ctx.fillStyle=j%2?'#91d9b5':'#84bdff';ctx.fillText(lines[j],42,60+j*28);}if(tick%2===0){ctx.fillStyle='#e3f3ff';ctx.fillRect(42,250,9,17);}tex.needsUpdate=true;}drawCode(0);
  const hostMeshes=[];avatar.traverse(o=>{if(o.isMesh){o.userData.noBatch=true;hostMeshes.push(o);}});
  let talking=false,hostTime=0;
  interactables.push({meshes:hostMeshes,label:()=> 'Falar com Micael',activate:()=>({dialogue:micaelDialogue,onTalk:()=>{talking=true;},onDone:()=>{talking=false;}})});
  people.push({update(dt,player,camera,mode){if(camera.position.distanceToSquared(avatar.position)>65*65)return;hostTime+=dt;
  const near=mode==='first'&&Math.hypot(player.x-avatar.position.x,player.z-avatar.position.z)<4.5;
- const yaw=near?Math.atan2(player.x-avatar.position.x,player.z-avatar.position.z):.55;
+ const yaw=talking?Math.atan2(player.x-avatar.position.x,player.z-avatar.position.z):Math.PI/2;
  const delta=Math.atan2(Math.sin(yaw-avatar.rotation.y),Math.cos(yaw-avatar.rotation.y));avatar.rotation.y+=Math.max(-dt*3,Math.min(dt*3,delta));
- host.update(hostTime,talking?'idle':near&&hostTime%8<1.6?'wave':'idle');}});
+ host.update(hostTime,talking?'idle':'coding');if(near)drawCode(hostTime);}});
  return {interactables,update(dt,player,camera,mode){for(const p of people)p.update(dt,player,camera,mode);}};
 }

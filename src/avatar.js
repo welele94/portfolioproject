@@ -44,9 +44,11 @@ export function createAvatar(){
    head.rotation.y=Math.sin(t*.8)*.055;
    head.rotation.z=Math.sin(t*.6)*.018;
    if(mode==='wave'){arms[1].rotation.z=-1.9+Math.sin(t*7)*.23;arms[1].rotation.x=-.3;arms[0].rotation.z=.05;legs.forEach(l=>l.rotation.x=0)}
+   else if(mode==='coding'){arms.forEach((arm,j)=>{arm.rotation.x=-1.05+.07*Math.sin(t*8+j*2);arm.rotation.z=j?-.08:.08;});head.rotation.x=.12;legs.forEach(l=>l.rotation.x=0);}
    else if(mode==='walk'){const v=Math.sin(t*5);arms[0].rotation.x=v*.52;arms[1].rotation.x=-v*.52;arms[0].rotation.z=.1;arms[1].rotation.z=-.1;legs[0].rotation.x=-v*.42;legs[1].rotation.x=v*.42;torso.rotation.z=Math.sin(t*5)*.025}
    else{arms[0].rotation.x=arms[1].rotation.x=0;arms[0].rotation.z=.08;arms[1].rotation.z=-.08;legs.forEach(l=>l.rotation.x=0);torso.rotation.z=0}
    if(mode!=='walk')torso.rotation.z=0;
+   if(mode!=='coding')head.rotation.x=0;
  };
  root.traverse(o=>{if(o.isMesh)o.receiveShadow=true});
  return {group:root,update};
