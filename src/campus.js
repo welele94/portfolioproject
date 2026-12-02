@@ -102,18 +102,52 @@ function tree(x,z,scale=1) {
   const canopy=new THREE.Mesh(new THREE.IcosahedronGeometry(canopyRadius,2),leaves[Math.floor((Math.abs(x*13+z*17))%leaves.length)]);
   canopy.position.set(x,trunkHeight+canopyRadius*.85,z);canopy.castShadow=true;scene.add(canopy);
 }
-function billboard(title,x,z) {
+// Wooden wayfinding signs. Independent front/back textures avoid mirrored text.
+const signWood=exteriorMaterial('wood','#805b3b'),signPostWood=exteriorMaterial('wood','#67462d');
+const signInk='#fff1d2';
+function woodenFace(text,arrow,w,h,x,y,z,yaw,parent){
+  const cv=document.createElement('canvas');cv.width=1024;cv.height=256;
+  const ctx=cv.getContext('2d');ctx.clearRect(0,0,1024,256);
+  ctx.strokeStyle='#e2bc8355';ctx.lineWidth=5;ctx.strokeRect(18,18,988,220);
+  ctx.fillStyle=signInk;ctx.font='bold 84px system-ui';ctx.textBaseline='middle';ctx.textAlign='center';
+  // Draw arrows in canvas rather than relying on platform emoji/fonts.
+  const ax=arrow==='←'?104:920,ay=128;
+  if(arrow){
+    ctx.save();ctx.translate(ax,ay);
+    ctx.rotate(arrow==='←'?Math.PI:arrow==='↑'?-Math.PI/2:arrow==='↓'?Math.PI/2:0);
+    ctx.beginPath();ctx.moveTo(-44,-11);ctx.lineTo(9,-11);ctx.lineTo(9,-34);ctx.lineTo(49,0);ctx.lineTo(9,34);ctx.lineTo(9,11);ctx.lineTo(-44,11);ctx.closePath();ctx.fill();ctx.restore();
+  }
+  ctx.fillText(text,arrow==='←'?558:arrow?466:512,130,arrow?730:900);
+  const texture=new THREE.CanvasTexture(cv);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=8;
+  const face=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:texture,transparent:true,depthWrite:false,toneMapped:false,side:THREE.FrontSide}));
+  face.position.set(x,y,z);face.rotation.y=yaw;parent.add(face);
+}
+function directionalSign(x,z,yaw,boards){
+  const g=new THREE.Group();g.position.set(x,.10,z);g.rotation.y=yaw;scene.add(g);
+  const height=1.86;
+  block(.105,height,.105,0,height/2,0,signPostWood,g);
+  const base=block(.20,.10,.20,0,.05,0,signPostWood,g);
+  addCircleObstacle(x,z,.15);
+  for(let j=0;j<boards.length;j++){
+    const {name,meters,arrow}=boards[j],y=1.69-j*.255,w=1.18,h=.215;
+    const text=name+' · '+Math.round(meters)+' m';
+    block(w,h,.065,0,y,.04,signWood,g);
+    woodenFace(text,arrow,w-.025,h-.012,0,y,.077,0,g);
+    // Opposite side reverses horizontal directions; forward becomes backward.
+    const reverse={'←':'→','→':'←','↑':'↓','↓':'↑'};
+    woodenFace(text,reverse[arrow],w-.025,h-.012,0,y,.003,Math.PI,g);
+  }
+  // Clear a small patch of grass under each post, not the walking route.
+  pedestrianAreas.push({type:'circle',x,z,r:.24});
+}
+function buildingMarker(name,x,z,yaw=0){
+  const g=new THREE.Group();g.position.set(x,.14,z);g.rotation.y=yaw;scene.add(g);
+  block(.10,1.30,.10,0,.65,0,signPostWood,g);
+  block(1.05,.27,.075,0,1.20,.04,signWood,g);
+  woodenFace(name,null,1.02,.25,0,1.20,.082,0,g);
+  woodenFace(name,null,1.02,.25,0,1.20,-.002,Math.PI,g);
   addCircleObstacle(x,z,.14);
-  // Base do painel a 2.2 m, para não obstruir a linha dos olhos.
-  block(.12,3.3,.12,x,1.65,z,dark);
-  const canvas=document.createElement('canvas');canvas.width=512;canvas.height=256;
-  const context=canvas.getContext('2d');context.fillStyle='#192b43';context.fillRect(0,0,512,256);
-  context.strokeStyle='#6dc9ff';context.lineWidth=12;context.strokeRect(8,8,496,240);
-  context.fillStyle='#ffffff';context.font='bold 40px system-ui';context.textAlign='center';context.textBaseline='middle';
-  context.fillText(title,256,128,470);
-  const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
-  const sign=new THREE.Mesh(new THREE.PlaneGeometry(4.5,2.0),new THREE.MeshBasicMaterial({map:texture,side:THREE.DoubleSide}));
-  sign.position.set(x,3.2,z);scene.add(sign);
+  pedestrianAreas.push({type:'circle',x,z,r:.23});
 }
 // Terreno vertical, 64 m de largura por 96 m de comprimento.
 plane(64,146,0,-25,ground,0);
@@ -226,17 +260,50 @@ for(const [x,z] of [[-4.65,10.35],[6.35,15],[-1.10,21.55],[1.10,21.55]]){
  
 // Casa, UAb e Dachser: volumes transitáveis e mobiliário procedural.
 const interiors=createInteriors({scene,obstacles});
-label('CASA',-19,10.1,34,14);
-label('UAb',20,7.65,34,13.6);
-label('DACHSER',0,10.65,-56,42);
+
 
 // Centro Tecnológico: paredes reais com abertura transitável, quatro quadros
 // interativos e teto separado, sem o antigo bloco maciço.
 const projectsHall=createProjectsHall({scene,obstacles});
 const campusPeople=createPeople({scene,obstacles});
-billboard('Galeria de Projetos',8,-5);
-billboard('Centro Tecnológico',10,3);
-billboard('One more thing...',5,25);
+// Distances in virtual metres along the established walking paths (rounded).
+const routeLen=points=>new THREE.CatmullRomCurve3(points.map(([x,z])=>new THREE.Vector3(x,0,z)),false,'centripetal').getLength();
+const fromHouse=10+routeLen([[-9,42],[-8.5,31],[-6,23],[-3.4,18.3]])+2;
+const toProjects=routeLen([[3.5,11.8],[7.8,7.3],[13.2,5.2],[20,5],[20,2.4]])+3;
+const toUab=routeLen([[4.2,18.4],[8.5,24],[9.2,32],[9.8,42]])+10.2+3;
+const toDachser=5+51.6+18+1.4;
+// On the side of each path, not its centre. Arrows refer to the sign's front.
+directionalSign(2.35,10.15,0,[
+ {name:'DACHSER',meters:toDachser-5,arrow:'↑'},
+ {name:'Projetos',meters:toProjects-3,arrow:'→'},
+ {name:'Casa',meters:fromHouse+4,arrow:'←'},
+ {name:'UAb',meters:toUab+3,arrow:'↓'}
+]);
+directionalSign(10.6,8.35,0,[
+ {name:'Projetos',meters:12,arrow:'→'},
+ {name:'Fonte',meters:12,arrow:'←'},
+ {name:'UAb',meters:toUab+7,arrow:'↓'}
+]);
+directionalSign(11.9,37.5,0,[
+ {name:'UAb',meters:13,arrow:'→'},
+ {name:'Casa',meters:34,arrow:'←'},
+ {name:'Fonte',meters:28,arrow:'↑'}
+]);
+directionalSign(3.1,-40.1,0,[
+ {name:'DACHSER',meters:17,arrow:'→'},
+ {name:'Fonte',meters:55,arrow:'↓'},
+ {name:'Projetos',meters:70,arrow:'↓'}
+]);
+directionalSign(-11.15,39.7,0,[
+ {name:'Casa',meters:10,arrow:'←'},
+ {name:'Fonte',meters:fromHouse-10,arrow:'↑'},
+ {name:'Projetos',meters:fromHouse-10+toProjects,arrow:'↑'},
+ {name:'UAb',meters:33,arrow:'→'}
+]);
+buildingMarker('Casa',-17.5,41.0);
+buildingMarker('UAb',21.65,41.1);
+buildingMarker('Projetos',22.4,3.35);
+buildingMarker('DACHSER',20.15,-41.65);
 
 // UAb: inferior direita.
 
