@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { dutchFacade } from './architecture.js';
+import { uabFacade } from './uab-facade.js';
 import { exteriorMaterial, interiorMaterial, metricBox } from './materials.js';
 
 // Modelação procedural dos interiores. Todas as dimensões em metros.
@@ -150,6 +151,12 @@ export function createInteriors({scene,obstacles}){
     const bluePanel=interiorMaterial('acoustic',0x557c9c);
     const r=room({x:20,z:34,w:16,d:13,h:7,wall:libraryWall,interiorWall:libraryWall,roof:exteriorMaterial('metal',0x7d8b98),floor:libraryFloor,doorWidth:2});
     const {box,table,chair,shelf,computer,light,partition,group}=r;
+    const facade=uabFacade(group,r.top);
+    facade.updateMatrixWorld(true);
+    // Batch the facade in room-local coordinates, retaining the roof and door separately.
+    const facadeBatches=new Map(),inverse=facade.matrixWorld.clone().invert();
+    facade.traverse(o=>{if(o.isMesh&&o.geometry.type==='BoxGeometry'){if(!facadeBatches.has(o.material))facadeBatches.set(o.material,[]);facadeBatches.get(o.material).push(o);}});
+    for(const [material,meshes] of facadeBatches){if(meshes.length<2)continue;const parts=meshes.map(o=>o.geometry.clone().applyMatrix4(inverse.clone().multiply(o.matrixWorld)));const merged=mergeGeometries(parts,false);parts.forEach(g=>g.dispose());if(!merged)continue;const mesh=new THREE.Mesh(merged,material);mesh.receiveShadow=true;facade.add(mesh);for(const o of meshes)o.removeFromParent();}
     for(const X of [-5,0,5]){light(X,-3);light(X,3);}
     // Separação física completa: parede espessa e portal de 2 m.
     for(const X of [-4.445,4.445])box(6.89,6.84,.32,X,3.58,.4,libraryWall,true);

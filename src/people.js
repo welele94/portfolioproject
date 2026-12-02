@@ -1,10 +1,12 @@
 // Lightweight articulated NPCs. Shared low-poly geometries; no skeletal assets or physics.
 import * as THREE from 'three';
+import { createAvatar } from './avatar.js';
+import { micaelDialogue } from './dialogue.js';
 export function createPeople({scene,obstacles}){
  const sphere=new THREE.SphereGeometry(1,12,8),cylinder=new THREE.CylinderGeometry(1,1,1,10),boxGeo=new THREE.BoxGeometry(1,1,1);
  const materials=new Map();
  function mat(color){if(!materials.has(color))materials.set(color,new THREE.MeshStandardMaterial({color,roughness:.83}));return materials.get(color);}
- const people=[];
+ const people=[],interactables=[];
  function mesh(parent,geo,color,x,y,z,sx,sy,sz){const m=new THREE.Mesh(geo,mat(color));m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.userData.noBatch=true;parent.add(m);return m;}
  function oval(p,c,x,y,z,sx,sy,sz){return mesh(p,sphere,c,x,y,z,sx,sy,sz);}
  function tube(p,c,x,y,z,r,h,d=r){return mesh(p,cylinder,c,x,y,z,r,h,d);}
@@ -93,5 +95,19 @@ export function createPeople({scene,obstacles}){
  person({x:22.1,z:31.5,y:.27,yaw:Math.PI,pose:'reading',shirt:0x57718d,trousers:0x434650,skin:0xe2b28f,phase:5});
  // Projects: a visitor beside, not on, the HuntRed playing field.
  person({x:19.95,z:-12.25,yaw:-Math.PI/2,pose:'visitor',shirt:0x98724e,trousers:0x414f68,skin:0xc38e70,style:'bun',phase:6});
- return {update(dt,player,camera,mode){for(const p of people)p.update(dt,player,camera,mode);}};
+ // Host: reuse the existing personal avatar, scaled to human height.
+ const host=createAvatar(),avatar=host.group;
+ avatar.updateMatrixWorld(true);
+ const bounds=new THREE.Box3().setFromObject(avatar),scale=1.64/(bounds.max.y-bounds.min.y);
+ avatar.scale.setScalar(scale);avatar.position.set(17.25,.16-bounds.min.y*scale,3.85);avatar.rotation.y=.55;
+ scene.add(avatar);obstacles.push({type:'circle',x:17.25,z:3.85,r:.30});
+ const hostMeshes=[];avatar.traverse(o=>{if(o.isMesh){o.userData.noBatch=true;hostMeshes.push(o);}});
+ let talking=false,hostTime=0;
+ interactables.push({meshes:hostMeshes,label:()=> 'Falar com Micael',activate:()=>({dialogue:micaelDialogue,onTalk:()=>{talking=true;},onDone:()=>{talking=false;}})});
+ people.push({update(dt,player,camera,mode){if(camera.position.distanceToSquared(avatar.position)>65*65)return;hostTime+=dt;
+ const near=mode==='first'&&Math.hypot(player.x-avatar.position.x,player.z-avatar.position.z)<4.5;
+ const yaw=near?Math.atan2(player.x-avatar.position.x,player.z-avatar.position.z):.55;
+ const delta=Math.atan2(Math.sin(yaw-avatar.rotation.y),Math.cos(yaw-avatar.rotation.y));avatar.rotation.y+=Math.max(-dt*3,Math.min(dt*3,delta));
+ host.update(hostTime,talking?'idle':near&&hostTime%8<1.6?'wave':'idle');}});
+ return {interactables,update(dt,player,camera,mode){for(const p of people)p.update(dt,player,camera,mode);}};
 }

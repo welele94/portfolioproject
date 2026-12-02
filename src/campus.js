@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { createFountain } from './fountain.js';
 import { createPeople } from './people.js';
+import { createDialogueSystem } from './dialogue.js';
 import { createHelpTerminal } from './help-terminal.js';
 import { createNextSeatDemo } from './nextseat-demo.js';
 import { dutchFacade, dutchRow } from './architecture.js';
@@ -694,7 +695,7 @@ const navigation=createNavigation({
 
 // Agrupar geometria estática por material e célula espacial, mantendo portas,
 // quadros, instâncias, luzes e grupos de teto com comportamento próprio.
-const dynamicMeshes=new Set([...projectsHall.interactables,...interiors.interactables].flatMap(a=>a.meshes));
+const dynamicMeshes=new Set([...projectsHall.interactables,...interiors.interactables,...campusPeople.interactables].flatMap(a=>a.meshes));
 function batchStatic(){
   scene.updateMatrixWorld(true);
   const buckets=new Map(),tmp=new THREE.Vector3();
@@ -727,6 +728,7 @@ function batchStatic(){
 batchStatic();
 const helpTerminal=createHelpTerminal();
 const nextSeatDemo=createNextSeatDemo();
+const dialogueSystem=createDialogueSystem();
 const prompt=document.querySelector('#project-prompt');
 const modal=document.querySelector('#project-modal');
 const title=document.querySelector('#project-title');
@@ -736,10 +738,10 @@ const projectLink=document.querySelector('#project-link');
 const projectImage=document.querySelector('#project-image');
 const raycaster=new THREE.Raycaster();
 const targets=new Map(),interactionPosition=new THREE.Vector3();
-for(const action of [...projectsHall.interactables,...interiors.interactables])
+for(const action of [...projectsHall.interactables,...interiors.interactables,...campusPeople.interactables])
   for(const mesh of action.meshes)targets.set(mesh,action);
 function getInteraction(){
-  if(helpTerminal.active||nextSeatDemo.active||navigation.getMode()!=='first'||(modal&&!modal.hidden))return null;
+  if(helpTerminal.active||nextSeatDemo.active||dialogueSystem.active||navigation.getMode()!=='first'||(modal&&!modal.hidden))return null;
   const floorAction=projectsHall.huntAction(navigation.getPlayerPosition(),navigation.getMode(),camera);
   if(floorAction)return floorAction;
   camera.updateMatrixWorld(true);
@@ -759,6 +761,7 @@ function closeProject(){
 }
 function openProject(project){
   if(!project || !modal)return;
+  if(project.dialogue){navigation.setPaused(true);if(document.pointerLockElement===canvas)document.exitPointerLock?.();project.onTalk?.();dialogueSystem.open(project.dialogue,()=>{project.onDone?.();navigation.setPaused(false);});return;}
   if(project.seat){navigation.sit(project.seat);return;}
   if(project.nextseatDemo){navigation.setPaused(true);if(document.pointerLockElement===canvas)document.exitPointerLock?.();nextSeatDemo.open(()=>navigation.setPaused(false));return;}
   if(project.terminal){navigation.setPaused(true);if(document.pointerLockElement===canvas)document.exitPointerLock?.();helpTerminal.open(()=>navigation.setPaused(false));return;}
@@ -776,7 +779,7 @@ function openProject(project){
 document.querySelector('#project-close')?.addEventListener('click',closeProject);
 modal?.addEventListener('click',(event)=>{if(event.target===modal)closeProject();});
 window.addEventListener('keydown',(event)=>{
-  if(helpTerminal.active||nextSeatDemo.active)return;
+  if(helpTerminal.active||nextSeatDemo.active||dialogueSystem.active)return;
   if(event.code==='Escape'&&navigation.isSeated()&&(!modal||modal.hidden)){navigation.stand();return;}
   if(event.code==='Escape' && modal && !modal.hidden)closeProject();
   if(event.code==='KeyF'&&!event.repeat&&(!modal||modal.hidden)&&projectsHall.nearHunt(navigation.getPlayerPosition(),navigation.getMode())){event.preventDefault();projectsHall.resetHunt();}
