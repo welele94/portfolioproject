@@ -231,7 +231,7 @@ walk(18,-41.6,18,-43,2.0);
 // Novos apartamentos em banda, orientados no eixo horizontal.
 walkCurve([[-13.7,-26],[-15,-26.3],[-15,-27]],1.8);
 // Apartamentos orientais: passagem a sul do edifício.
-walkCurve([[0,-23],[8,-23],[15,-24],[21,-25],[21,-28]],2.3);
+walkCurve([[0,-23],[8,-23],[8,-39],[20,-39],[20,-38]],2.3);
 // Fonte: diâmetro 5 m; borda a 0.50 m, água pouco abaixo.
 addCircleObstacle(0,15,2.55);
 // Hollow stone basin: bottom below the water, rim only around the perimeter.
@@ -395,7 +395,7 @@ function parkedTruck(x,z){
 parkedTruck(-21,-75.5);parkedTruck(-7,-75.5);parkedTruck(7,-75.5);
 
 // Blocos residenciais à esquerda e ao topo direito.
-for(const [x,z,w,d] of [[21,-34,14,12],[-15,-33,20,12]]){
+for(const [x,z,w,d] of [[-15,-33,20,12]]){
   addBoxObstacle(x,z,w,d);
   block(w,11,d,x,5.5,z,building);
   block(w+.25,.34,d+.25,x,11.17,z,roofMat);
@@ -446,7 +446,7 @@ gl_Position=projectionMatrix*mvPosition;
 function addGardenPlants(){
   let seed=84621;
   function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;}
-  const buildings=[[-19,34,19,12],[20,34,16,13],[0,-56,51,26],[20,-8,17,20],[-20.2,-3,11.2,40],[21,-34,14,12],[-15,-33,20,12]];
+  const buildings=[[-19,34,19,12],[20,34,16,13],[0,-56,51,26],[20,-18,17,40],[-20.2,-3,11.2,40],[-15,-33,20,12]];
   function clear(x,z){
     if(Math.abs(x)>25.9||Math.abs(z)>42)return false;
     if(Math.abs(x-residentialRoad.x)<residentialRoad.w/2+.18&&Math.abs(z-residentialRoad.z)<residentialRoad.d/2+.18)return false;
