@@ -217,7 +217,7 @@ export function createProjectsHall({scene, obstacles}) {
     boardCtx.textAlign='center';boardCtx.textBaseline='middle';boardCtx.font='bold 112px system-ui';
     for(let k=0;k<100;k++){
       const x=k%10*n,y=Math.floor(k/10)*n;
-      boardCtx.fillStyle=k===error?'#f27059':values[k]?'#ffcc00':allowed.has(k)?'#ffeb99':'#f5f5f5';
+      boardCtx.fillStyle=k===error?'#f27059':k===last?'#ff9b24':values[k]?'#ffcc00':allowed.has(k)?'#ffeb99':'#f5f5f5';
       boardCtx.fillRect(x+5,y+5,n-10,n-10);
       
       if(values[k]){boardCtx.fillStyle='#282015';boardCtx.fillText(String(values[k]),x+n/2,y+n/2);}
@@ -237,11 +237,17 @@ export function createProjectsHall({scene, obstacles}) {
   // Seleção por mira central: interseção com o plano do tabuleiro.
   // O contorno é uma geometria leve e não obriga a redesenhar a textura ao mirar.
   const aimRay=new THREE.Raycaster(),aimCenter=new THREE.Vector2(0,0);
-  const aimOutline=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([
-    new THREE.Vector3(-.235,0,-.235),new THREE.Vector3(.235,0,-.235),
-    new THREE.Vector3(.235,0,.235),new THREE.Vector3(-.235,0,.235)
-  ]),new THREE.LineBasicMaterial({color:0xe13434,toneMapped:false}));
-  aimOutline.visible=false;aimOutline.userData.decoration=true;scene.add(aimOutline);
+  const aimOutline=new THREE.Group();
+  const aimMat=new THREE.MeshBasicMaterial({color:0x00eaff,toneMapped:false,depthTest:false});
+  for(const side of [-1,1]){
+    for(const axis of [0,1]){
+      const edge=new THREE.Mesh(new THREE.BoxGeometry(axis?.045:.49,.018,axis?.49:.045),aimMat);
+      edge.position.set(axis?side*.225:0,0,axis?0:side*.225);edge.renderOrder=20;aimOutline.add(edge);
+    }
+  }
+  const aimFill=new THREE.Mesh(new THREE.PlaneGeometry(.45,.45),new THREE.MeshBasicMaterial({color:0x00eaff,transparent:true,opacity:.30,depthWrite:false,depthTest:false,toneMapped:false}));
+  aimFill.rotation.x=-Math.PI/2;aimFill.position.y=-.005;aimFill.renderOrder=19;aimOutline.add(aimFill);
+  aimOutline.visible=false;aimOutline.traverse(o=>{o.userData.decoration=true;o.userData.noBatch=true;});scene.add(aimOutline);
   function nearHunt(position,mode){
     return mode==='first'&&position.x>20.7&&position.x<28.3&&position.z>-19.7&&position.z<-10.2;
   }
@@ -263,6 +269,7 @@ export function createProjectsHall({scene, obstacles}) {
     hud.hidden=!nearHunt(position,mode);
     hover=aimedCell(position,mode,camera);
     aimOutline.visible=hover>=0;
+    if(hover>=0){aimMat.color.setHex(values[hover]||(score>0&&!allowed.has(hover))?0xff4050:0x00eaff);aimFill.material.color.copy(aimMat.color);}
     if(hover>=0)aimOutline.position.set(boardX+(hover%10+.5)*cellSize,.207,boardZ+(Math.floor(hover/10)+.5)*cellSize);
     if(error>=0&&performance.now()>errorUntil){error=-1;redraw();}
   }
