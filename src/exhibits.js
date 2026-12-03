@@ -67,7 +67,7 @@ export function buildExhibits({scene,obstacles,projects,interactables,aircraft})
  buddha(dx,-8.25,1.42);buddha(12.65,-7.25,.72);buddha(18.25,-7.25,.72);coll(dx,-8.25,1.5,1.1);coll(12.65,-7.25,.9,.75);coll(18.25,-7.25,.9,.75);
  for(const x of [12.6,18.3]){box(.54,1.45,.52,x,.905,-6.6,dark);coll(x,-6.6,.54,.52);for(const y of [.65,1.15]){const o=cyl(.20,.045,x,y,-6.32,gold);o.rotation.x=Math.PI/2;}}
  // Enclosed club, dark interior shell and open 1.65 m entrance from the central gallery.
- const clubWall=mat(0x171421),clubTrim=mat(0x39263d);
+ const clubWall=mat(0x251923),clubTrim=mat(0x593326),brass=mat(0xb78a45,.65),rose=glow(0xff386d),warm=glow(0xffb95c);
  const xmin=11.97,xmax=19.0,zmin=-9.18,zmax=.42,clubH=4.05;
  function wall(w,d,x,z){box(w,clubH,d,x,.18+clubH/2,z,clubWall);coll(x,z,w,d);}
  wall(xmax-xmin,.14,(xmin+xmax)/2,zmin);
@@ -77,9 +77,45 @@ export function buildExhibits({scene,obstacles,projects,interactables,aircraft})
  wall(.14,doorA-zmin,xmax,(zmin+doorA)/2);
  wall(.14,zmax-doorB,xmax,(zmax+doorB)/2);
  box(.15,clubH-2.45,doorB-doorA,xmax,.18+2.45+(clubH-2.45)/2,(doorA+doorB)/2,clubWall);
+ // Layered timber and brass facade, with a recessed illuminated entrance.
+ for(const z of [-8.7,-7.7,-6.7,-5.7,-4.7,-3.7,-.35]){
+   box(.09,3.55,.65,xmax+.09,2.0,z,clubTrim);
+   for(const k of [-1,1])box(.105,3.55,.035,xmax+.14,2.0,z+k*.31,brass);
+ }
+ for(const y of [.35,3.92]){
+   box(.12,.08,zmax-zmin,xmax+.12,y,(zmin+zmax)/2,brass);
+   box(xmax-xmin,.08,.12,(xmin+xmax)/2,y,zmax+.09,brass);
+ }
+ for(let x=12.4;x<18.9;x+=.48)box(.10,3.5,.09,x,2.0,zmax+.10,clubTrim);
+ // A sculptural heart behind the DJ, above the central Buddha.
+ const heartShape=new THREE.Shape();
+ heartShape.moveTo(0,-.72);heartShape.bezierCurveTo(-.22,-.48,-1.05,.05,-.96,.55);
+ heartShape.bezierCurveTo(-.88,1.02,-.30,1.08,0,.59);
+ heartShape.bezierCurveTo(.30,1.08,.88,1.02,.96,.55);
+ heartShape.bezierCurveTo(1.05,.05,.22,-.48,0,-.72);
+ const heart=group(dx,3.12,-8.92);
+ mesh(new THREE.ExtrudeGeometry(heartShape,{depth:.13,bevelEnabled:true,bevelThickness:.045,bevelSize:.045,bevelSegments:3,curveSegments:20}),rose,0,0,0,heart);
+ const outline=heartShape.getPoints(64).map(p=>new THREE.Vector3(p.x*1.12,p.y*1.12,.19));
+ mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(outline,true),80,.035,6,true),warm,0,0,0,heart);
+ anim.push(t=>heart.scale.setScalar(.85+.035*Math.sin(t*2.4)));
+ // Small gilded shrine niches on the rear and side walls.
+ for(const x of [12.85,18.05]){
+   box(1.12,.18,.78,x,.29,-8.65,clubTrim);
+   box(1.15,.045,.80,x,.40,-8.65,brass);
+   const statue=buddha(x,-8.65,.60);statue.position.y=.43;
+   coll(x,-8.65,1.12,.78);
+   box(1.25,2.15,.06,x,1.52,-9.04,clubTrim);
+   for(const k of [-1,1])box(.035,2.15,.08,x+k*.60,1.52,-8.98,warm);
+ }
+ for(const z of [-5.1,-3.0]){
+   box(.70,.40,.85,12.42,.40,z,clubTrim);
+   box(.73,.04,.88,12.42,.62,z,brass);
+   const statue=buddha(12.42,z,.52);statue.position.y=.65;statue.rotation.y=Math.PI/2;
+   coll(12.42,z,.73,.88);
+ }
  const roof=box(xmax-xmin, .15,zmax-zmin,(xmin+xmax)/2,4.30,(zmin+zmax)/2,clubWall);
  roof.userData.noBatch=true;
- for(const z of [doorA,doorB])box(.13,2.45,.08,xmax,1.405,z,violet);
+ for(const z of [doorA,doorB]){box(.22,2.65,.14,xmax+.12,1.505,z,brass);box(.08,2.4,.045,xmax+.25,1.4,z,rose);}box(.24,.12,doorB-doorA+.25,xmax+.12,2.78,(doorA+doorB)/2,brass);
  const clubSign=screen('BUDDHA CLUB','Entrada',xmax+.085,2.95,(doorA+doorB)/2,1.68,.56,'#e2a2ff',Math.PI/2);attach(clubSign,projects[0],'Explorar Buddha Club');
  for(const z of [-8.7,-.05])box(6.6,.065,.09,15.48,3.8,z,violet);
  // Projector cone has its apex at the lens, base on the dance floor.
@@ -94,7 +130,7 @@ export function buildExhibits({scene,obstacles,projects,interactables,aircraft})
    beams.push({head,beam,spot,x,z});
  }
  for(const x of [13,17.9]){const lantern=group(x,3.5,-7);ball(.24,0,0,0,glow(0xe36248),lantern,[1,1.25,1]);cyl(.13,.06,0,.31,0,gold,lantern);cyl(.13,.06,0,-.31,0,gold,lantern);}
- let lastFrame=-1;anim.push(t=>{for(let j=0;j<beams.length;j++){const {head,beam,spot,x,z}=beams[j];const tx=dx+1.85*Math.sin(t*.68+j*1.37),tz=dz+1.85*Math.cos(t*.53+j*1.83);origin.set(x,3.66,z);aim.set(tx,.224,tz).sub(origin);const length=aim.length();head.quaternion.setFromUnitVectors(down,aim.normalize());const width=.52+.22*Math.sin(t+j);beam.scale.set(width,length-.18,width);const hue=(.76+t*.035+j*.13)%1;beam.material.color.setHSL(hue,.9,.57);spot.position.set(tx,.224,tz);spot.scale.set(width,width,1);spot.material.color.copy(beam.material.color);}const tick=Math.floor(t*5);if(tick!==lastFrame){lastFrame=tick;for(let j=0;j<36;j++)tiles.setColorAt(j,new THREE.Color().setHSL((.68+.17*Math.sin(j*.5+t*1.5)+t*.045)%1,.8,.42+.14*Math.sin(j+t*2)));tiles.instanceColor.needsUpdate=true;}});
+ let lastFrame=-1;anim.push(t=>{for(let j=0;j<beams.length;j++){const {head,beam,spot,x,z}=beams[j];const tx=dx+1.85*Math.sin(t*.68+j*1.37),tz=dz+1.85*Math.cos(t*.53+j*1.83);origin.set(x,3.66,z);aim.set(tx,.224,tz).sub(origin);const length=aim.length();head.quaternion.setFromUnitVectors(down,aim.normalize());const width=.52+.22*Math.sin(t+j);beam.scale.set(width,length-.18,width);const hue=(.91+.08*Math.sin(t*.5+j))%1;beam.material.color.setHSL(hue,.9,.57);spot.position.set(tx,.224,tz);spot.scale.set(width,width,1);spot.material.color.copy(beam.material.color);}const tick=Math.floor(t*5);if(tick!==lastFrame){lastFrame=tick;for(let j=0;j<36;j++)tiles.setColorAt(j,new THREE.Color().setHSL((.91+.08*Math.sin(j*.5+t*1.5))%1,.8,.42+.14*Math.sin(j+t*2)));tiles.instanceColor.needsUpdate=true;}});
  const clubGroup=new THREE.Group();for(const o of g.children.slice(clubStart))clubGroup.add(o);g.add(clubGroup);clubGroup.position.z=-5;for(const o of obstacles.slice(clubCollStart))o.z-=5;
  // Keep animated groups intact when the campus merges static geometry.
  g.traverse(o=>{if(o.isMesh)o.userData.noBatch=true;});
