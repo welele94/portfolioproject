@@ -68,7 +68,7 @@ export function buildExhibits({scene,obstacles,projects,interactables,aircraft})
  for(const x of [12.6,18.3]){box(.54,1.45,.52,x,.905,-6.6,dark);coll(x,-6.6,.54,.52);for(const y of [.65,1.15]){const o=cyl(.20,.045,x,y,-6.32,gold);o.rotation.x=Math.PI/2;}}
  // Enclosed club, dark interior shell and open 1.65 m entrance from the central gallery.
  const clubWall=mat(0x251923),clubTrim=mat(0x593326),brass=mat(0xb78a45,.65),rose=glow(0xff386d),warm=glow(0xffb95c);
- const xmin=11.97,xmax=19.0,zmin=-9.18,zmax=.42,clubH=4.05;
+ const xmin=11.97,xmax=19.0,zmin=-9.18,zmax=2.82,clubH=4.05;
  function wall(w,d,x,z){box(w,clubH,d,x,.18+clubH/2,z,clubWall);coll(x,z,w,d);}
  wall(xmax-xmin,.14,(xmin+xmax)/2,zmin);
  wall(xmax-xmin,.14,(xmin+xmax)/2,zmax);
@@ -78,7 +78,7 @@ export function buildExhibits({scene,obstacles,projects,interactables,aircraft})
  wall(.14,zmax-doorB,xmax,(zmax+doorB)/2);
  box(.15,clubH-2.45,doorB-doorA,xmax,.18+2.45+(clubH-2.45)/2,(doorA+doorB)/2,clubWall);
  // Layered timber and brass facade, with a recessed illuminated entrance.
- for(const z of [-8.7,-7.7,-6.7,-5.7,-4.7,-3.7,-.35]){
+ for(const z of [-8.7,-7.7,-6.7,-5.7,-4.7,-3.7,-.35,.65,1.65,2.45]){
    box(.09,3.55,.65,xmax+.09,2.0,z,clubTrim);
    for(const k of [-1,1])box(.105,3.55,.035,xmax+.14,2.0,z+k*.31,brass);
  }
@@ -117,7 +117,7 @@ export function buildExhibits({scene,obstacles,projects,interactables,aircraft})
  roof.userData.noBatch=true;
  for(const z of [doorA,doorB]){box(.22,2.65,.14,xmax+.12,1.505,z,brass);box(.08,2.4,.045,xmax+.25,1.4,z,rose);}box(.24,.12,doorB-doorA+.25,xmax+.12,2.78,(doorA+doorB)/2,brass);
  const clubSign=screen('BUDDHA CLUB','Entrada',xmax+.085,2.95,(doorA+doorB)/2,1.68,.56,'#e2a2ff',Math.PI/2);attach(clubSign,projects[0],'Explorar Buddha Club');
- for(const z of [-8.7,-.05])box(6.6,.065,.09,15.48,3.8,z,violet);
+ for(const z of [-8.7,2.45])box(6.6,.065,.09,15.48,3.8,z,violet);
  // Projector cone has its apex at the lens, base on the dance floor.
  const beams=[],aim=new THREE.Vector3(),origin=new THREE.Vector3(),down=new THREE.Vector3(0,-1,0);
  const coneGeo=new THREE.ConeGeometry(1,1,24,1,true);coneGeo.translate(0,-.5,0);
@@ -159,6 +159,17 @@ export function buildExhibits({scene,obstacles,projects,interactables,aircraft})
  }
  cyl(.025,.55,dx,3.95,dz,brass);
  anim.push(t=>{disco.rotation.y=t*.65;for(let i=0;i<facadeLights.length;i++)facadeLights[i].color.setHSL(.92+.06*Math.sin(t*1.6+i),.95,.48+.13*Math.sin(t*2+i));});
+ // Lounge extension, separated from the dance floor by a low illuminated divider.
+ const velvet=mat(0x702039);
+ for(const x of [13.35,17.55]){
+   box(1.75,.28,.78,x,.52,1.85,velvet);
+   box(1.75,.62,.18,x,.88,2.18,velvet);
+   for(const side of [-1,1])box(.18,.42,.78,x+side*.79,.72,1.85,clubTrim);
+   coll(x,1.85,1.75,.85);
+   cyl(.38,.08,x,.68,.85,brass);cyl(.075,.46,x,.41,.85,clubTrim);coll(x,.85,.76,.76);
+ }
+ box(2.1,.045,.08,15.45,.21,2.35,warm);
+ const loungeSign=screen('LOUNGE','Buddha Club',15.45,2.25,2.70,2.2,.65,'#ffd27a',Math.PI);
  const clubGroup=new THREE.Group();for(const o of g.children.slice(clubStart))clubGroup.add(o);g.add(clubGroup);clubGroup.position.z=-5;for(const o of obstacles.slice(clubCollStart))o.z-=5;
  // Keep animated groups intact when the campus merges static geometry.
  g.traverse(o=>{if(o.isMesh)o.userData.noBatch=true;});
