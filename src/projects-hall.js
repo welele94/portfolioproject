@@ -6,7 +6,8 @@ import { exteriorMaterial, interiorMaterial, metricBox } from './materials.js';
 // Os retângulos de colisão correspondem às paredes; a entrada não tem colisão.
 export function createProjectsHall({scene, obstacles}) {
   const cx=20, cz=-8, width=17, depth=20, height=9;
-  const wallMaterial=exteriorMaterial('concrete',0xe1e6e9);
+  const wallMaterial=exteriorMaterial('metal',0x303943);
+  const glass=new THREE.MeshStandardMaterial({color:0x9ed6e5,transparent:true,opacity:.22,roughness:.18,depthWrite:false,side:THREE.DoubleSide});
   const floorMaterial=interiorMaterial('epoxy',0x444b58,{roughness:.48});
   const roofMaterial=exteriorMaterial('metal',0x232934);
   const accent=new THREE.MeshStandardMaterial({color:0x36b8ec,emissive:0x124967,emissiveIntensity:.4});
@@ -44,16 +45,22 @@ export function createProjectsHall({scene, obstacles}) {
   // Perímetro: frente em Z positivo, com vão aberto de 2.8 m.
   // Interior x=11.5…28.5, z=-18…2. Entrada central x=18.6…21.4.
   solid(width,.16,depth,cx,.10,cz,floorMaterial);
-  solid(.45,height,depth,11.5,height/2,cz,wallMaterial,true);
-  solid(.45,height,depth,28.5,height/2,cz,wallMaterial,true);
+  for(const x of [11.5,28.5]){
+    for(let i=0;i<5;i++){
+      const z=2-2-i*4,mat=i%2===0?glass:wallMaterial;
+      const pane=solid(.25,height,4,x,height/2,z,mat,true);if(mat===glass)pane.castShadow=false;
+      solid(.35,height,.16,x,height/2,z+2,roofMaterial);
+    }
+    solid(.15,.10,20,x,height-.12,cz,accent);
+  }
   solid(width,height,.45,cx,height/2,-18,wallMaterial,true);
-  solid(7.1,height,.45,15.05,height/2,2,wallMaterial,true);
-  solid(7.1,height,.45,24.95,height/2,2,wallMaterial,true);
-  // Viga superior da entrada, sem colisão horizontal (a personagem tem altura < 2.2 m).
-  solid(2.8,height-2.5,.45,cx,2.5+(height-2.5)/2,2,wallMaterial);
-  solid(2.8,.12,.65,cx,2.48,2,accent);
-  // Entrada transitável, chão nivelado e dois pilares de luz.
+  for(const x of [15.05,24.95]){
+    const pane=solid(7.1,height,.25,x,height/2,2,glass,true);pane.castShadow=false;
+    for(const dx of [-3.45,0,3.45])solid(.16,height,.32,x+dx,height/2,2,roofMaterial);
+  }
+  solid(2.8,height-2.5,.45,cx,(height+2.5)/2,2,wallMaterial);
   for(const x of [18.45,21.55])solid(.12,2.5,.18,x,1.25,2.37,accent);
+  solid(17,.10,.55,cx,height-.12,2.2,accent);
   // Duas folhas articuladas para dentro da sala, com colisão orientada.
   const doorMeshes=[];
   const leaves=[];
@@ -90,10 +97,10 @@ export function createProjectsHall({scene, obstacles}) {
   }
   syncDoor(0);
   const doorAction={meshes:doorMeshes,label:()=>doorOpen?'Fechar porta':'Abrir porta',activate:()=>{doorOpen=!doorOpen;}};
-  const roof=solid(width+.7,.38,depth+.7,cx,height+.21,cz,roofMaterial);
+  const roof=solid(width+.7,.38,depth+.7,cx,height+.21,cz,roofMaterial);roof.userData.noBatch=true;
   // A placa de fachada continua visível; não flutua no teto.
   const nameSign=new THREE.Mesh(new THREE.PlaneGeometry(10,2.4),
-    new THREE.MeshBasicMaterial({map:signTexture('PROJETOS','Explora · Experimenta · Descobre'),side:THREE.DoubleSide,toneMapped:false}));
+    new THREE.MeshBasicMaterial({map:signTexture('CENTRO TECNOLÓGICO','O meu percurso'),side:THREE.DoubleSide,toneMapped:false}));
   nameSign.position.set(cx,5.6,2.27);scene.add(nameSign);
 
   const interactables=[doorAction];
@@ -148,10 +155,10 @@ export function createProjectsHall({scene, obstacles}) {
   const rubber=interiorMaterial('upholstery',0x22262d);
   const neon=(color)=>new THREE.MeshBasicMaterial({color,toneMapped:false});
   const cyan=neon(0x19dcff),purple=neon(0xa45bff),pink=neon(0xff459d);
-  solid(.045,8.9,19.5,11.75,4.5,-8,charcoal);
-  solid(.045,8.9,19.5,28.25,4.5,-8,charcoal);
+  for(const z of [-4,-12])solid(.045,4.2,3.8,11.75,2.28,z,charcoal);
+  for(const z of [-4,-12])solid(.045,4.2,3.8,28.25,2.28,z,charcoal);
   solid(16.45,8.9,.045,20,4.5,-17.74,charcoal);
-  for(const x of [15.05,24.95])solid(7.06,8.9,.045,x,4.5,1.75,charcoal);
+  
   // Rodapés e linhas RGB altas, sem bloquear os quadros ou a entrada.
   for(const x of [11.80,28.20]){
     solid(.08,.16,19.45,x,.26,-8,graphite);
@@ -313,7 +320,7 @@ export function createProjectsHall({scene, obstacles}) {
     if(!touchesDoor(position,next)){angle=next;syncDoor(angle);}
     const inside=position.x>11.7 && position.x<28.3 && position.z>-17.75 && position.z<1.85;
     exhibits.update(dt,inside&&mode==='first',position);
-    for(const light of labLights)light.visible=inside&&mode==='first';
+    for(const light of labLights)light.visible=mode==='aerial'||Math.hypot(position.x-light.position.x,position.z-light.position.z)<40;
     roof.visible=mode!=='aerial'||!inside;
     ceilingDetails.visible=roof.visible;
     return inside;
