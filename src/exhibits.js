@@ -131,6 +131,34 @@ export function buildExhibits({scene,obstacles,projects,interactables,aircraft})
  }
  for(const x of [13,17.9]){const lantern=group(x,3.5,-7);ball(.24,0,0,0,glow(0xe36248),lantern,[1,1.25,1]);cyl(.13,.06,0,.31,0,gold,lantern);cyl(.13,.06,0,-.31,0,gold,lantern);}
  let lastFrame=-1;anim.push(t=>{for(let j=0;j<beams.length;j++){const {head,beam,spot,x,z}=beams[j];const tx=dx+1.85*Math.sin(t*.68+j*1.37),tz=dz+1.85*Math.cos(t*.53+j*1.83);origin.set(x,3.66,z);aim.set(tx,.224,tz).sub(origin);const length=aim.length();head.quaternion.setFromUnitVectors(down,aim.normalize());const width=.52+.22*Math.sin(t+j);beam.scale.set(width,length-.18,width);const hue=(.91+.08*Math.sin(t*.5+j))%1;beam.material.color.setHSL(hue,.9,.57);spot.position.set(tx,.224,tz);spot.scale.set(width,width,1);spot.material.color.copy(beam.material.color);}const tick=Math.floor(t*5);if(tick!==lastFrame){lastFrame=tick;for(let j=0;j<36;j++)tiles.setColorAt(j,new THREE.Color().setHSL((.91+.08*Math.sin(j*.5+t*1.5))%1,.8,.42+.14*Math.sin(j+t*2)));tiles.instanceColor.needsUpdate=true;}});
+ // Animated club frontage: luminous marquee, guardian statues and ornamental panels.
+ const marquee=screen('BUDDHA CLUB','MUSIC · LIGHT · EXPERIENCE',xmax+.29,3.55,-4.65,4.2,.95,'#ffd27a',Math.PI/2);
+ attach(marquee,projects[0],'Explorar Buddha Club');
+ for(const z of [-3.05,.05]){
+   const guardian=buddha(xmax+.48,z,.80);guardian.rotation.y=Math.PI/2;
+   box(.78,.20,.82,xmax+.48,.28,z,brass);guardian.position.y=.39;
+   coll(xmax+.48,z,.78,.82);
+ }
+ const facadeLights=[];
+ for(const z of [-8.2,-6.2,-4.2]){
+   const panel=group(xmax+.21,2.1,z);panel.rotation.y=Math.PI/2;
+   for(let j=0;j<3;j++){
+     const ringMesh=mesh(new THREE.TorusGeometry(.23+j*.12,.022,6,32),j===1?rose:brass,0,0,.03,panel);
+     ringMesh.scale.y=1.5;
+   }
+   for(const side of [-1,1])box(.035,2.5,.04,side*.44,0,0,warm,panel);
+   const light=new THREE.MeshBasicMaterial({color:0xff397a,toneMapped:false});
+   box(.06,.065,1.35,xmax+.25,.32,z,light);facadeLights.push(light);
+ }
+ const disco=group(dx,3.45,dz);
+ const mirror=mat(0xc9d5e0,.85);ball(.34,0,0,0,mirror,disco);
+ for(let lat=1;lat<9;lat++)for(let lon=0;lon<16;lon++){
+   const a=lat*Math.PI/9,b=lon*Math.PI/8;
+   const tile=box(.105,.105,.025,.345*Math.sin(a)*Math.cos(b),.345*Math.cos(a),.345*Math.sin(a)*Math.sin(b),(lat+lon)%5===0?warm:mirror,disco);
+   tile.lookAt(new THREE.Vector3(tile.position.x*2+dx,tile.position.y*2+3.45,tile.position.z*2+dz));
+ }
+ cyl(.025,.55,dx,3.95,dz,brass);
+ anim.push(t=>{disco.rotation.y=t*.65;for(let i=0;i<facadeLights.length;i++)facadeLights[i].color.setHSL(.92+.06*Math.sin(t*1.6+i),.95,.48+.13*Math.sin(t*2+i));});
  const clubGroup=new THREE.Group();for(const o of g.children.slice(clubStart))clubGroup.add(o);g.add(clubGroup);clubGroup.position.z=-5;for(const o of obstacles.slice(clubCollStart))o.z-=5;
  // Keep animated groups intact when the campus merges static geometry.
  g.traverse(o=>{if(o.isMesh)o.userData.noBatch=true;});
