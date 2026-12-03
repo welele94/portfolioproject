@@ -194,7 +194,7 @@ export function createProjectsHall({scene, obstacles}) {
   airMesh(new THREE.SphereGeometry(.064,12,8),metal,.60,.075,0);
   
   // HuntRed: tabuleiro jogável no chão, uma única textura e um único mesh.
-  const boardX=21.1,boardZ=-18.6,cellSize=.68,boardSize=10*cellSize;
+  const boardX=22.1,boardZ=-18.6,cellSize=.50,boardSize=10*cellSize;
   const boardCanvas=document.createElement('canvas');boardCanvas.width=2048;boardCanvas.height=2048;
   const boardCtx=boardCanvas.getContext('2d'),boardTexture=sharpTexture(boardCanvas);
   const boardMesh=new THREE.Mesh(new THREE.PlaneGeometry(boardSize,boardSize),new THREE.MeshBasicMaterial({map:boardTexture,toneMapped:false}));
@@ -231,15 +231,15 @@ export function createProjectsHall({scene, obstacles}) {
     if(score>0&&!legal(last,hover)){error=hover;errorUntil=performance.now()+500;redraw();return;}
     values[hover]=++score;last=hover;error=-1;allowed=new Set();
     for(let k=0;k<100;k++)if(legal(last,k))allowed.add(k);
-    redraw();
+    redraw();paintScore();
   }
-  function resetHunt(){values.fill(0);last=-1;score=0;error=-1;allowed.clear();redraw();}
+  function resetHunt(){values.fill(0);last=-1;score=0;error=-1;allowed.clear();redraw();paintScore();}
   // Seleção por mira central: interseção com o plano do tabuleiro.
   // O contorno é uma geometria leve e não obriga a redesenhar a textura ao mirar.
   const aimRay=new THREE.Raycaster(),aimCenter=new THREE.Vector2(0,0);
   const aimOutline=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([
-    new THREE.Vector3(-.32,0,-.32),new THREE.Vector3(.32,0,-.32),
-    new THREE.Vector3(.32,0,.32),new THREE.Vector3(-.32,0,.32)
+    new THREE.Vector3(-.235,0,-.235),new THREE.Vector3(.235,0,-.235),
+    new THREE.Vector3(.235,0,.235),new THREE.Vector3(-.235,0,.235)
   ]),new THREE.LineBasicMaterial({color:0xe13434,toneMapped:false}));
   aimOutline.visible=false;aimOutline.userData.decoration=true;scene.add(aimOutline);
   function nearHunt(position,mode){
@@ -267,8 +267,31 @@ export function createProjectsHall({scene, obstacles}) {
     if(error>=0&&performance.now()>errorUntil){error=-1;redraw();}
   }
   redraw();
+  // Freestanding instructions facing visitors approaching from reception.
+  const rulesCanvas=document.createElement('canvas');rulesCanvas.width=1024;rulesCanvas.height=1024;
+  const rc=rulesCanvas.getContext('2d');rc.fillStyle='#182331';rc.fillRect(0,0,1024,1024);
+  rc.fillStyle='#ffcc00';rc.font='bold 86px system-ui';rc.fillText('HUNTRED',48,100);
+  rc.fillStyle='#fff';rc.font='bold 43px system-ui';rc.fillText('O desafio das 100 casas',48,165);
+  rc.font='34px system-ui';['1. Começa em qualquer casa.','2. Salta 3 posições em linha','    ou 2 posições na diagonal.','3. Nunca repitas uma casa.'].forEach((v,i)=>rc.fillText(v,48,230+i*48));
+  const n=68,ox=274,oy=435;
+  for(let r=0;r<7;r++)for(let c=0;c<7;c++){
+    const dr=Math.abs(r-3),dc=Math.abs(c-3),valid=(dr===3&&dc===0)||(dr===0&&dc===3)||(dr===2&&dc===2);
+    rc.fillStyle=dr===0&&dc===0?'#ffcc00':valid?'#a4df9b':'#536174';rc.fillRect(ox+c*n,oy+r*n,n-5,n-5);
+    if(valid||(!dr&&!dc)){rc.fillStyle='#182331';rc.font='bold 32px system-ui';rc.textAlign='center';rc.fillText(valid?'✓':'1',ox+c*n+31,oy+r*n+43);rc.textAlign='left';}
+  }
+  rc.fillStyle='#fff';rc.font='bold 36px system-ui';rc.fillText('E / Clique: jogar     F: reiniciar',48,980);
+  const rules=new THREE.Mesh(new THREE.PlaneGeometry(2.4,2.4),new THREE.MeshBasicMaterial({map:sharpTexture(rulesCanvas),toneMapped:false}));
+  rules.position.set(24.6,1.7,-12.1);scene.add(rules);
+  solid(2.48,2.48,.09,24.6,1.7,-12.18,frameMaterial,true);
+  for(const x of [23.65,25.55])solid(.12,.45,.45,x,.40,-12.18,frameMaterial);
+  const scoreCanvas=document.createElement('canvas');scoreCanvas.width=1024;scoreCanvas.height=256;
+  const sc=scoreCanvas.getContext('2d'),scoreTex=sharpTexture(scoreCanvas);
+  const scorePanel=new THREE.Mesh(new THREE.PlaneGeometry(3.2,.8),new THREE.MeshBasicMaterial({map:scoreTex,toneMapped:false,side:THREE.DoubleSide}));
+  scorePanel.position.set(24.6,2.65,-19.05);scene.add(scorePanel);
+  function paintScore(){sc.fillStyle='#182331';sc.fillRect(0,0,1024,256);sc.fillStyle='#ffcc00';sc.font='bold 100px system-ui';sc.textAlign='center';sc.fillText(score+' / 100',512,130);sc.fillStyle='#536174';sc.fillRect(60,185,904,30);sc.fillStyle='#ffcc00';sc.fillRect(60,185,904*score/100,30);scoreTex.needsUpdate=true;}
+  paintScore();
   const huntSign=new THREE.Mesh(new THREE.PlaneGeometry(5.5,1.15),new THREE.MeshBasicMaterial({map:signTexture('HuntRed','100 casas · E para jogar'),toneMapped:false}));
-  huntSign.position.set(24.5,2.8,-19.2);scene.add(huntSign);
+  huntSign.position.set(24.5,3.55,-19.2);scene.add(huntSign);
   const exhibits=buildExhibits({scene,obstacles,projects,interactables,aircraft});
   const labLights=[];
   // Luzes locais coloridas, sem sombras adicionais pesadas.
