@@ -19,7 +19,12 @@ export function buildExhibits({scene,obstacles,projects,interactables,aircraft})
  function pedestal(x,z,m){cyl(.45,.55,x,.455,z,dark);cyl(.47,.035,x,.747,z,m);coll(x,z,.85,.85);}
  function attach(target,project,label,terminal=false){interactables.push({meshes:[target],label:()=>label,activate:()=>terminal?{...project,terminal:true}:project});}
  aircraft.removeFromParent();
- const cabin=createCabin({parent:g,obstacles,project:projects[2],interactables});
+ const cabinGroup=new THREE.Group();g.add(cabinGroup);cabinGroup.position.z=-28;
+ const cabinObstacles=[],cabinActions=[];
+ const cabin=createCabin({parent:cabinGroup,obstacles:cabinObstacles,project:projects[2],interactables:cabinActions});
+ const worldCabinObstacles=cabinObstacles.map(o=>({...o,z:o.z-28}));obstacles.push(...worldCabinObstacles);
+ for(const a of cabinActions)interactables.push({...a,activate:()=>{const r=a.activate();return r?.seat?{...r,seat:{...r.seat,z:r.seat.z-28}}:r;}});
+ const helpStart=g.children.length,helpCollStart=obstacles.length;
  // Help! east/north quadrant. Six floating emoji cards around a real desk.
  const hx=24.35,hz=-13.25;ring(hx,hz,3.35,green);
  const moods=['Ansioso','Triste','Zangado','Cansado','Feliz','Motivado'];
@@ -51,6 +56,8 @@ export function buildExhibits({scene,obstacles,projects,interactables,aircraft})
  box(1.48,.10,.72,hx,.98,hz,dark);coll(hx,hz,1.48,.72);for(const dx of [-.64,.64])box(.09,.79,.60,hx+dx,.535,hz,dark);
  box(.11,.29,.12,hx,1.17,hz-.15,dark);const pc=box(.91,.57,.10,hx,1.53,hz-.15,dark);
  const terminal=screen('Help! >_','E · Executar',hx,1.53,hz-.092,.84,.50,'#71e7b5');box(.58,.035,.23,hx,1.05,hz+.20,dark);box(.10,.04,.16,hx+.43,1.06,hz+.20,dark);attach(terminal,projects[3],'Executar Help!',true);attach(pc,projects[3],'Executar Help!',true);
+ const helpGroup=new THREE.Group();for(const o of g.children.slice(helpStart))helpGroup.add(o);g.add(helpGroup);helpGroup.position.set(-9,0,-10);for(const o of obstacles.slice(helpCollStart)){o.x-=9;o.z-=10;}
+ const clubStart=g.children.length,clubCollStart=obstacles.length;
  // Buddha Club, west/south: dance floor flush with ground.
  const dx=15.45,dz=-3.3;const tiles=new THREE.InstancedMesh(new THREE.BoxGeometry(.83,.018,.83),glow(0xffffff),36);const m=new THREE.Matrix4();for(let j=0;j<36;j++){m.makeTranslation(dx+(j%6-2.5)*.88,.198,dz+(Math.floor(j/6)-2.5)*.88);tiles.setMatrixAt(j,m);tiles.setColorAt(j,new THREE.Color(0x723b9f));}g.add(tiles);
  const dj=box(2.4,1.02,.68,dx,.69,-7.0,dark);coll(dx,-7,2.4,.68);box(2.5,.07,.74,dx,1.24,-7,violet);for(const s of [-1,1]){cyl(.29,.06,dx+s*.65,1.30,-7,dark);cyl(.09,.065,dx+s*.65,1.32,-7,gold);}
@@ -88,7 +95,8 @@ export function buildExhibits({scene,obstacles,projects,interactables,aircraft})
  }
  for(const x of [13,17.9]){const lantern=group(x,3.5,-7);ball(.24,0,0,0,glow(0xe36248),lantern,[1,1.25,1]);cyl(.13,.06,0,.31,0,gold,lantern);cyl(.13,.06,0,-.31,0,gold,lantern);}
  let lastFrame=-1;anim.push(t=>{for(let j=0;j<beams.length;j++){const {head,beam,spot,x,z}=beams[j];const tx=dx+1.85*Math.sin(t*.68+j*1.37),tz=dz+1.85*Math.cos(t*.53+j*1.83);origin.set(x,3.66,z);aim.set(tx,.224,tz).sub(origin);const length=aim.length();head.quaternion.setFromUnitVectors(down,aim.normalize());const width=.52+.22*Math.sin(t+j);beam.scale.set(width,length-.18,width);const hue=(.76+t*.035+j*.13)%1;beam.material.color.setHSL(hue,.9,.57);spot.position.set(tx,.224,tz);spot.scale.set(width,width,1);spot.material.color.copy(beam.material.color);}const tick=Math.floor(t*5);if(tick!==lastFrame){lastFrame=tick;for(let j=0;j<36;j++)tiles.setColorAt(j,new THREE.Color().setHSL((.68+.17*Math.sin(j*.5+t*1.5)+t*.045)%1,.8,.42+.14*Math.sin(j+t*2)));tiles.instanceColor.needsUpdate=true;}});
+ const clubGroup=new THREE.Group();for(const o of g.children.slice(clubStart))clubGroup.add(o);g.add(clubGroup);clubGroup.position.z=-5;for(const o of obstacles.slice(clubCollStart))o.z-=5;
  // Keep animated groups intact when the campus merges static geometry.
  g.traverse(o=>{if(o.isMesh)o.userData.noBatch=true;});
- let elapsed=0;return {update(dt,inside,player){if(!inside)return;elapsed+=dt;cabin.update(dt,elapsed,player);for(const fn of anim)fn(elapsed);}};
+ let elapsed=0;return {update(dt,inside,player){if(!inside)return;elapsed+=dt;cabin.update(dt,elapsed,{x:player.x,z:player.z+28});for(let i=0;i<cabinObstacles.length;i++)Object.assign(worldCabinObstacles[i],cabinObstacles[i],{z:cabinObstacles[i].z-28});for(const fn of anim)fn(elapsed);}};
 }
