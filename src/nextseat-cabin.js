@@ -27,6 +27,36 @@ export function createCabin({parent,obstacles,project,interactables}){
   b(.70,.40,len-.42,cx+side*1.63,2.27,mid,white);b(.045,.065,len-.5,cx+side*1.56,2.13,mid,blue);
   for(let z=front+.75;z<rear;z+=1.25)b(.66,.018,.025,cx+side*1.63,2.05,z,trim);
  }
+ // Rounded exterior skin below and above the window belt, without obstructing the cabin.
+ const skin=mat(0xf4f7fc,.28),stripe=mat(0x1765a6,.35);
+ function skinBand(y0,y1,r0,r1,material){
+   for(const side of [-1,1]){
+     const p=[],indices=[],steps=12;
+     for(let i=0;i<=steps;i++){const t=i/steps,y=y0+(y1-y0)*t,x=cx+side*(r0+(r1-r0)*Math.sin(t*Math.PI/2));p.push(x,y,front,x,y,rear);}
+     for(let i=0;i<steps;i++){const k=i*2;indices.push(k,k+1,k+2,k+1,k+3,k+2);}
+     const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(p,3));geo.setIndex(indices);geo.computeVertexNormals();const mm=material.clone();mm.side=THREE.DoubleSide;
+     // Keep the side boarding opening clear by limiting the skin to the closed wall.
+     const mesh=m(geo,mm,0,0,0);if(side===-1){mesh.scale.z=(len-1.55)/len;mesh.position.z=front*(1-mesh.scale.z);}
+   }
+ }
+ skinBand(.18,.95,1.35,half+.10,skin);
+ skinBand(.95,1.06,half+.10,half+.10,stripe);
+ // External window surrounds: rounded, dark rubber seals and polished frames.
+ for(const side of [-1,1])for(const z of (side===-1?[-6.1,-4.75,-3.4,-2.05]:[-6.1,-4.75,-3.4,-2.05,-.65])){
+   const sh=new THREE.Shape();sh.absellipse(0,0,.43,.33,0,Math.PI*2,false,0);
+   const hole=new THREE.Path();hole.absellipse(0,0,.34,.245,0,Math.PI*2,true,0);sh.holes.push(hole);
+   const frame=m(new THREE.ExtrudeGeometry(sh,{depth:.045,bevelEnabled:true,bevelSize:.018,bevelThickness:.018,bevelSegments:2,curveSegments:24}),black,cx+side*(half+.08),1.32,z);
+   frame.rotation.y=side*Math.PI/2;
+ }
+ // Curved forward nose cap: a short tapered aircraft section, not a flat box.
+ const nose=new THREE.Group();nose.position.set(cx,1.55,front);g.add(nose);
+ const noseGeo=new THREE.SphereGeometry(1,40,24,0,Math.PI*2,0,Math.PI/2);
+ const noseMesh=m(noseGeo,skin,0,0,0,nose);noseMesh.rotation.x=-Math.PI/2;noseMesh.scale.set(half,1.8,1.55);coll(cx,front-.8,3.8,1.6);
+ // A blue airline-style cheatline and exterior branding.
+ for(const side of [-1,1]){
+   const x=cx+side*(half+.09);
+   b(.035,.12,side===-1?len-1.55:len,x,1.91,side===-1?mid-.775:mid,stripe);
+ }
  // A shared animated sky texture, with a window mask from the oval geometry.
  const cv=document.createElement('canvas');cv.width=512;cv.height=320;const ctx=cv.getContext('2d');const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;
  function sky(t){const gr=ctx.createLinearGradient(0,0,0,320);gr.addColorStop(0,'#438bc8');gr.addColorStop(1,'#d7efff');ctx.fillStyle=gr;ctx.fillRect(0,0,512,320);for(let j=0;j<9;j++){const x=((j*151+t*13)%680)-85,y=165+(j%3)*37;ctx.fillStyle='rgba(255,255,255,.82)';ctx.beginPath();ctx.ellipse(x,y,85,19,0,0,Math.PI*2);ctx.ellipse(x+25,y-15,44,25,0,0,Math.PI*2);ctx.fill();}}
@@ -87,6 +117,15 @@ export function createCabin({parent,obstacles,project,interactables}){
  const entry=label('EMBARQUE','Entrada livre',1.45,.42,cx-half-.08,2.45,rear-.775,-Math.PI/2);
  action([outer],'Explorar NextSeat',()=>project);
  for(const x of [cx-.48,cx+.48])b(.07,.025,len-.32,x,2.91,mid,warm);
+ // Three smartphone-style demo displays alongside the aircraft, facing the central aisle.
+ const features=[['Progresso do voo','Acompanha a viagem'],['Modo offline','Informação sem internet'],['Calm Mode','Viaja com tranquilidade']];
+ for(let i=0;i<features.length;i++){
+   const x=21.95,z=-5.8+i*1.65;
+   b(.34,.80,.62,x,.58,z,navy);coll(x,z,.34,.62);
+   const phone=b(.12,1.42,.78,x,1.65,z,black);
+   const panel=label(features[i][0],features[i][1],.68,1.28,x-.065,1.65,z,-Math.PI/2);
+   action([phone,panel],'Ver aplicação NextSeat',()=>({...project,nextseatDemo:true}));
+ }
  let skyTick=-1;
  return {update(dt,t,player){
   const next=slide+Math.sign((opened?1:0)-slide)*Math.min(Math.abs((opened?1:0)-slide),dt*2);
