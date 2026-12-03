@@ -5,9 +5,9 @@ import { exteriorMaterial, interiorMaterial, metricBox } from './materials.js';
 // Centro Tecnológico — primeira sala transitável, 1 unidade = 1 metro.
 // Os retângulos de colisão correspondem às paredes; a entrada não tem colisão.
 export function createProjectsHall({scene, obstacles}) {
-  const cx=20, cz=-8, width=17, depth=20, height=9;
+  const cx=20, cz=-18, width=17, depth=40, height=5.5;
   const wallMaterial=exteriorMaterial('metal',0x303943);
-  const glass=new THREE.MeshStandardMaterial({color:0x9ed6e5,transparent:true,opacity:.22,roughness:.18,depthWrite:false,side:THREE.DoubleSide});
+  const glass=new THREE.MeshStandardMaterial({color:0x9ed6e5,transparent:true,opacity:.13,roughness:.18,depthWrite:false,side:THREE.DoubleSide});
   const floorMaterial=interiorMaterial('epoxy',0x444b58,{roughness:.48});
   const roofMaterial=exteriorMaterial('metal',0x232934);
   const accent=new THREE.MeshStandardMaterial({color:0x36b8ec,emissive:0x124967,emissiveIntensity:.4});
@@ -46,14 +46,15 @@ export function createProjectsHall({scene, obstacles}) {
   // Interior x=11.5…28.5, z=-18…2. Entrada central x=18.6…21.4.
   solid(width,.16,depth,cx,.10,cz,floorMaterial);
   for(const x of [11.5,28.5]){
-    for(let i=0;i<5;i++){
-      const z=2-2-i*4,mat=i%2===0?glass:wallMaterial;
+    for(let i=0;i<10;i++){
+      const z=2-2-i*4,mat=glass;
       const pane=solid(.25,height,4,x,height/2,z,mat,true);if(mat===glass)pane.castShadow=false;
-      solid(.35,height,.16,x,height/2,z+2,roofMaterial);
+      solid(.10,height,.12,x,height/2,z+2,roofMaterial);
     }
-    solid(.15,.10,20,x,height-.12,cz,accent);
+    solid(.10,.07,40,x,height-.12,cz,accent);
   }
-  solid(width,height,.45,cx,height/2,-18,wallMaterial,true);
+  for(const x of [15.05,24.95])solid(7.1,height,.18,x,height/2,-38,glass,true).castShadow=false;
+  solid(2.8,height-2.5,.18,cx,(height+2.5)/2,-38,glass).castShadow=false;
   for(const x of [15.05,24.95]){
     const pane=solid(7.1,height,.25,x,height/2,2,glass,true);pane.castShadow=false;
     for(const dx of [-3.45,0,3.45])solid(.16,height,.32,x+dx,height/2,2,roofMaterial);
@@ -96,20 +97,20 @@ export function createProjectsHall({scene, obstacles}) {
     });
   }
   syncDoor(0);
-  const doorAction={meshes:doorMeshes,label:()=>doorOpen?'Fechar porta':'Abrir porta',activate:()=>{doorOpen=!doorOpen;}};
+  const doorAction={meshes:doorMeshes,label:()=>doorOpen?'Fechar porta':'Abrir porta',activate:()=>{doorOpen=!doorOpen;if(doorOpen)scene.userData.projectsWelcome=true;}};
   const roof=solid(width+.7,.38,depth+.7,cx,height+.21,cz,roofMaterial);roof.userData.noBatch=true;
   // A placa de fachada continua visível; não flutua no teto.
   const nameSign=new THREE.Mesh(new THREE.PlaneGeometry(10,2.4),
     new THREE.MeshBasicMaterial({map:signTexture('CENTRO TECNOLÓGICO','O meu percurso'),side:THREE.DoubleSide,toneMapped:false}));
-  nameSign.position.set(cx,5.6,2.27);scene.add(nameSign);
+  nameSign.position.set(cx,3.8,2.27);scene.add(nameSign);
 
   const interactables=[doorAction];
   // Galeria: quatro quadros à altura dos olhos, dois em cada parede lateral.
   const projects=[
-    {title:'Buddha Club',subtitle:'Onde tudo começou',detail:'O meu primeiro projeto, desenvolvido antes de utilizar inteligência artificial. Um trabalho de que me orgulho especialmente.',url:'https://codepen.io/eutudo94/full/jOZJgKL',image:'./images/buddhaclub.png',x:11.78,z:-4,rotation:Math.PI/2},
-    {title:'HuntRed',subtitle:'Desafio de lógica · 100 casas',detail:'Preenche as 100 casas sem repetir: avança três posições na horizontal ou vertical, ou duas na diagonal. Joga no tabuleiro 3D ou abre a versão original.',url:'https://codepen.io/eutudo94/full/MWLVRLM',image:'./images/huntred.png',x:11.78,z:-12,rotation:Math.PI/2},
-    {title:'NextSeat',subtitle:'Companheiro de viagem',detail:'Aplicação React Native, Expo e TypeScript para reduzir a incerteza durante o voo: progresso, orientação contextual, modo offline e Calm Mode.',url:'https://github.com/welele94/NextSeatProject',image:'./images/nextseat.png',x:28.22,z:-4,rotation:-Math.PI/2},
-    {title:'Help!',subtitle:'Aplicação de apoio e motivação',detail:'Projeto académico de programação orientada a objetos, persistência e interface, com atenção aos princípios SOLID.',url:'https://github.com/welele94/help_app',x:28.22,z:-12,rotation:-Math.PI/2}
+    {title:'Buddha Club',subtitle:'Onde tudo começou',detail:'O meu primeiro projeto, desenvolvido antes de utilizar inteligência artificial. Um trabalho de que me orgulho especialmente.',url:'https://codepen.io/eutudo94/full/jOZJgKL',image:'./images/buddhaclub.png',x:11.78,z:-8,rotation:Math.PI/2},
+    {title:'HuntRed',subtitle:'Desafio de lógica · 100 casas',detail:'Preenche as 100 casas sem repetir: avança três posições na horizontal ou vertical, ou duas na diagonal. Joga no tabuleiro 3D ou abre a versão original.',url:'https://codepen.io/eutudo94/full/MWLVRLM',image:'./images/huntred.png',x:28.22,z:-14,rotation:-Math.PI/2},
+    {title:'NextSeat',subtitle:'Companheiro de viagem',detail:'Aplicação React Native, Expo e TypeScript para reduzir a incerteza durante o voo: progresso, orientação contextual, modo offline e Calm Mode.',url:'https://github.com/welele94/NextSeatProject',image:'./images/nextseat.png',x:28.22,z:-30,rotation:-Math.PI/2},
+    {title:'Help!',subtitle:'Aplicação de apoio e motivação',detail:'Projeto académico de programação orientada a objetos, persistência e interface, com atenção aos princípios SOLID.',url:'https://github.com/welele94/help_app',x:11.78,z:-23,rotation:Math.PI/2}
   ];
   const frameMaterial=interiorMaterial('brushed',0x3c4650,{metalness:.25});
   const loader=new THREE.TextureLoader();
@@ -155,47 +156,15 @@ export function createProjectsHall({scene, obstacles}) {
   const rubber=interiorMaterial('upholstery',0x22262d);
   const neon=(color)=>new THREE.MeshBasicMaterial({color,toneMapped:false});
   const cyan=neon(0x19dcff),purple=neon(0xa45bff),pink=neon(0xff459d);
-  for(const z of [-4,-12])solid(.045,4.2,3.8,11.75,2.28,z,charcoal);
-  for(const z of [-4,-12])solid(.045,4.2,3.8,28.25,2.28,z,charcoal);
-  solid(16.45,8.9,.045,20,4.5,-17.74,charcoal);
-  
-  // Rodapés e linhas RGB altas, sem bloquear os quadros ou a entrada.
-  for(const x of [11.80,28.20]){
-    solid(.08,.16,19.45,x,.26,-8,graphite);
-    solid(.06,.065,19.35,x,3.65,-8,cyan);
-    solid(.06,.065,19.35,x,6.9,-8,purple);
-    for(const z of [-16,-8,0]){
-      solid(.10,3.05,.18,x,1.72,z,graphite);
-      solid(.12,2.85,.035,x,1.72,z, z===-8?pink:purple);
-    }
-  }
-  solid(16.3,.07,.07,20,3.65,-17.66,cyan);
-  solid(16.3,.07,.07,20,6.9,-17.66,purple);
-  // Juntas discretas do pavimento, sem colisão.
-  for(let x=12.5;x<28;x+=2)solid(.018,.005,19.4,x,.184,-8,metal);
-  for(let z=-17;z<2;z+=2)solid(16.4,.005,.018,20,.184,z,metal);
-  // Pórtico de entrada e painéis de parede de fundo.
-  for(const x of [18.35,21.65])solid(.08,2.4,.09,x,1.4,1.70,cyan);
-  solid(3.38,.06,.09,20,2.62,1.70,purple);
-  for(let x=12.2;x<28;x+=.48)solid(.14,2.0,.12,x,5.05,-17.60,graphite);
-  const labSign=new THREE.Mesh(new THREE.PlaneGeometry(6.4,2.1),new THREE.MeshBasicMaterial({map:signTexture('PROJETOS','CODE · CREATE · EXPLORE'),toneMapped:false}));
-  labSign.position.set(20,4.35,-17.43);scene.add(labSign);
-
-  // Teto escuro com vigas e luminárias; ocultável em vista aérea.
+  for(const x of [19.25,20.75])solid(.045,.012,37,x,.19,-18,cyan);
   const ceilingDetails=new THREE.Group();scene.add(ceilingDetails);
-  function ceilingPiece(w,h,d,x,y,z,material){
-    const mesh=new THREE.Mesh(metricBox(w,h,d,material),material);
-    mesh.position.set(x,y,z);ceilingDetails.add(mesh);return mesh;
+  for(const z of [-4,-12,-20,-28,-36]){
+    const beam=solid(16.4,.15,.22,20,height-.15,z,metal);ceilingDetails.attach(beam);
+    const led=solid(15.8,.04,.08,20,height-.25,z,cyan);ceilingDetails.attach(led);
   }
-  for(const z of [-15,-10,-5,0]){
-    ceilingPiece(16.4,.24,.32,20,8.85,z,metal);
-    ceilingPiece(14.8,.045,.07,20,8.70,z,z===-10||z===0?purple:cyan);
-  }
-  // Revestimento do teto por baixo da cobertura, mantém o exterior intacto.
-  const ceilingFinish=interiorMaterial('acoustic',0x20252d);
-  ceilingPiece(16.40,.065,19.35,20,8.96,-8,ceilingFinish);
-  // Juntas entre painéis do revestimento, acima dos quadros e da circulação.
-  for(const z of [-14,-10,-6,-2])ceilingPiece(16.30,.025,.025,20,8.915,z,metal);
+  const labSign=new THREE.Mesh(new THREE.PlaneGeometry(5,1.4),new THREE.MeshBasicMaterial({map:signTexture('O próximo capítulo','O futuro ainda está por escrever'),toneMapped:false}));
+  labSign.position.set(15,2.6,-37.7);scene.add(labSign);
+  interactables.push({meshes:[labSign],label:()=> 'GitHub · Contactos',activate:()=>({title:'O próximo capítulo',subtitle:'Continuar a aprender',detail:'Cada projeto representa uma etapa da minha aprendizagem.',url:'https://github.com/welele94'})});
   // NextSeat: exposição dedicada, fora do corredor central.
   
   // Maquete de avião comercial, referência visual ao NextSeat.
@@ -225,7 +194,7 @@ export function createProjectsHall({scene, obstacles}) {
   airMesh(new THREE.SphereGeometry(.064,12,8),metal,.60,.075,0);
   
   // HuntRed: tabuleiro jogável no chão, uma única textura e um único mesh.
-  const boardX=12.1,boardZ=-16.6,cellSize=.68,boardSize=10*cellSize;
+  const boardX=21.1,boardZ=-18.6,cellSize=.68,boardSize=10*cellSize;
   const boardCanvas=document.createElement('canvas');boardCanvas.width=2048;boardCanvas.height=2048;
   const boardCtx=boardCanvas.getContext('2d'),boardTexture=sharpTexture(boardCanvas);
   const boardMesh=new THREE.Mesh(new THREE.PlaneGeometry(boardSize,boardSize),new THREE.MeshBasicMaterial({map:boardTexture,toneMapped:false}));
@@ -274,7 +243,7 @@ export function createProjectsHall({scene, obstacles}) {
   ]),new THREE.LineBasicMaterial({color:0xe13434,toneMapped:false}));
   aimOutline.visible=false;aimOutline.userData.decoration=true;scene.add(aimOutline);
   function nearHunt(position,mode){
-    return mode==='first'&&position.x>11.8&&position.x<20.5&&position.z>-17.7&&position.z<-8.2;
+    return mode==='first'&&position.x>20.7&&position.x<28.3&&position.z>-19.7&&position.z<-10.2;
   }
   function aimedCell(position,mode,camera){
     if(!camera||!nearHunt(position,mode))return -1;
@@ -299,11 +268,11 @@ export function createProjectsHall({scene, obstacles}) {
   }
   redraw();
   const huntSign=new THREE.Mesh(new THREE.PlaneGeometry(5.5,1.15),new THREE.MeshBasicMaterial({map:signTexture('HuntRed','100 casas · E para jogar'),toneMapped:false}));
-  huntSign.position.set(15.5,2.8,-17.63);scene.add(huntSign);
+  huntSign.position.set(24.5,2.8,-19.2);scene.add(huntSign);
   const exhibits=buildExhibits({scene,obstacles,projects,interactables,aircraft});
   const labLights=[];
   // Luzes locais coloridas, sem sombras adicionais pesadas.
-  for(const [x,z,color] of [[12.5,-7,0x15bfff],[27.5,-7,0x9b45ff],[20,-15,0x536bff]]){
+  for(const [x,z,color] of [[15,-8,0x9b45ff],[25,-15,0xffd5a0],[15,-23,0x5de4b1],[25,-30,0x536bff]]){
     const light=new THREE.PointLight(color,15,9,2);
     light.position.set(x,3.4,z);light.visible=false;labLights.push(light);scene.add(light);
   }
@@ -318,7 +287,7 @@ export function createProjectsHall({scene, obstacles}) {
     const next=angle+Math.sign(targetAngle-angle)*Math.min(Math.abs(targetAngle-angle),dt*2.2);
     // Não empurrar nem prender o jogador durante a animação.
     if(!touchesDoor(position,next)){angle=next;syncDoor(angle);}
-    const inside=position.x>11.7 && position.x<28.3 && position.z>-17.75 && position.z<1.85;
+    const inside=position.x>11.7 && position.x<28.3 && position.z>-37.75 && position.z<1.85;
     exhibits.update(dt,inside&&mode==='first',position);
     for(const light of labLights)light.visible=mode==='aerial'||Math.hypot(position.x-light.position.x,position.z-light.position.z)<40;
     roof.visible=mode!=='aerial'||!inside;
