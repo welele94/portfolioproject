@@ -16,7 +16,7 @@ export function createCabin({parent,obstacles,project,interactables}){
  const pos=[],uv=[],idx=[],N=28;
  for(let j=0;j<=N;j++){const a=Math.PI*j/N,x=cx+half*Math.cos(a),y=2.05+1.05*Math.sin(a);pos.push(x,y,front,x,y,rear);uv.push(j/N,0,j/N,1);if(j<N){const k=2*j;idx.push(k,k+1,k+2,k+1,k+3,k+2);}}
  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geo.setIndex(idx);geo.computeVertexNormals();
- const roofMat=white.clone();roofMat.side=THREE.DoubleSide;m(geo,roofMat,0,0,0);
+ const roofMat=new THREE.MeshBasicMaterial({color:0xe9edf4,side:THREE.DoubleSide});m(geo,roofMat,0,0,0);
  for(const side of [-1,1]){
   const x=cx+side*half;const end=side===-1?rear-1.55:rear;const wallLen=end-front,wallMid=(end+front)/2;coll(x,wallMid,.13,wallLen);
   b(.13,.88,wallLen,x,.62,wallMid,white);b(.13,.48,wallLen,x,1.81,wallMid,white);if(side===-1){b(.13,.25,1.55,x,2.15,rear-.775,white);b(.13,.08,1.55,x,.22,rear-.775,blue);}
@@ -24,7 +24,7 @@ export function createCabin({parent,obstacles,project,interactables}){
   const windows=side===-1?[-6.1,-4.75,-3.4,-2.05]:[-6.1,-4.75,-3.4,-2.05,-.65];let cursor=front;
   for(const z of windows){const start=z-.38; if(start>cursor)b(.13,.52,start-cursor,x,1.32,(cursor+start)/2,white);cursor=z+.38;}
   if(cursor<end)b(.13,.52,end-cursor,x,1.32,(cursor+end)/2,white);
-  b(.70,.40,len-.42,cx+side*1.63,2.27,mid,white);b(.045,.065,len-.5,cx+side*1.56,2.13,mid,blue);
+  const bin=m(new THREE.CylinderGeometry(.34,.34,len-.42,20),new THREE.MeshBasicMaterial({color:0xdce3ec}),cx+side*1.66,2.28,mid);bin.rotation.x=Math.PI/2;b(.045,.065,len-.5,cx+side*1.56,2.13,mid,blue);
   for(let z=front+.75;z<rear;z+=1.25)b(.66,.018,.025,cx+side*1.63,2.05,z,trim);
  }
  // Rounded exterior skin below and above the window belt, without obstructing the cabin.
@@ -43,9 +43,9 @@ export function createCabin({parent,obstacles,project,interactables}){
  skinBand(.95,1.06,half+.10,half+.10,stripe);
  // External window surrounds: rounded, dark rubber seals and polished frames.
  for(const side of [-1,1])for(const z of (side===-1?[-6.1,-4.75,-3.4,-2.05]:[-6.1,-4.75,-3.4,-2.05,-.65])){
-   const sh=new THREE.Shape();sh.absellipse(0,0,.43,.33,0,Math.PI*2,false,0);
-   const hole=new THREE.Path();hole.absellipse(0,0,.34,.245,0,Math.PI*2,true,0);sh.holes.push(hole);
-   const frame=m(new THREE.ExtrudeGeometry(sh,{depth:.045,bevelEnabled:true,bevelSize:.018,bevelThickness:.018,bevelSegments:2,curveSegments:24}),black,cx+side*(half+.08),1.32,z);
+   const sh=new THREE.Shape();sh.absellipse(0,0,.29,.39,0,Math.PI*2,false,0);
+   const hole=new THREE.Path();hole.absellipse(0,0,.22,.30,0,Math.PI*2,true,0);sh.holes.push(hole);
+   const frame=m(new THREE.ExtrudeGeometry(sh,{depth:.045,bevelEnabled:true,bevelSize:.018,bevelThickness:.018,bevelSegments:2,curveSegments:24}),trim,cx+side*(half+.08),1.32,z);
    frame.rotation.y=side*Math.PI/2;
  }
  // Curved forward nose cap: a short tapered aircraft section, not a flat box.
@@ -65,17 +65,20 @@ export function createCabin({parent,obstacles,project,interactables}){
  const windowMat=new THREE.MeshBasicMaterial({map:tex,toneMapped:false,side:THREE.DoubleSide});
  for(const side of [-1,1])for(const z of (side===-1?[-6.1,-4.75,-3.4,-2.05]:[-6.1,-4.75,-3.4,-2.05,-.65])){
   const x=cx+side*(half-.08);const wg=new THREE.Group();wg.position.set(x,1.32,z);wg.rotation.y=-side*Math.PI/2;g.add(wg);
-  const sh=oval(.43,.34),hole=new THREE.Path();hole.absellipse(0,0,.32,.235,0,Math.PI*2,true,0);sh.holes.push(hole);
+  const sh=oval(.30,.40),hole=new THREE.Path();hole.absellipse(0,0,.225,.31,0,Math.PI*2,true,0);sh.holes.push(hole);
   m(new THREE.ExtrudeGeometry(sh,{depth:.045,bevelEnabled:true,bevelThickness:.018,bevelSize:.02,bevelSegments:2,curveSegments:18}),trim,0,0,0,wg);
-  const sg=new THREE.ShapeGeometry(oval(.325,.24));const uv=sg.attributes.uv,ps=sg.attributes.position;for(let i=0;i<uv.count;i++)uv.setXY(i,ps.getX(i)/.65+.5,ps.getY(i)/.48+.5);uv.needsUpdate=true;
+  const sg=new THREE.ShapeGeometry(oval(.23,.315));const uv=sg.attributes.uv,ps=sg.attributes.position;for(let i=0;i<uv.count;i++)uv.setXY(i,ps.getX(i)/.46+.5,ps.getY(i)/.63+.5);uv.needsUpdate=true;
   m(sg,windowMat,0,0,-.012,wg);
  }
+ // Close the exposed arch ends with matching curved bulkheads.
+ const capShape=new THREE.Shape();capShape.moveTo(-half,0);for(let i=0;i<=40;i++){const a=Math.PI-i*Math.PI/40;capShape.lineTo(half*Math.cos(a),1.05*Math.sin(a));}capShape.closePath();
+ for(const z of [front,rear])m(new THREE.ShapeGeometry(capShape),new THREE.MeshBasicMaterial({color:0xe9edf4,side:THREE.DoubleSide}),cx,2.05,z);
  // Front bulkhead and rear boarding doorway with two sliding leaves.
  b(2*half,2.05,.14,cx,1.21,front,white);coll(cx,front,2*half,.14);
  const doorW=1.60,wing=half-doorW/2;
  for(const side of [-1,1]){b(wing,2.05,.16,cx+side*(doorW/2+wing/2),1.205,rear,white);coll(cx+side*(doorW/2+wing/2),rear,wing,.16);}
  b(doorW,.35,.17,cx,2.40,rear,white);
- const sign=label('NEXTSEAT','E · Embarcar / sair',2.55,.65,cx,2.75,rear+.12);
+ const sign=label('NEXTSEAT','E · Embarcar / sair',1.45,.32,cx,2.42,rear+.12);
  const leaves=[];let opened=true,slide=1;
  for(const side of [-1,1]){
   const leaf=b(doorW/2-.012,2.04,.10,cx+side*doorW/4,1.20,rear,trim);
@@ -98,8 +101,8 @@ export function createCabin({parent,obstacles,project,interactables}){
   const seatParts=[];
   seatParts.push(b(.60,.17,.62,0,.46,0,fabric,seat));
   b(.52,.27,.40,0,.22,.02,trim,seat);
-  const back=b(.62,.82,.16,0,.85,.30,navy,seat);back.rotation.x=-.10;seatParts.push(back);
-  const head=b(.42,.25,.19,0,1.24,.32,fabric,seat);seatParts.push(head);
+  const back=m(new THREE.CapsuleGeometry(.29,.30,6,12),navy,0,.85,.30,seat);back.scale.z=.29;back.rotation.x=-.10;seatParts.push(back);
+  const head=m(new THREE.CapsuleGeometry(.13,.20,5,12),fabric,0,1.24,.32,seat);head.rotation.z=Math.PI/2;head.scale.z=.65;seatParts.push(head);
   for(const k of [-1,1]){b(.055,.31,.06,k*.32,.58,.04,trim,seat);b(.08,.065,.51,k*.32,.74,0,black,seat);}
   coll(x,z,.64,.78);
   // Every aisle seat can be used, with stand-up restoring the old position.
@@ -113,8 +116,8 @@ export function createCabin({parent,obstacles,project,interactables}){
  }
  // A larger demo screen at the forward bulkhead, and a visible sign outside.
  const demo=label('NextSeat App','E · Demonstração',1.40,.64,cx+1.4,1.55,front+.085);action([demo],'Ver aplicação NextSeat',()=>({...project,nextseatDemo:true}));
- const outer=label('NEXTSEAT','Entrada lateral →',2.6,.65,cx-half-.09,2.50,-2.0,-Math.PI/2);
- const entry=label('EMBARQUE','Entrada livre',1.45,.42,cx-half-.08,2.45,rear-.775,-Math.PI/2);
+ const outer=label('NEXTSEAT','Entrada lateral →',1.65,.32,cx-half-.09,2.03,-2.0,-Math.PI/2);
+ const entry=label('EMBARQUE','Entrada livre',.85,.23,cx-half-.08,2.28,rear-.775,-Math.PI/2);
  action([outer],'Explorar NextSeat',()=>project);
  for(const x of [cx-.48,cx+.48])b(.07,.025,len-.32,x,2.91,mid,warm);
  // Three smartphone-style demo displays alongside the aircraft, facing the central aisle.
