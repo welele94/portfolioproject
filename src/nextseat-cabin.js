@@ -92,8 +92,25 @@ export function createCabin({parent,obstacles,project,interactables}){
  // Permanent jamb switch is reachable even when the doors are fully open.
  const switchOut=b(.18,.24,.05,cx-.87,1.38,rear+.105,blue),switchIn=b(.18,.24,.05,cx-.87,1.38,rear-.105,blue);
  action([switchOut,switchIn],()=>opened?'Fechar porta da cabine':'Abrir porta da cabine',toggle);
- const info=label('NextSeat','E · Projeto e GitHub',1.64,.72,cx,1.63,front+.085);
- action([info],'Explorar NextSeat',()=>project);
+ // Flight deck bulkhead: decorative closed cockpit door, not a project billboard.
+ const doorZ=front+.115,deck=mat(0xc0c8d2,.65),seal=mat(0x687686);
+ b(.94,1.94,.035,cx,1.16,doorZ,seal);
+ b(.86,1.86,.045,cx,1.16,doorZ+.025,deck);
+ b(.065,.19,.05,cx+.31,1.12,doorZ+.065,black);
+ b(.14,.035,.05,cx+.26,1.12,doorZ+.09,trim);
+ for(const y of [.48,1.88])b(.045,.15,.035,cx-.42,y,doorZ+.065,trim);
+ const dc=document.createElement('canvas');dc.width=512;dc.height=192;
+ const dctx=dc.getContext('2d');dctx.fillStyle='#414b58';dctx.fillRect(0,0,512,192);dctx.fillStyle='#f5f7fa';dctx.textAlign='center';dctx.font='bold 54px system-ui';dctx.fillText('FLIGHT DECK',256,78);dctx.font='30px system-ui';dctx.fillText('CREW ONLY',256,138);
+ const dt=new THREE.CanvasTexture(dc);dt.colorSpace=THREE.SRGBColorSpace;
+ m(new THREE.PlaneGeometry(.43,.16),new THREE.MeshBasicMaterial({map:dt,toneMapped:false}),cx,1.76,doorZ+.052);
+ // Galley cabinets to either side, with recessed seams.
+ for(const side of [-1,1]){
+  const x=cx+side*1.43;
+  b(.83,1.82,.20,x,1.10,front+.18,white);
+  for(const y of [.66,1.48]){b(.74,.67,.025,x,y,front+.295,deck);b(.21,.045,.045,x,y+.23,front+.32,seal);}
+  b(.83,.045,.24,x,1.08,front+.18,trim);
+ }
+
  // 3 rows, two seats on each side, central aisle 1.36 m clear.
  const rows=[-5.55,-4.15,-2.75];const seats=[];
  for(let row=0;row<rows.length;row++)for(const side of [-1,1])for(let j=0;j<2;j++){
@@ -106,7 +123,7 @@ export function createCabin({parent,obstacles,project,interactables}){
   for(const k of [-1,1]){b(.055,.31,.06,k*.32,.58,.04,trim,seat);b(.08,.065,.51,k*.32,.74,0,black,seat);}
   coll(x,z,.64,.78);
   // Every aisle seat can be used, with stand-up restoring the old position.
-  if(j===0)action(seatParts,'Sentar no banco',()=>({seat:{x,y:1.37,z:z-.02,yaw:0,pitch:0}}));
+  if(j===0)action(seatParts,'Sentar no banco',()=>({seat:{x,y:1.37,z:z-.02,yaw:0,pitch:0},nextseatDemo:true}));
   const monitor=b(.37,.25,.035,0,.99,.43,black,seat);
   const screenMat=new THREE.MeshBasicMaterial({color:0xffffff,toneMapped:false});
   const display=m(new THREE.PlaneGeometry(.325,.20),screenMat,0,.99,.451,seat);
@@ -115,7 +132,7 @@ export function createCabin({parent,obstacles,project,interactables}){
   seats.push(seat);
  }
  // A larger demo screen at the forward bulkhead, and a visible sign outside.
- const demo=label('NextSeat App','E · Demonstração',1.40,.64,cx+1.4,1.55,front+.085);action([demo],'Ver aplicação NextSeat',()=>({...project,nextseatDemo:true}));
+
  const outer=label('NEXTSEAT','Entrada lateral →',1.65,.32,cx-half-.09,2.03,-2.0,-Math.PI/2);
  const entry=label('EMBARQUE','Entrada livre',.85,.23,cx-half-.08,2.28,rear-.775,-Math.PI/2);
  action([outer],'Explorar NextSeat',()=>project);
