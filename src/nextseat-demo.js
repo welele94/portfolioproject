@@ -18,8 +18,9 @@ export function createNextSeatDemo(){
  const phases=[['Embarque','Consulta a informação da viagem.'],['Descolagem','A informação contextual ajuda a compreender a fase do voo.'],['Cruzeiro','Acompanha o progresso da viagem e explora o Calm Mode.'],['Descida','Acompanha a aproximação ao destino.'],['Chegada','A viagem terminou.']];
  let flightTimer=0,flightStart=0;
  function stopFlight(){clearInterval(flightTimer);flightTimer=0;flight.hidden=true;}
- function tickFlight(){const sec=Math.min(30,(performance.now()-flightStart)/1000);const i=Math.min(4,Math.floor(sec/6));phase.textContent=phases[i][0]+' · demonstração simulada';flightText.textContent=phases[i][1];progress.value=sec;if(sec>=30){clearInterval(flightTimer);flightTimer=0;}}
- btn('Simular voo (30 s)',()=>{stopFlight();flight.hidden=false;flightStart=performance.now();tickFlight();flightTimer=setInterval(tickFlight,200);});
+ function tickFlight(){const sec=Math.min(30,(performance.now()-flightStart)/1000);const i=sec<4?0:sec<9?1:sec<22?2:sec<28?3:4;phase.textContent=phases[i][0]+' · demonstração simulada';flightText.textContent=phases[i][1]+' · '+Math.round(sec/30*100)+'% · '+Math.ceil(30-sec)+' s restantes';progress.value=sec;if(sec>=30){clearInterval(flightTimer);flightTimer=0;}}
+ function startFlight(){stopFlight();flight.hidden=false;flightStart=performance.now();tickFlight();flightTimer=setInterval(tickFlight,100);}
+ btn('Simular voo (30 s)',startFlight);
  let index=0,raf=0,onClose=()=>{},start=0,breathing=false;
  function show(){title.textContent=nextSeatScreens[index].title+' · '+(index+1)+'/'+nextSeatScreens.length;img.hidden=true;img.src=nextSeatScreens[index].image;img.alt=nextSeatScreens[index].title;desc.textContent=nextSeatScreens[index].description;prev.disabled=nextSeatScreens.length<2;next.disabled=prev.disabled;}
  const prev=btn('Anterior',()=>{index=(index+nextSeatScreens.length-1)%nextSeatScreens.length;show();});const next=btn('Seguinte',()=>{index=(index+1)%nextSeatScreens.length;show();});
@@ -30,5 +31,5 @@ export function createNextSeatDemo(){
  function close(){stopFlight();stop();o.hidden=true;onClose();}
  const closeButton=btn('Fechar (Esc)',close);panel.append(h,title,img,desc,flight,calm,buttons);o.append(panel);document.body.append(o);
  o.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();close();}});o.addEventListener('click',e=>{if(e.target===o)close();});
- return {get active(){return !o.hidden;},open(cb){onClose=cb;index=0;o.hidden=false;show();closeButton.focus();}};
+ return {get active(){return !o.hidden;},open(cb,autoFlight=false){onClose=cb;index=0;o.hidden=false;show();if(autoFlight)startFlight();closeButton.focus();}};
 }
