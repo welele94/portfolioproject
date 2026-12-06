@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { createCabin } from './nextseat-cabin.js';
+import { createBoeing737 } from './boeing737.js';
 export function buildExhibits({scene,obstacles,projects,interactables,aircraft}){
  const g=new THREE.Group();scene.add(g);const anim=[];
  const mat=(color,metalness=0)=>new THREE.MeshStandardMaterial({color,metalness,roughness:.48});
@@ -19,6 +20,17 @@ export function buildExhibits({scene,obstacles,projects,interactables,aircraft})
  function pedestal(x,z,m){cyl(.45,.55,x,.455,z,dark);cyl(.47,.035,x,.747,z,m);coll(x,z,.85,.85);}
  function attach(target,project,label,terminal=false){interactables.push({meshes:[target],label:()=>label,activate:()=>terminal?{...project,terminal:true}:project});}
  aircraft.removeFromParent();
+ // Boeing 737-800 NG scale model in the NextSeat exhibition, clear of the cabin entrance.
+ const modelX=22.65,modelZ=-36.25;
+ box(1.65,.78,1.65,modelX,.57,modelZ,dark);
+ box(1.68,.055,1.68,modelX,.9875,modelZ,mat(0x536779,.25));
+ coll(modelX,modelZ,1.68,1.68);
+ const modelPivot=group(modelX,1.015,modelZ);
+ const boeing=createBoeing737(THREE,{scale:.038,gear:true,color:0xf5f7fa,accent:0x1765a6});
+ modelPivot.add(boeing);
+ anim.push(t=>{modelPivot.rotation.y=t*.22;});
+ const modelLabel=screen('BOEING 737-800','NG · Maquete 1:26',modelX,.75,modelZ+.843,1.45,.30,'#69c8ff');
+ attach(modelLabel,projects[2],'Explorar NextSeat');
  const cabinGroup=new THREE.Group();g.add(cabinGroup);cabinGroup.position.z=-28;
  const cabinObstacles=[],cabinActions=[];
  const cabin=createCabin({parent:cabinGroup,obstacles:cabinObstacles,project:projects[2],interactables:cabinActions});
