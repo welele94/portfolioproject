@@ -628,7 +628,7 @@ function openProject(project){
   if(!project || !modal)return;
   if(project.dialogue){navigation.setPaused(true);if(document.pointerLockElement===canvas)document.exitPointerLock?.();project.onTalk?.();dialogueSystem.open(project.dialogue,()=>{project.onDone?.();navigation.setPaused(false);});return;}
   if(project.seat){navigation.sit(project.seat);if(!project.nextseatDemo)return;}
-  if(project.nextseatDemo){navigation.setPaused(true);if(document.pointerLockElement===canvas)document.exitPointerLock?.();nextSeatDemo.open(()=>navigation.setPaused(false));return;}
+  if(project.nextseatDemo){navigation.setPaused(true);if(document.pointerLockElement===canvas)document.exitPointerLock?.();nextSeatDemo.open(()=>navigation.setPaused(false),Boolean(project.autoFlight));return;}
   if(project.terminal){navigation.setPaused(true);if(document.pointerLockElement===canvas)document.exitPointerLock?.();helpTerminal.open(()=>navigation.setPaused(false));return;}
   if(document.pointerLockElement===canvas)document.exitPointerLock?.();
   title.textContent=project.title;
