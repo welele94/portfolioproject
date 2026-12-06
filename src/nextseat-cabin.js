@@ -127,7 +127,7 @@ export function createCabin({parent,obstacles,project,interactables}){
   const monitor=b(.37,.25,.035,0,.99,.43,black,seat);
   const screenMat=new THREE.MeshBasicMaterial({color:0xffffff,toneMapped:false});
   const display=m(new THREE.PlaneGeometry(.325,.20),screenMat,0,.99,.451,seat);
-  const map=new THREE.TextureLoader().load('./images/nextseat.png',t=>{t.colorSpace=THREE.SRGBColorSpace;},undefined,()=>{screenMat.map=null;screenMat.color.setHex(0x0d3b8c);screenMat.needsUpdate=true;});
+  const map=new THREE.TextureLoader().load(['./images/nextseat.png','./images/nextseat_2.png','./images/nextseat_3.png'][row],t=>{t.colorSpace=THREE.SRGBColorSpace;},undefined,()=>{screenMat.map=null;screenMat.color.setHex(0x0d3b8c);screenMat.needsUpdate=true;});
   screenMat.map=map;action([monitor,display],'Ver aplicação NextSeat',()=>({...project,nextseatDemo:true}));
   seats.push(seat);
  }
@@ -137,13 +137,18 @@ export function createCabin({parent,obstacles,project,interactables}){
  const entry=label('EMBARQUE','Entrada livre',.85,.23,cx-half-.08,2.28,rear-.775,-Math.PI/2);
  action([outer],'Explorar NextSeat',()=>project);
  for(const x of [cx-.48,cx+.48])b(.07,.025,len-.32,x,2.91,mid,warm);
- // Three smartphone-style demo displays alongside the aircraft, facing the central aisle.
- const features=[['Progresso do voo','Acompanha a viagem'],['Modo offline','Informação sem internet'],['Calm Mode','Viaja com tranquilidade']];
- for(let i=0;i<features.length;i++){
+ // Real application screenshots, with aspect-ratio-preserving display textures.
+ const shots=['nextseat_landingpage.png','nextseat_2.png','nextseat_3.png'];
+ const shotLoader=new THREE.TextureLoader();
+ for(let i=0;i<shots.length;i++){
    const x=21.95,z=-5.8+i*1.65;
    b(.34,.80,.62,x,.58,z,navy);coll(x,z,.34,.62);
-   const phone=b(.12,1.42,.78,x,1.65,z,black);
-   const panel=label(features[i][0],features[i][1],.68,1.28,x-.065,1.65,z,-Math.PI/2);
+   const phone=b(.12,1.65,.91,x,1.82,z,black);
+   const cv=document.createElement('canvas');cv.width=900;cv.height=1680;
+   const ctx=cv.getContext('2d'),texture=new THREE.CanvasTexture(cv);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=8;
+   function draw(img){ctx.fillStyle='#111d2b';ctx.fillRect(0,0,900,1680);if(img){const k=Math.min(860/img.width,1530/img.height);ctx.drawImage(img,(900-img.width*k)/2,(1530-img.height*k)/2+30,img.width*k,img.height*k);}ctx.fillStyle='#e1ecff';ctx.font='bold 48px system-ui';ctx.textAlign='center';ctx.fillText('NEXTSEAT · '+(i+1),450,1640);texture.needsUpdate=true;}
+   draw(null);shotLoader.load('./images/'+shots[i],t=>{draw(t.image);t.dispose();});
+   const panel=m(new THREE.PlaneGeometry(.84,1.56),new THREE.MeshBasicMaterial({map:texture,toneMapped:false}),x-.065,1.82,z);panel.rotation.y=-Math.PI/2;
    action([phone,panel],'Ver aplicação NextSeat',()=>({...project,nextseatDemo:true}));
  }
  let skyTick=-1;
