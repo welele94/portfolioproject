@@ -24,6 +24,34 @@ export function buildExhibits({scene,obstacles,projects,interactables,aircraft})
  const cabin=createCabin({parent:cabinGroup,obstacles:cabinObstacles,project:projects[2],interactables:cabinActions});
  const worldCabinObstacles=cabinObstacles.map(o=>({...o,z:o.z-28}));obstacles.push(...worldCabinObstacles);
  for(const a of cabinActions)interactables.push({...a,activate:()=>{const r=a.activate();return r?.seat?{...r,seat:{...r.seat,z:r.seat.z-28}}:r;}});
+ // NextSeat exterior gallery: three real screenshots, facing the visitor corridor.
+ const nextSeatProject=projects[2],galleryTextureLoader=new THREE.TextureLoader();
+ const galleryShots=[
+  ['nextseat_landingpage.png','01 · Preparar a viagem'],
+  ['nextseat_2.png','02 · Acompanhar o voo'],
+  ['nextseat_3.png','03 · Viajar com confiança']
+ ];
+ for(const [i,[file,caption]] of galleryShots.entries()){
+  const x=22.35,z=-33.1+i*1.72;
+  const stand=box(.52,.72,.92,x,.54,z,dark);
+  box(.61,.055,1.02,x,.2025,z,mat(0x46576b,.2));
+  coll(x,z,.62,1.02);
+  const frame=box(.14,1.66,.94,x,1.74,z,dark);
+  const cv=document.createElement('canvas');cv.width=900;cv.height=1600;
+  const ctx=cv.getContext('2d'),tex=new THREE.CanvasTexture(cv);
+  tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8;
+  function draw(img){
+   ctx.fillStyle='#101e30';ctx.fillRect(0,0,900,1600);
+   ctx.fillStyle='#c9e8ff';ctx.font='bold 54px system-ui';ctx.textAlign='center';ctx.fillText('NEXTSEAT',450,75);
+   if(img){const k=Math.min(830/img.width,1325/img.height);const w=img.width*k,h=img.height*k;ctx.drawImage(img,(900-w)/2,105+(1325-h)/2,w,h);}
+   ctx.fillStyle='#e6f4ff';ctx.font='35px system-ui';ctx.fillText(caption,450,1520,840);tex.needsUpdate=true;
+  }
+  draw(null);galleryTextureLoader.load('./images/'+file,t=>{draw(t.image);t.dispose();});
+  const display=mesh(new THREE.PlaneGeometry(.86,1.56),new THREE.MeshBasicMaterial({map:tex,toneMapped:false}),x-.075,1.74,z);
+  display.rotation.y=-Math.PI/2;
+  const project={...nextSeatProject,subtitle:caption,image:'./images/'+file};
+  interactables.push({meshes:[display,frame],label:()=> 'Ver NextSeat · '+caption,activate:()=>project});
+ }
  const helpStart=g.children.length,helpCollStart=obstacles.length;
  // Help! east/north quadrant. Six floating emoji cards around a real desk.
  const hx=24.35,hz=-13.25;ring(hx,hz,3.35,green);
