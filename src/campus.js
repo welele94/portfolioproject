@@ -12,6 +12,20 @@ import { createNavigation } from './navigation.js';
 import { createProjectsHall } from './projects-hall.js';
 import { createInteriors } from './interiors.js';
 
+// Initial asset loading and first rendered frame gate.
+const boot=window.portfolioBoot;
+let initialAssetsReady=false,firstFrameReady=false,bootFinished=false,bootBuilding=true;
+const manager=THREE.DefaultLoadingManager;
+manager.onStart=()=>{initialAssetsReady=false;if(boot)boot.assetStarted=true;};
+manager.onProgress=(url,loaded,total)=>{boot?.set(55+35*loaded/Math.max(1,total),'A carregar texturas e imagens…');};
+manager.onLoad=()=>{initialAssetsReady=true;};
+manager.onError=url=>{console.warn('Recurso indisponível:',url);};
+function finishBoot(){
+  if(bootFinished||bootBuilding||!initialAssetsReady||!firstFrameReady)return;
+  bootFinished=true;boot?.set(100,'Tudo pronto!');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>boot?.done()));
+}
+boot?.set(20,'A construir o campus 3D…');
 // Primeiro protótipo do campus: volumes, caminhos e orientação.
 // Escala de referência: 1 unidade = 1 metro virtual. Norte = Z negativo.
 // A vista aérea serve para depuração; a navegação FPV é implementada em navigation.js.
@@ -657,6 +671,10 @@ const clock=new THREE.Clock();
 let interactionTick=0,cachedAction=null,shadowTick=0;
 let frames=0,frameTime=0;
 const fpsLabel=document.createElement('span');fpsLabel.style.cssText='position:fixed;right:12px;bottom:12px;background:#172634dd;color:white;padding:5px 8px;border-radius:5px;font:12px system-ui;pointer-events:none;z-index:5';document.body.appendChild(fpsLabel);
+bootBuilding=false;
+// DefaultLoadingManager does not expose pending counts; onStart/onLoad maintain readiness.
+if(!boot?.assetStarted)initialAssetsReady=true;
+boot?.set(55,'A preparar a renderização…');
 renderer.setAnimationLoop(()=>{
   const rawDt=clock.getDelta(),dt=Math.min(rawDt,.05);
   frames++;frameTime+=rawDt;shadowTick+=rawDt;
@@ -681,4 +699,5 @@ renderer.setAnimationLoop(()=>{
   destinationMarker.material.transparent=true;
 
   renderer.render(scene,camera);
+  firstFrameReady=true;finishBoot();
 });
