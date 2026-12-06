@@ -414,7 +414,6 @@ for(let z=25;z<=41;z+=8)tree(25.5,z,.85);
 
 // Vegetação baixa: distribuição determinística em manchas, sem colisões.
 const gardenWindTime={value:0};
-const grassCells=[];
 // Deslocamento em coordenadas do mundo: a base mantém-se fixa e as pontas ondulam.
 // Usado em todas as peças das flores, com a mesma altura de referência.
 function windMaterial(material){
@@ -457,69 +456,7 @@ function addGardenPlants(){
     return !obstacles.some(o=>o.type==='circle'?Math.hypot(x-o.x,z-o.z)<o.r+.32:Math.abs(x-o.x)<o.w/2+.3&&Math.abs(z-o.z)<o.d/2+.3);
   }
   const dummy=new THREE.Object3D(),color=new THREE.Color();
-  // Relva alta de prado, com folhas estreitas e curvadas.
-  const positions=[];
-  // Folhas estreitas, curvas em dois segmentos, com base larga apenas alguns milímetros.
-  for(let k=0;k<7;k++){
-    const a=k*2.39996,dx=Math.cos(a),dz=Math.sin(a);
-    const w=.013+(k%3)*.002,h=.65+(k%4)*.10,lean=.09+(k%3)*.045;
-    const bx=dx*.042,bz=dz*.042;
-    const L=[bx-dz*w,0,bz+dx*w],R=[bx+dz*w,0,bz-dx*w];
-    const M1=[bx+dx*lean*.32-dz*w*.62,h*.58,bz+dz*lean*.32+dx*w*.62];
-    const M2=[bx+dx*lean*.32+dz*w*.62,h*.58,bz+dz*lean*.32-dx*w*.62];
-    const T=[bx+dx*lean,h,bz+dz*lean];
-    positions.push(...L,...R,...M1,...R,...M2,...M1,...M1,...M2,...T);
-  }
-  const blades=new THREE.BufferGeometry();blades.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));blades.computeVertexNormals();
-  // Normais orientadas para cima evitam o brilho artificial das faces verticais.
-  const normals=blades.attributes.normal;
-  for(let k=0;k<normals.count;k++)normals.setXYZ(k,0,1,0);
-  normals.needsUpdate=true;
-  // Distribuição por células de 8 m, com amostragem irregular dentro de cada célula.
-  // Os lotes independentes permitem frustum culling e evitam desenhar todo o campus.
-  const grassMaterial=windMaterial(new THREE.MeshLambertMaterial({color:0xffffff,side:THREE.DoubleSide}));
-  // Geometria simplificada para distâncias médias e longas.
-  function simpleBlades(count,width){
-    const p=[];
-    for(let k=0;k<count;k++){
-      const a=k*2.39996,dx=Math.cos(a),dz=Math.sin(a),h=.70+(k%3)*.10;
-      p.push(-dz*width,0,dx*width,dz*width,0,-dx*width,dx*.14,h,dz*.14);
-    }
-    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));
-    g.setAttribute('normal',new THREE.Float32BufferAttribute(Array.from({length:p.length},(_,i)=>i%3===1?1:0),3));return g;
-  }
-  const midBlades=simpleBlades(4,.016),farBlades=simpleBlades(3,.026);
-  const grassSpacing=.18; // ~31 posições/m²; folhas ligeiramente mais largas preservam cobertura
-  for(let tz=-42;tz<42;tz+=8)for(let tx=-27;tx<27;tx+=8){
-    const samples=[];
-    const xEnd=Math.min(tx+8,27),zEnd=Math.min(tz+8,42);
-    for(let gz=tz;gz<zEnd;gz+=grassSpacing)for(let gx=tx;gx<xEnd;gx+=grassSpacing){
-      const x=gx+rand()*grassSpacing,z=gz+rand()*grassSpacing;
-      if(!clear(x,z))continue;
-      const density=.91+.045*Math.sin(x*.71+Math.cos(z*.32))+.035*Math.cos(z*.93+x*.29);
-      if(rand()>density)continue;
-      const height=.83+rand()*.45+(rand()<.08?.15:0);
-      samples.push({x,z,height,spread:.82+rand()*.38,angle:rand()*Math.PI*2,hue:.225+rand()*.065,sat:.42+rand()*.19,light:.12+rand()*.075});
-    }
-    if(!samples.length)continue;
-    // Baralhar deterministicamente antes de reduzir a contagem, evitando faixas vazias.
-    for(let j=samples.length-1;j>0;j--){const k=Math.floor(rand()*(j+1));[samples[j],samples[k]]=[samples[k],samples[j]];}
-    const levels=[];
-    for(const [geometry,fraction,spreadBoost] of [[blades,1,1],[midBlades,.48,1.35],[farBlades,.15,1.9]]){
-      const count=Math.max(1,Math.floor(samples.length*fraction));
-      const grass=new THREE.InstancedMesh(geometry,grassMaterial,count);
-      grass.userData.decoration=true;grass.castShadow=false;grass.receiveShadow=false;
-      for(let n=0;n<count;n++){
-        const v=samples[n];dummy.position.set(v.x,.025,v.z);dummy.rotation.set(0,v.angle,0);
-        dummy.scale.set(v.spread*spreadBoost,v.height,v.spread*spreadBoost);dummy.updateMatrix();
-        grass.setMatrixAt(n,dummy.matrix);grass.setColorAt(n,color.setHSL(v.hue,v.sat,v.light));
-      }
-      grass.instanceMatrix.needsUpdate=true;grass.instanceColor.needsUpdate=true;
-      grass.computeBoundingSphere();grass.boundingSphere.radius+=.7;
-      grass.visible=false;scene.add(grass);levels.push(grass);
-    }
-    grassCells.push({x:(tx+xEnd)/2,z:(tz+zEnd)/2,levels,current:-1});
-  }
+  // O terreno já tem textura de relva; não criar geometria individual de folhas.
   // Flores baixas nas margens da relva alta, sem invadir o pavimento.
   function flowerClear(x,z){
     if(Math.abs(x)>25.9||Math.abs(z)>42)return false;
@@ -537,16 +474,16 @@ function addGardenPlants(){
   const occupied=new Set();
   function addFlower(x,z,h,size,kind){
     const key=Math.floor(x/.12)+':'+Math.floor(z/.12);
-    if(occupied.has(key)||flowers.length>=6500)return;
+    if(occupied.has(key)||flowers.length>=900)return;
     occupied.add(key);flowers.push({x,z,h,size,kind,a:rand()*Math.PI*2});
   }
   // Amostrar as margens das curvas e da praça, em vez de retângulos.
   for(const p of pedestrianAreas){
     const len=p.type==='circle'?2*Math.PI*p.r:Math.hypot(p.bx-p.ax,p.bz-p.az);
-    const count=Math.max(1,Math.ceil(len/.28));
+    const count=Math.max(1,Math.ceil(len/.75));
     for(let j=0;j<count;j++){
       const t=(j+rand())/count,kind=Math.floor(rand()*palette.length);
-      for(const side of p.type==='circle'?[1]:[-1,1])for(let k=0;k<6;k++){
+      for(const side of p.type==='circle'?[1]:[-1,1])for(let k=0;k<2;k++){
         const offset=p.r+.20+rand()*.45;
         let x,z;
         if(p.type==='circle'){
@@ -564,9 +501,9 @@ function addGardenPlants(){
   const centers=[[-5,12],[-4,20],[9,16],[12,21],[-13,8],[-6,28],[7,30],[11,8],[-5,4],[12,1],[-13,19],[3,-13],[-5,-18],[-18,18],[12,17],[-5,-12],[9,25],[-14,25],[3,-18],[7,-9],[15,10],[-5,32]];
   for(const [cx,cz] of centers){
     const kind=Math.floor(rand()*palette.length);
-    for(let k=0;k<110;k++){
+    for(let k=0;k<22;k++){
       const a=rand()*Math.PI*2,r=Math.sqrt(rand())*2.15,x=cx+Math.cos(a)*r,z=cz+Math.sin(a)*r;
-      if(clear(x,z))addFlower(x,z,1.10+rand()*.40,1.45+rand()*.75,rand()<.75?kind:Math.floor(rand()*palette.length));
+      if(clear(x,z))addFlower(x,z,.25+rand()*.20,1.1+rand()*.55,rand()<.75?kind:Math.floor(rand()*palette.length));
     }
   }
   // Cada flor usa um único disco de pétalas de baixo custo, em vez de várias esferas.
@@ -622,15 +559,6 @@ function addGardenPlants(){
   }
 }
 addGardenPlants();
-function updateGrassLOD(camera,mode){
-  for(const cell of grassCells){
-    const d=Math.hypot(camera.position.x-cell.x,camera.position.z-cell.z,camera.position.y-0.8);
-    const next=mode==='aerial'?2:d<8?0:d<19?1:d<50?2:-1;
-    if(next===cell.current)continue;
-    cell.levels.forEach((mesh,i)=>mesh.visible=i===next);cell.current=next;
-  }
-}
-
 // Referência de escala: H mostra/esconde silhueta de 1.75 m no jardim.
 const humanReference=new THREE.Group();
 const body=new THREE.Mesh(new THREE.CapsuleGeometry(.23,1.29,5,10),mat('#e59b32'));
@@ -821,6 +749,6 @@ renderer.setAnimationLoop(()=>{
   if(navigation.getMode()==='aerial'){controls.update();scene.fog.near=200;scene.fog.far=300;}else{scene.fog.near=105;scene.fog.far=175;}
   destinationMarker.material.opacity=.68+.24*Math.sin(clock.elapsedTime*3);
   destinationMarker.material.transparent=true;
-  updateGrassLOD(camera,navigation.getMode());
+
   renderer.render(scene,camera);
 });
