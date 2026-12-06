@@ -17,6 +17,21 @@ export function createCabin({parent,obstacles,project,interactables}){
  function coll(x,z,w,d){obstacles.push({type:'box',x,z,w,d});}
  function mesh(geo,material,x,y,z){const o=new THREE.Mesh(geo,material);o.position.set(x,y,z);o.userData.noBatch=true;g.add(o);return o;}
  function sign(text,sub,x,y,z,w,h,ry=0){const cv=document.createElement('canvas');cv.width=768;cv.height=256;const c=cv.getContext('2d');c.fillStyle='#153858';c.fillRect(0,0,768,256);c.fillStyle='#f5fbff';c.textAlign='center';c.font='bold 72px system-ui';c.fillText(text,384,100,720);c.font='38px system-ui';c.fillText(sub,384,185,720);const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;const o=mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t,side:THREE.DoubleSide}),x,y,z);o.rotation.y=ry;return o;}
+ // Shared brand textures: one canvas and one image load for all seat monitors.
+ const brandLoader=new THREE.TextureLoader();
+ function brandedTexture(file,w,h,bg){
+  const cv=document.createElement('canvas');cv.width=w;cv.height=h;
+  const c=cv.getContext('2d');c.fillStyle=bg;c.fillRect(0,0,w,h);
+  const texture=new THREE.CanvasTexture(cv);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=4;
+  brandLoader.load('./images/'+file,t=>{
+   const image=t.image,k=Math.min(w*.90/image.width,h*.90/image.height);
+   const iw=image.width*k,ih=image.height*k;
+   c.drawImage(image,(w-iw)/2,(h-ih)/2,iw,ih);texture.needsUpdate=true;t.dispose();
+  });
+  return new THREE.MeshBasicMaterial({map:texture,toneMapped:false,side:THREE.DoubleSide});
+ }
+ const monitorBrand=brandedTexture('NextSeat_AppIcon_1024.png',640,400,'#0d3b8c');
+ const cabinBrand=brandedTexture('NextSeat_Logo.svg',1200,500,'#ffffff');
  // Exact shared boundaries between wall modules, smooth curved skin and one pane per opening.
  function wx(y){return 1.86-.12*((y-1.22)/1.2)**2;}
  function contour(a,w,h,r){let dx=Math.cos(a),dy=Math.sin(a),lo=0,hi=Math.hypot(w,h);for(let i=0;i<24;i++){let k=(lo+hi)/2,x=Math.max(Math.abs(k*dx)-w+r,0),y=Math.max(Math.abs(k*dy)-h+r,0);if(x*x+y*y>r*r)hi=k;else lo=k;}return[lo*dx,lo*dy];}
@@ -48,7 +63,7 @@ export function createCabin({parent,obstacles,project,interactables}){
  for(const d of [0,.12]){const p=[],ids=[],n=64;for(let i=0;i<=n;i++){let a=Math.PI*i/n,x=cx+(wx(2.15)+d)*Math.cos(a),y=floor+2.15+(.51+d)*Math.sin(a);p.push(x,y,front,x,y,rear);if(i<n){let k=i*2;ids.push(k,k+1,k+2,k+1,k+3,k+2);}}surface(p,ids,d?outer:white);}
  box(3.5,2.15,.12,cx,floor+1.075,front,white);coll(cx,front,3.8,.14);
  box(.17,.025,5.1,cx,floor+2.64,mid,led);
- const entry=sign('NEXTSEAT','Experiência de voo',cx,floor+2.32,rear+.025,1.45,.38);
+ const entry=mesh(new THREE.PlaneGeometry(1.25,.52),cabinBrand,cx,floor+2.36,rear+.035);
  interactables.push({meshes:[entry],label:()=> 'Conhecer NextSeat',activate:()=>project});
  const occupied=new Map([['0,-1,1',0],['1,1,1',1],['2,-1,1',2],['3,1,2',3]]);
  const skin=[mat(0xc89773),mat(0x956547),mat(0xe0b597),mat(0xcba080)];
@@ -62,7 +77,7 @@ export function createCabin({parent,obstacles,project,interactables}){
   round(.38,.24,.16,.07,x,y+1.29,z+.205,head);
   for(const k of [-1,1]){box(.032,.23,.06,x+k*.219,y+.55,z,trim);round(.045,.06,.36,.02,x+k*.219,y+.66,z,black);}
   round(.31,.20,.018,.008,x,y+.99,z+.296,black);
-  const display=sign('NEXTSEAT','E · Simular voo',x,y+.99,z+.309,.286,.176);
+  const display=mesh(new THREE.PlaneGeometry(.286,.176),monitorBrand,x,y+.99,z+.309);
   interactables.push({meshes:[display],label:()=> 'Iniciar simulação de voo',activate:()=>({...project,nextseatDemo:true,autoFlight:true})});
   round(.34,.19,.025,.02,x,y+.70,z+.30,trim);
   coll(x,z,.44,.53);
@@ -76,6 +91,8 @@ export function createCabin({parent,obstacles,project,interactables}){
    interactables.push({meshes:[hit],label:()=> 'Sentar no banco',activate:()=>({seat:{x,y:y+1.18,z:z-.08,yaw:0,pitch:0}})});
   }
  }
+ const frontLogo=mesh(new THREE.PlaneGeometry(1.12,.467),cabinBrand,cx,floor+1.99,front+.10);
+ interactables.push({meshes:[frontLogo],label:()=> 'Conhecer NextSeat',activate:()=>project});
  // One real project screenshot, not a recreated app.
  const shot=mesh(new THREE.PlaneGeometry(.68,1.15),new THREE.MeshBasicMaterial({color:0xffffff}),cx,floor+1.35,front+.075);
  new THREE.TextureLoader().load('./images/nextseat.png',t=>{t.colorSpace=THREE.SRGBColorSpace;const a=t.image.width/t.image.height;shot.scale.x=Math.min(1,a*1.15/.68);shot.material.map=t;shot.material.needsUpdate=true;});
