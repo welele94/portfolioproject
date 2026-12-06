@@ -425,15 +425,42 @@ function addPathVegetation(){
     if(pedestrianAreas.some(p=>pathDistance(x,z,p)<.32))return false;
     return !obstacles.some(o=>o.type==='circle'?Math.hypot(x-o.x,z-o.z)<o.r+.45:Math.abs(x-o.x)<o.w/2+.45&&Math.abs(z-o.z)<o.d/2+.45);
   }
+  // Offset each connected path at its vertices, not independently per segment.
+  // Shared miter points close the gaps on the outside of curves.
+  const paths=[];
   for(const p of pedestrianAreas){
     if(p.type!=='segment')continue;
     const dx=p.bx-p.ax,dz=p.bz-p.az,len=Math.hypot(dx,dz);if(len<.08)continue;
-    const ux=dx/len,uz=dz/len,offset=p.r+.63;
+    const last=paths[paths.length-1];
+    if(last&&Math.abs(last.r-p.r)<1e-5&&Math.hypot(last.points.at(-1).x-p.ax,last.points.at(-1).z-p.az)<1e-5){
+      last.points.push({x:p.bx,z:p.bz});
+    }else paths.push({r:p.r,points:[{x:p.ax,z:p.az},{x:p.bx,z:p.bz}]});
+  }
+  for(const {r,points} of paths){
+    const normals=points.slice(1).map((p,i)=>{
+      const dx=p.x-points[i].x,dz=p.z-points[i].z,len=Math.hypot(dx,dz);
+      return {x:-dz/len,z:dx/len};
+    });
     for(const side of [-1,1]){
-      const x=(p.ax+p.bx)/2-side*uz*offset,z=(p.az+p.bz)/2+side*ux*offset;
-      if(![-.5,0,.5].every(t=>clear(x+t*dx,z+t*dz)))continue;
-      if(pieces.some(q=>Math.hypot(x-q.x,z-q.z)<.25))continue;
-      pieces.push({x,z,len:len+.055,yaw:Math.atan2(-uz,ux)});
+      const offset=r+.63;
+      const edge=points.map((p,i)=>{
+        const n0=normals[Math.max(0,i-1)],n1=normals[Math.min(i,normals.length-1)];
+        const denom=Math.max(.5,1+n0.x*n1.x+n0.z*n1.z);
+        return {x:p.x+side*offset*(n0.x+n1.x)/denom,z:p.z+side*offset*(n0.z+n1.z)/denom};
+      });
+      for(let i=1;i<edge.length;i++){
+        const p=edge[i-1],q=edge[i],dx=q.x-p.x,dz=q.z-p.z,len=Math.hypot(dx,dz);
+        if(len<.035)continue;
+        // Test smaller sections so obstructions leave only the necessary opening.
+        const count=Math.max(1,Math.ceil(len/.65));
+        for(let j=0;j<count;j++){
+          const t0=j/count,t1=(j+1)/count,tm=(t0+t1)/2;
+          const x=p.x+tm*dx,z=p.z+tm*dz;
+          if(![t0,tm,t1].every(t=>clear(p.x+t*dx,p.z+t*dz)))continue;
+          if(pieces.some(v=>Math.hypot(x-v.x,z-v.z)<.10))continue;
+          pieces.push({x,z,len:len/count+.12,yaw:Math.atan2(-dz,dx)});
+        }
+      }
     }
   }
   if(!pieces.length)return;
