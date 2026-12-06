@@ -412,153 +412,51 @@ for(const z of [27,41])tree(-25.5,z,.85);
 for(let z=25;z<=41;z+=8)tree(25.5,z,.85);
 // O antigo limite norte passa a ser o acesso pedonal à Dachser.
 
-// Vegetação baixa: distribuição determinística em manchas, sem colisões.
-const gardenWindTime={value:0};
-// Deslocamento em coordenadas do mundo: a base mantém-se fixa e as pontas ondulam.
-// Usado em todas as peças das flores, com a mesma altura de referência.
-function windMaterial(material){
-  material.onBeforeCompile=shader=>{
-    shader.uniforms.uGardenTime=gardenWindTime;
-    shader.vertexShader=shader.vertexShader.replace('#include <common>',`#include <common>
-uniform float uGardenTime;
-`);
-    shader.vertexShader=shader.vertexShader.replace('#include <project_vertex>',`
-vec4 mvPosition=vec4(transformed,1.0);
-#ifdef USE_INSTANCING
-  mvPosition=instanceMatrix*mvPosition;
-  vec3 plantWorld=(modelMatrix*mvPosition).xyz;
-  float heightAboveGround=max(0.0,plantWorld.y-0.025);
-  float phase=plantWorld.x*0.58+plantWorld.z*0.34;
-  float gust=0.65+0.35*sin(uGardenTime*0.72+plantWorld.z*0.23);
-  float sway=sin(phase-uGardenTime*1.65)*0.65+sin(phase*1.8-uGardenTime*2.35)*0.22;
-  float bend=heightAboveGround*heightAboveGround*gust/(1.0+heightAboveGround*1.6);
-  mvPosition.x+=bend*(0.28+0.65*sway);
-  mvPosition.z+=bend*(0.15+0.34*sway);
-#endif
-mvPosition=modelViewMatrix*mvPosition;
-gl_Position=projectionMatrix*mvPosition;
-`);
-  };
-  material.customProgramCacheKey=()=> 'garden-wind-v1';
-  return material;
-}
-function addGardenPlants(){
-  let seed=84621;
-  function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;}
+// Arbustos estáticos à altura da cintura, apenas junto aos percursos.
+function addPathVegetation(){
   const buildings=[[-19,34,19,12],[20,34,16,13],[0,-56,51,26],[20,-18,17,40],[-20.2,-3,11.2,40],[-15,-33,20,12]];
-  function clear(x,z){
-    if(Math.abs(x)>25.9||Math.abs(z)>42)return false;
-    if(Math.abs(x-residentialRoad.x)<residentialRoad.w/2+.18&&Math.abs(z-residentialRoad.z)<residentialRoad.d/2+.18)return false;
-    if(Math.abs(x+19.7)<9.6+.18&&Math.abs(z-23.5)<2.3+.18)return false;
-    if(Math.abs(x+10.4)<2.3+.18&&Math.abs(z-21.5)<2.3+.18)return false;
-    if(buildings.some(([X,Z,W,D])=>Math.abs(x-X)<W/2+.5&&Math.abs(z-Z)<D/2+.5))return false;
-    if(pedestrianAreas.some(p=>pathDistance(x,z,p)<.65))return false;
-    return !obstacles.some(o=>o.type==='circle'?Math.hypot(x-o.x,z-o.z)<o.r+.32:Math.abs(x-o.x)<o.w/2+.3&&Math.abs(z-o.z)<o.d/2+.3);
+  const plants=[];
+  function place(x,z){
+    if(Math.abs(x)>25.9||Math.abs(z)>42)return;
+    if(Math.abs(x-residentialRoad.x)<residentialRoad.w/2+.6&&Math.abs(z-residentialRoad.z)<residentialRoad.d/2+.6)return;
+    if(Math.abs(x+19.7)<10&&Math.abs(z-23.5)<2.7)return;
+    if(Math.abs(x+10.4)<2.7&&Math.abs(z-21.5)<2.7)return;
+    if(buildings.some(([X,Z,W,D])=>Math.abs(x-X)<W/2+.6&&Math.abs(z-Z)<D/2+.6))return;
+    if(pedestrianAreas.some(p=>pathDistance(x,z,p)<.48))return;
+    if(obstacles.some(o=>o.type==='circle'?Math.hypot(x-o.x,z-o.z)<o.r+.65:Math.abs(x-o.x)<o.w/2+.65&&Math.abs(z-o.z)<o.d/2+.65))return;
+    if(plants.some(p=>Math.hypot(x-p.x,z-p.z)<1.25))return;
+    plants.push({x,z});
   }
-  const dummy=new THREE.Object3D(),color=new THREE.Color();
-  // O terreno já tem textura de relva; não criar geometria individual de folhas.
-  // Flores baixas nas margens da relva alta, sem invadir o pavimento.
-  function flowerClear(x,z){
-    if(Math.abs(x)>25.9||Math.abs(z)>42)return false;
-    if(Math.abs(x-residentialRoad.x)<residentialRoad.w/2+.18&&Math.abs(z-residentialRoad.z)<residentialRoad.d/2+.18)return false;
-    if(Math.abs(x+19.7)<9.6+.18&&Math.abs(z-23.5)<2.3+.18)return false;
-    if(Math.abs(x+10.4)<2.3+.18&&Math.abs(z-21.5)<2.3+.18)return false;
-    if(buildings.some(([X,Z,W,D])=>Math.abs(x-X)<W/2+.24&&Math.abs(z-Z)<D/2+.24))return false;
-    if(pedestrianAreas.some(p=>pathDistance(x,z,p)<.16))return false;
-    return !obstacles.some(o=>o.type==='circle'?Math.hypot(x-o.x,z-o.z)<o.r+.20:Math.abs(x-o.x)<o.w/2+.20&&Math.abs(z-o.z)<o.d/2+.20);
-  }
-  const flowers=[];
-  const palette=[0xfff4dd,0xfff7ef,0xf4c448,0xb18ce3,0xe9a4c5,0xaac6ff];
-  // Cobertura densa das margens, com pequenos agrupamentos de cor.
-  // Evitar duplicações nas interseções através de uma grelha de ocupação.
-  const occupied=new Set();
-  function addFlower(x,z,h,size,kind){
-    const key=Math.floor(x/.12)+':'+Math.floor(z/.12);
-    if(occupied.has(key)||flowers.length>=900)return;
-    occupied.add(key);flowers.push({x,z,h,size,kind,a:rand()*Math.PI*2});
-  }
-  // Amostrar as margens das curvas e da praça, em vez de retângulos.
   for(const p of pedestrianAreas){
-    const len=p.type==='circle'?2*Math.PI*p.r:Math.hypot(p.bx-p.ax,p.bz-p.az);
-    const count=Math.max(1,Math.ceil(len/.75));
-    for(let j=0;j<count;j++){
-      const t=(j+rand())/count,kind=Math.floor(rand()*palette.length);
-      for(const side of p.type==='circle'?[1]:[-1,1])for(let k=0;k<2;k++){
-        const offset=p.r+.20+rand()*.45;
-        let x,z;
-        if(p.type==='circle'){
-          const a=t*Math.PI*2+(rand()-.5)*.045;x=p.x+Math.cos(a)*offset;z=p.z+Math.sin(a)*offset;
-        }else{
-          const dx=p.bx-p.ax,dz=p.bz-p.az;
-          x=p.ax+dx*t-side*dz/len*offset+(rand()-.5)*.12;
-          z=p.az+dz*t+side*dx/len*offset+(rand()-.5)*.12;
-        }
-        if(flowerClear(x,z)&&!clear(x,z))addFlower(x,z,.24+rand()*.26,1.15+rand()*.85,kind);
-      }
+    if(p.type!=='segment')continue;
+    const dx=p.bx-p.ax,dz=p.bz-p.az,len=Math.hypot(dx,dz);if(len<.001)continue;
+    const n=Math.max(1,Math.ceil(len/1.5));
+    for(let i=0;i<n;i++)for(const side of [-1,1]){
+      const t=(i+.5)/n,offset=p.r+.63;
+      place(p.ax+dx*t-side*dz/len*offset,p.az+dz*t+side*dx/len*offset);
     }
   }
-  // Manchas densas e visíveis acima da relva, sem cobrir todo o prado.
-  const centers=[[-5,12],[-4,20],[9,16],[12,21],[-13,8],[-6,28],[7,30],[11,8],[-5,4],[12,1],[-13,19],[3,-13],[-5,-18],[-18,18],[12,17],[-5,-12],[9,25],[-14,25],[3,-18],[7,-9],[15,10],[-5,32]];
-  for(const [cx,cz] of centers){
-    const kind=Math.floor(rand()*palette.length);
-    for(let k=0;k<22;k++){
-      const a=rand()*Math.PI*2,r=Math.sqrt(rand())*2.15,x=cx+Math.cos(a)*r,z=cz+Math.sin(a)*r;
-      if(clear(x,z))addFlower(x,z,.25+rand()*.20,1.1+rand()*.55,rand()<.75?kind:Math.floor(rand()*palette.length));
+  if(!plants.length)return;
+  const geometry=new THREE.IcosahedronGeometry(1,1);
+  const material=new THREE.MeshLambertMaterial({color:0xffffff});
+  const shrubs=new THREE.InstancedMesh(geometry,material,plants.length*3);
+  const dummy=new THREE.Object3D(),color=new THREE.Color();
+  plants.forEach(({x,z},i)=>{
+    const phase=i*2.39996;
+    for(let j=0;j<3;j++){
+      const angle=phase+j*2.0944;
+      dummy.position.set(x+Math.cos(angle)*.12,.43+(j===0?.08:0),z+Math.sin(angle)*.12);
+      dummy.rotation.set(0,angle,0);dummy.scale.set(.36,.40+(j===0?.04:0),.36);dummy.updateMatrix();
+      shrubs.setMatrixAt(i*3+j,dummy.matrix);
+      shrubs.setColorAt(i*3+j,color.setHSL(.25+.025*Math.sin(i+j),.39,.24+.045*j));
     }
-  }
-  // Cada flor usa um único disco de pétalas de baixo custo, em vez de várias esferas.
-  function blossomGeometry(count,inner,outer,wide){
-    const pos=[];
-    for(let k=0;k<count;k++){
-      const a=k*Math.PI*2/count,dx=Math.cos(a),dz=Math.sin(a);
-      const root=[dx*inner,0,dz*inner],tip=[dx*outer,0,dz*outer];
-      const left=[dx*(inner+outer)/2-dz*wide,.009,dz*(inner+outer)/2+dx*wide];
-      const right=[dx*(inner+outer)/2+dz*wide,.009,dz*(inner+outer)/2-dx*wide];
-      pos.push(...root,...left,...tip,...root,...tip,...right);
-    }
-    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.computeVertexNormals();return g;
-  }
-  const stemMat=windMaterial(new THREE.MeshLambertMaterial({color:0x527b36}));
-  const flowerMat=windMaterial(new THREE.MeshLambertMaterial({color:0xffffff,side:THREE.DoubleSide}));
-  const heartMat=windMaterial(new THREE.MeshLambertMaterial({color:0xf3be38}));
-  const stems=new THREE.InstancedMesh(new THREE.CylinderGeometry(.005,.0075,1,4,2),stemMat,flowers.length);
-  const petals=new THREE.InstancedMesh(blossomGeometry(6,.012,.057,.018),flowerMat,flowers.length);
-  const hearts=new THREE.InstancedMesh(new THREE.SphereGeometry(1,5,3),heartMat,flowers.length);
-  function finish(mesh){mesh.userData.decoration=true;mesh.castShadow=false;mesh.receiveShadow=false;mesh.instanceMatrix.needsUpdate=true;if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;mesh.computeBoundingSphere();mesh.boundingSphere.radius+=1;scene.add(mesh);}
-  flowers.forEach((f,i)=>{
-    dummy.rotation.set(0,0,0);dummy.position.set(f.x,.025+f.h/2,f.z);dummy.scale.set(1,f.h,1);dummy.updateMatrix();stems.setMatrixAt(i,dummy.matrix);
-    dummy.position.set(f.x,.025+f.h+.008,f.z);dummy.scale.set(.018*f.size,.012*f.size,.018*f.size);dummy.updateMatrix();hearts.setMatrixAt(i,dummy.matrix);
-    dummy.position.set(f.x,.025+f.h,f.z);dummy.rotation.set(0,f.a,0);dummy.scale.setScalar(f.size);dummy.updateMatrix();petals.setMatrixAt(i,dummy.matrix);petals.setColorAt(i,color.setHex(palette[f.kind]));
   });
-  for(const mesh of [stems,petals,hearts])finish(mesh);
-  // Três pequenos núcleos de girassóis em terra livre, com cabeças verticais.
-  const sunflowers=[];
-  for(const [cx,cz] of [[-18,18],[12,17],[-5,-12]]){
-    const wanted=5+Math.floor(rand()*3);let placed=0;
-    for(let attempt=0;attempt<80&&placed<wanted;attempt++){
-      const a=rand()*Math.PI*2,r=.35+rand()*1.25,x=cx+Math.cos(a)*r,z=cz+Math.sin(a)*r;
-      if(!clear(x,z)||sunflowers.some(f=>Math.hypot(x-f.x,z-f.z)<.38))continue;
-      sunflowers.push({x,z,h:1.30+rand()*.38,size:.9+rand()*.35,rot:(rand()-.5)*1.25});placed++;
-    }
-  }
-  const n=sunflowers.length;
-  if(n){
-    const sunflowerStems=new THREE.InstancedMesh(new THREE.CylinderGeometry(.012,.017,1,6,4),stemMat,n);
-    const sunflowerPetals=new THREE.InstancedMesh(blossomGeometry(14,.078,.19,.037),windMaterial(new THREE.MeshLambertMaterial({color:0xf5c52a,side:THREE.DoubleSide})),n);
-    const sunflowerCenters=new THREE.InstancedMesh(new THREE.CylinderGeometry(.082,.082,.035,16),windMaterial(new THREE.MeshLambertMaterial({color:0x624023})),n);
-    const leafGeo=new THREE.BufferGeometry();leafGeo.setAttribute('position',new THREE.Float32BufferAttribute([0,0,0,.14,.07,.07,.32,.14,0,0,0,0,.32,.14,0,.14,.07,-.07],3));leafGeo.computeVertexNormals();
-    const sunflowerLeaves=new THREE.InstancedMesh(leafGeo,windMaterial(new THREE.MeshLambertMaterial({color:0x58893d,side:THREE.DoubleSide})),n*2);
-    sunflowers.forEach((f,i)=>{
-      dummy.position.set(f.x,.025+f.h/2,f.z);dummy.rotation.set(0,0,0);dummy.scale.set(1,f.h,1);dummy.updateMatrix();sunflowerStems.setMatrixAt(i,dummy.matrix);
-      dummy.position.set(f.x,.025+f.h,f.z);dummy.rotation.set(Math.PI/2,f.rot,0,'YXZ');dummy.scale.setScalar(f.size);dummy.updateMatrix();sunflowerPetals.setMatrixAt(i,dummy.matrix);sunflowerCenters.setMatrixAt(i,dummy.matrix);
-      for(let k=0;k<2;k++){
-        dummy.position.set(f.x,.025+f.h*(.38+k*.23),f.z);dummy.rotation.set(0,f.rot+k*Math.PI,0,'YXZ');dummy.scale.setScalar(f.size);dummy.updateMatrix();sunflowerLeaves.setMatrixAt(i*2+k,dummy.matrix);
-      }
-    });
-    for(const mesh of [sunflowerStems,sunflowerPetals,sunflowerCenters,sunflowerLeaves])finish(mesh);
-  }
+  shrubs.instanceMatrix.needsUpdate=true;shrubs.instanceColor.needsUpdate=true;
+  shrubs.castShadow=false;shrubs.receiveShadow=false;shrubs.userData.decoration=true;
+  shrubs.computeBoundingSphere();scene.add(shrubs);
 }
-addGardenPlants();
+addPathVegetation();
+
 // Referência de escala: H mostra/esconde silhueta de 1.75 m no jardim.
 const humanReference=new THREE.Group();
 const body=new THREE.Mesh(new THREE.CapsuleGeometry(.23,1.29,5,10),mat('#e59b32'));
@@ -732,7 +630,7 @@ renderer.setAnimationLoop(()=>{
   frames++;frameTime+=rawDt;shadowTick+=rawDt;
   if(frameTime>=1){fpsLabel.textContent=Math.round(frames/frameTime)+' FPS · '+renderer.info.render.calls+' draws';frames=0;frameTime=0;}
   if(shadowTick>=.25){renderer.shadowMap.needsUpdate=true;shadowTick=0;}
-  gardenWindTime.value+=dt;
+
   fountainAnimation.update(dt,camera);
   if(!modal || modal.hidden)navigation.update(dt);
   const playerPosition=navigation.getPlayerPosition();
