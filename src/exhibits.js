@@ -19,7 +19,7 @@ export function buildExhibits({scene,obstacles,projects,interactables,aircraft})
  function pedestal(x,z,m){cyl(.45,.55,x,.455,z,dark);cyl(.47,.035,x,.747,z,m);coll(x,z,.85,.85);}
  function attach(target,project,label,terminal=false){interactables.push({meshes:[target],label:()=>label,activate:()=>terminal?{...project,terminal:true}:project});}
  aircraft.removeFromParent();
- const cabinGroup=new THREE.Group();cabinGroup.name='NextSeatFlightCabin';g.add(cabinGroup);cabinGroup.position.z=-28;
+ const cabinGroup=new THREE.Group();g.add(cabinGroup);cabinGroup.position.z=-28;
  const cabinObstacles=[],cabinActions=[];
  const cabin=createCabin({parent:cabinGroup,obstacles:cabinObstacles,project:projects[2],interactables:cabinActions});
  const worldCabinObstacles=cabinObstacles.map(o=>({...o,z:o.z-28}));obstacles.push(...worldCabinObstacles);
