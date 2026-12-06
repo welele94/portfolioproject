@@ -75,6 +75,21 @@ export function createInteriors({scene,obstacles}){
     }
     return {box,light,partition,table,chair,computer,shelf,group,top};
   }
+  // Story plaques use one canvas each; interaction opens the existing dialogue UI.
+  function story(r,{title,chapter,summary,text,x,y=1.65,z,yaw=0,w=1.65,h=.94,color='#263b4b'}){
+    const cv=document.createElement('canvas');cv.width=1024;cv.height=600;
+    const c=cv.getContext('2d');c.fillStyle=color;c.fillRect(0,0,1024,600);
+    c.fillStyle='#e7c479';c.fillRect(35,35,954,8);c.font='bold 34px system-ui';c.fillText(chapter,55,105,914);
+    c.fillStyle='#fff';c.font='bold 68px system-ui';c.fillText(title,55,205,914);
+    c.font='39px system-ui';let line='',Y=290;
+    for(const word of summary.split(' ')){const next=line?line+' '+word:word;if(c.measureText(next).width>900){c.fillText(line,55,Y);Y+=49;line=word;}else line=next;}if(line)c.fillText(line,55,Y);
+    c.fillStyle='#e7c479';c.font='bold 32px system-ui';c.fillText('E · Descobrir a história',55,545);
+    const tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=4;
+    const panel=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tx,toneMapped:false}));
+    panel.position.set(x,y,z);panel.rotation.y=yaw;r.group.add(panel);panel.userData.noBatch=true;
+    interactables.push({meshes:[panel],label:()=> 'Descobrir: '+title,activate:()=>({dialogue:{name:title,role:chapter,start:'story',nodes:{story:{text,choices:[]}}}})});
+    return panel;
+  }
   // Apenas o prédio central é a casa. Os vizinhos são cenário.
   for(const [X,color] of [[-25.4,0xc5b4a3],[-12.6,0xd0b3a8]]){
     const body=new THREE.Mesh(metricBox(6.2,7.4,12,{userData:{tileMeters:3}}),exteriorMaterial('plaster',color));
@@ -140,6 +155,10 @@ export function createInteriors({scene,obstacles}){
     box(.48,.50,.48,-.55,.41,-5.22,oak,true);
     box(1.4,2.05,.60,1.85,1.185,-5.53,oak,true);
     table(1.94,-3.45,1.35,.65);r.computer(1.94,-3.45);chair(1.94,-2.76,1);
+    story(r,{title:'Onde tudo começou',chapter:'01 · CASA · 2020',summary:'Uma pandemia, uma amizade e a descoberta da programação.',text:'Foi aqui, durante a pandemia, que começou a sua jornada pelo mundo das tecnologias de informação. Que antítese em relação àquilo que imaginava fazer quando terminou o secundário! Mas, afinal, quem sabe realmente o que quer nessa altura da vida? Em 2020, juntamente com um amigo de longa data, Micael iniciaria uma nova viagem: a descoberta do mundo da programação.',x:2.96,y:1.75,z:1.85,yaw:-Math.PI/2,color:'#514132'});
+    story(r,{title:'2020',chapter:'O PRIMEIRO POSTO DE TRABALHO',summary:'O início de uma nova viagem.',text:'Em 2020, Micael e um amigo de longa data começaram a explorar o mundo da programação.',x:2.96,y:1.75,z:-3.45,yaw:-Math.PI/2,w:1.15,h:.68,color:'#514132'});
+    for(let i=0;i<3;i++)box(.19,.035,.28,2.38,.998+i*.035,-3.48,[blue,oak,white][i]);
+
   }
   // UAb: duas divisões reais, biblioteca à entrada e sala de aula no fundo.
   {
@@ -206,6 +225,12 @@ export function createInteriors({scene,obstacles}){
     // Faixa de cor na biblioteca e painel de referência na sala de aulas.
     for(const X of [-4.5,4.5])box(6.7,.24,.035,X,2.85,.58,oak);
     box(4.95,.11,.08,0,3.1,-6.23,frame);
+    story(r,{title:'A confirmação',chapter:'02 · UNIVERSIDADE ABERTA',summary:'Uma decisão tomada nos Caminhos de Santiago.',text:'Esta etapa nasceu da necessidade de confirmar aquilo que Micael tinha descoberto sobre si próprio. Foi durante uma viagem pelos Caminhos de Santiago que decidiu inscrever-se na faculdade, dando assim um novo significado ao percurso que tinha iniciado alguns anos antes. Era o momento de oficializar a sua entrada no mundo das tecnologias de informação.',x:7.84,y:1.8,z:4.7,yaw:-Math.PI/2,w:2.1,h:1.2});
+    // Camino symbol on a small wall-mounted trail marker.
+    const camino=document.createElement('canvas');camino.width=512;camino.height=256;const cc=camino.getContext('2d');cc.fillStyle='#174a8b';cc.fillRect(0,0,512,256);cc.strokeStyle='#ffdc42';cc.lineWidth=7;
+    for(let i=0;i<9;i++){const a=Math.PI+i*Math.PI/8;cc.beginPath();cc.moveTo(150,165);cc.lineTo(150+90*Math.cos(a),165+90*Math.sin(a));cc.stroke();}
+    cc.fillStyle='#ffdc42';cc.font='bold 92px system-ui';cc.fillText('→',280,145);cc.font='bold 25px system-ui';cc.fillText('CAMINHOS DE SANTIAGO',48,225);
+    const ct=new THREE.CanvasTexture(camino);ct.colorSpace=THREE.SRGBColorSpace;const cm=new THREE.Mesh(new THREE.PlaneGeometry(1.15,.58),new THREE.MeshBasicMaterial({map:ct,toneMapped:false}));cm.position.set(7.84,2.8,4.7);cm.rotation.y=-Math.PI/2;group.add(cm);
     // Biblioteca: estantes junto à divisória e mesas de leitura.
     for(const X of [-6.4,-4.4,4.4,6.4])shelf(X,.78,1.8);
     for(const X of [-5.0,5.0]){
@@ -421,6 +446,10 @@ export function createInteriors({scene,obstacles}){
     box(3.7,1.45,.065,18.3,2.0,-12.76,officeWhite);
     for(let k=0;k<4;k++)box(2.6-k*.28,.025,.025,18.1,2.45-k*.21,-12.71,officeBlue);
     signAt('REDE · SUPORTE · SISTEMAS',18.3,2.85,-12.68,3.8,.42);
+    story(r,{title:'A evolução profissional',chapter:'03 · DACHSER PORTUGAL',summary:'Do armazém ao escritório e ao departamento de IT.',text:'Foi aqui que Micael iniciou o seu percurso profissional, trabalhando no armazém. De forma natural, foi passando para o escritório e, mais tarde, fruto do novo capítulo que começava a escrever na sua vida, acabou por integrar o departamento de IT da DACHSER Portugal. É neste departamento que desempenha, até hoje, a função de IT Coordinator.',x:24.83,y:2.05,z:8.6,yaw:-Math.PI/2,w:2.25,h:1.3});
+    story(r,{title:'01 · Armazém',chapter:'O INÍCIO PROFISSIONAL',summary:'A primeira etapa na logística.',text:'O percurso profissional começou no armazém da DACHSER.',x:10.04,y:2.1,z:7.0,yaw:-Math.PI/2,w:1.7,h:.9});
+    story(r,{title:'02 · Escritório',chapter:'UMA NOVA RESPONSABILIDADE',summary:'Do trabalho operacional ao escritório.',text:'De forma natural, Micael foi passando do armazém para o escritório.',x:10.34,y:2.1,z:6.8,yaw:Math.PI/2,w:1.7,h:.9});
+    story(r,{title:'03 · IT Coordinator',chapter:'O NOVO CAPÍTULO',summary:'Rede, suporte e sistemas.',text:'Micael integrou o departamento de IT da DACHSER Portugal, onde desempenha a função de IT Coordinator.',x:18.3,y:2.0,z:-12.61,w:2.6,h:1.2});
     // Staging de mercadoria próximo dos cais, fora dos corredores.
     const cargo=interiorMaterial('wood',0xc7a779);
     for(const X of [-24,-18,-12,-6,1,7]){
