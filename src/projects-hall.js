@@ -164,7 +164,22 @@ export function createProjectsHall({scene, obstacles}) {
   }
   const labSign=new THREE.Mesh(new THREE.PlaneGeometry(5,1.4),new THREE.MeshBasicMaterial({map:signTexture('O próximo capítulo','O futuro ainda está por escrever'),toneMapped:false}));
   labSign.position.set(15,2.6,-37.7);scene.add(labSign);
-  interactables.push({meshes:[labSign],label:()=> 'GitHub · Contactos',activate:()=>({title:'O próximo capítulo',subtitle:'Continuar a aprender',detail:'Cada projeto representa uma etapa da minha aprendizagem.',url:'https://github.com/welele94'})});
+  // Final chapter: distinct profile cards, readable and interactive from the corridor.
+  const contactProfiles=[
+    {title:'GitHub',subtitle:'Projetos e código',detail:'Explora os meus repositórios e acompanha os projetos que vou desenvolvendo.',url:'https://github.com/welele94/',x:13.65,color:'#243448'},
+    {title:'LinkedIn',subtitle:'Percurso profissional',detail:'Conhece o meu percurso profissional e liga-te comigo no LinkedIn.',url:'https://www.linkedin.com/in/micaelsantos94/',x:16.35,color:'#0a66c2'}
+  ];
+  for(const p of contactProfiles){
+    const cv=document.createElement('canvas');cv.width=1024;cv.height=600;
+    const c=cv.getContext('2d');c.fillStyle=p.color;c.fillRect(0,0,1024,600);
+    c.strokeStyle='#a5d6ef';c.lineWidth=5;c.strokeRect(12,12,1000,576);
+    c.textAlign='center';c.fillStyle='#ffffff';c.font='bold 112px system-ui';c.fillText(p.title,512,225,920);
+    c.font='48px system-ui';c.fillText(p.subtitle,512,330,940);
+    c.fillStyle='#d3ecff';c.font='bold 39px system-ui';c.fillText('E · Abrir perfil',512,490);
+    const card=new THREE.Mesh(new THREE.PlaneGeometry(2.42,1.42),new THREE.MeshBasicMaterial({map:sharpTexture(cv),toneMapped:false}));
+    card.position.set(p.x,1.17,-37.65);scene.add(card);card.userData.noBatch=true;
+    interactables.push({meshes:[card],label:()=> 'Abrir '+p.title,activate:()=>p});
+  }
   // NextSeat: exposição dedicada, fora do corredor central.
   
   // Maquete de avião comercial, referência visual ao NextSeat.
