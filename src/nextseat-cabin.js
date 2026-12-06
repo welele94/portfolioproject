@@ -1,4 +1,4 @@
-// NextSeat Experience: compact 3–3 exhibition cabin, no aircraft nose or simulated app.
+// NextSeat Experience: compact 3–3 exhibition cabin with an interactive flight demo.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 export function createCabin({parent,obstacles,project,interactables}){
@@ -62,6 +62,8 @@ export function createCabin({parent,obstacles,project,interactables}){
   round(.38,.24,.16,.07,x,y+1.29,z+.205,head);
   for(const k of [-1,1]){box(.032,.23,.06,x+k*.219,y+.55,z,trim);round(.045,.06,.36,.02,x+k*.219,y+.66,z,black);}
   round(.31,.20,.018,.008,x,y+.99,z+.296,black);
+  const display=sign('NEXTSEAT','E · Simular voo',x,y+.99,z+.309,.286,.176);
+  interactables.push({meshes:[display],label:()=> 'Iniciar simulação de voo',activate:()=>({...project,nextseatDemo:true,autoFlight:true})});
   round(.34,.19,.025,.02,x,y+.70,z+.30,trim);
   coll(x,z,.44,.53);
   const n=occupied.get([i,side,j].join(','));
@@ -78,15 +80,33 @@ export function createCabin({parent,obstacles,project,interactables}){
  const shot=mesh(new THREE.PlaneGeometry(.68,1.15),new THREE.MeshBasicMaterial({color:0xffffff}),cx,floor+1.35,front+.075);
  new THREE.TextureLoader().load('./images/nextseat.png',t=>{t.colorSpace=THREE.SRGBColorSpace;const a=t.image.width/t.image.height;shot.scale.x=Math.min(1,a*1.15/.68);shot.material.map=t;shot.material.needsUpdate=true;});
  interactables.push({meshes:[shot],label:()=> 'Conhecer NextSeat',activate:()=>project});
+ // Explicit flight simulation controls: a bulkhead screen and an accessible boarding sign.
+ const flightAction={...project,nextseatDemo:true,autoFlight:true};
+ const flightPanel=sign('SIMULAR VOO','E · Iniciar experiência (30 s)',cx+.91,floor+1.48,front+.10,1.05,.48);
+ const boardingPanel=sign('SIMULAR VOO','E · Experimentar NextSeat',cx-.93,floor+1.70,rear+.04,1.06,.40);
+ interactables.push({meshes:[flightPanel,boardingPanel],label:()=> 'Iniciar simulação de voo',activate:()=>flightAction});
  // Merge static geometry by material: shared buffers, no per-seat draw calls.
  for(const [material,parts] of batches){const merged=mergeGeometries(parts.map(p=>{const q=p.index?p.toNonIndexed():p;for(const k of Object.keys(q.attributes))if(!['position','normal','uv'].includes(k))q.deleteAttribute(k);return q;}));if(merged){const o=mesh(merged,material,0,0,0);o.castShadow=false;o.receiveShadow=false;}for(const p of parts)p.dispose();}
  const lines=[
- ['Tenho medo de voar.','Não sei o que vai acontecer.'],
- ['Eu adoro andar de avião!','A descolagem é a melhor parte.'],
- ['Conheces o NextSeat?','O Micael criou esta aplicação.'],
- ['Ajuda-te a perceber o que sentes,','o que acontece agora e a seguir.']
+ ['Não gosto muito de voar.','A descolagem deixa-me nervoso.'],
+ ['Também já me senti assim.','Conheces a aplicação NextSeat?'],
+ ['Sim, foi criada pelo Micael.','Mostra o que acontece durante o voo.'],
+ ['Vamos experimentar?','Podes iniciar a simulação no ecrã.']
  ];
  const bubbles=lines.map((words,i)=>{const cv=document.createElement('canvas');cv.width=768;cv.height=224;const c=cv.getContext('2d');c.fillStyle='#f7fafc';c.beginPath();c.roundRect(8,8,752,181,24);c.fill();c.beginPath();c.moveTo(348,185);c.lineTo(420,185);c.lineTo(384,217);c.fill();c.fillStyle='#17334c';c.textAlign='center';c.font='bold 35px system-ui';words.forEach((v,j)=>c.fillText(v,384,78+j*53,700));const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));sprite.scale.set(1.52,.443,1);const p=passengers[i];sprite.position.set(p.x,floor+1.84,p.z-.08);sprite.visible=false;g.add(sprite);return sprite;});
- let elapsed=0;
- return {update(dt,t,player){const inside=Math.abs(player.x-cx)<1.86&&player.z>front&&player.z<rear;elapsed=inside?elapsed+dt:0;const phase=elapsed%26;const index=inside&&elapsed>1?Math.floor((phase-1)/6):-1;for(let i=0;i<bubbles.length;i++)bubbles[i].visible=i===index&&phase>=1+i*6&&phase<6+i*6;}};
+ // Non-repeating conversation: hysteresis prevents edge flicker and a completed
+ // sequence stays completed until the visitor has actually left for five seconds.
+ let elapsed=0,outsideTime=0,visitActive=false,finished=false;
+ return {update(dt,t,player,paused=false){
+  const step=Math.max(0,Math.min(dt,.1));
+  const inside=Math.abs(player.x-cx)<1.86&&player.z>front&&player.z<rear;
+  const nearby=Math.abs(player.x-cx)<2.25&&player.z>front-.35&&player.z<rear+.65;
+  if(!nearby){outsideTime+=step;if(outsideTime>=5){visitActive=false;finished=false;elapsed=0;}}
+  else outsideTime=0;
+  if(inside&&!visitActive){visitActive=true;elapsed=0;}
+  if(inside&&visitActive&&!finished&&!paused){elapsed+=step;if(elapsed>=25)finished=true;}
+  const index=inside&&!paused&&!finished&&visitActive&&elapsed>=1?Math.floor((elapsed-1)/6):-1;
+  for(let i=0;i<bubbles.length;i++)bubbles[i].visible=i===index&&elapsed<25;
+ }};
+
 }
