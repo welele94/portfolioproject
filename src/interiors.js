@@ -79,26 +79,17 @@ export function createInteriors({scene,obstacles}){
   function story(r,{title,chapter,summary,text,x,y=1.65,z,yaw=0,w=1.65,h=.94,color='#263b4b'}){
     const cv=document.createElement('canvas');cv.width=1024;cv.height=600;
     const c=cv.getContext('2d');c.fillStyle=color;c.fillRect(0,0,1024,600);
-    c.fillStyle='#e7c479';c.fillRect(35,35,954,8);c.font='bold 34px system-ui';c.fillText(chapter,55,105,914);
+    c.strokeStyle='#e7c479';c.lineWidth=9;c.strokeRect(8,8,1008,584);c.fillStyle='#e7c479';c.fillRect(35,35,954,8);c.font='bold 34px system-ui';c.fillText(chapter,55,105,914);
     c.fillStyle='#fff';c.font='bold 68px system-ui';c.fillText(title,55,205,914);
     c.font='39px system-ui';let line='',Y=290;
     for(const word of summary.split(' ')){const next=line?line+' '+word:word;if(c.measureText(next).width>900){c.fillText(line,55,Y);Y+=49;line=word;}else line=next;}if(line)c.fillText(line,55,Y);
-    c.fillStyle='#e7c479';c.font='bold 32px system-ui';c.fillText('E · Descobrir a história',55,545);
+    c.fillStyle='#e7c479';c.fillRect(38,485,948,78);c.fillStyle='#192837';c.font='bold 39px system-ui';c.fillText('E  ·  DESCOBRIR A HISTÓRIA',55,536,914);
     const tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=4;
     const panel=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tx,toneMapped:false}));
     panel.position.set(x,y,z);panel.rotation.y=yaw;r.group.add(panel);panel.userData.noBatch=true;
-    const marker=new THREE.Group();
-    marker.position.set(x+Math.sin(yaw)*.42,y+h/2+.38,z+Math.cos(yaw)*.42);
-    const arrow=new THREE.Mesh(new THREE.ConeGeometry(.15,.30,12),new THREE.MeshBasicMaterial({color:0xffd34d,toneMapped:false}));
-    arrow.rotation.z=Math.PI;marker.add(arrow);
-    const badgeCanvas=document.createElement('canvas');badgeCanvas.width=512;badgeCanvas.height=128;
-    const bc=badgeCanvas.getContext('2d');bc.fillStyle='#192837';bc.fillRect(0,0,512,128);bc.strokeStyle='#ffcf48';bc.lineWidth=7;bc.strokeRect(4,4,504,120);
-    bc.fillStyle='#ffdf77';bc.font='bold 54px system-ui';bc.textAlign='center';bc.textBaseline='middle';bc.fillText('HISTÓRIA · E',256,64);
-    const bt=new THREE.CanvasTexture(badgeCanvas);bt.colorSpace=THREE.SRGBColorSpace;
-    const badge=new THREE.Sprite(new THREE.SpriteMaterial({map:bt,depthWrite:false,toneMapped:false}));badge.scale.set(1.16,.29,1);badge.position.y=.35;marker.add(badge);r.group.add(marker);marker.visible=false;
-    const record={marker,panel,baseY:marker.position.y,group:r.group,chapter,title,read:false,main:/^0[123] · (CASA|UNIVERSIDADE|DACHSER)/.test(chapter)};
+    const record={panel,group:r.group,chapter,title,read:false,main:/^0[123] · (CASA|UNIVERSIDADE|DACHSER)/.test(chapter)};
     storyMarkers.push(record);
-    interactables.push({meshes:[panel,arrow],label:()=> 'Descobrir: '+title,activate:()=>{record.read=true;return {dialogue:{name:title,role:chapter,start:'story',nodes:{story:{text,choices:[]}}}};}});
+    interactables.push({meshes:[panel],label:()=> 'Descobrir: '+title,activate:()=>{record.read=true;return {dialogue:{name:title,role:chapter,start:'story',nodes:{story:{text,choices:[]}}}};}});
     return panel;
   }
   // Apenas o prédio central é a casa. Os vizinhos são cenário.
@@ -137,11 +128,11 @@ export function createInteriors({scene,obstacles}){
       box(.03,1.18,.05,-2.81,1.82,Z,trim);
     }
     // Abertura do quarto com aro de madeira, sem novo obstáculo na passagem.
-    for(const X of [1.09,2.79])box(.075,2.45,.24,X,1.385,-2.05,trim);
-    box(1.78,.09,.24,1.94,2.57,-2.05,trim);
+    for(const X of [1.075,2.805])box(.10,2.40,.26,X,1.36,-2.05,trim);
+    box(1.83,.12,.265,1.94,2.57,-2.05,trim);
     // Sala e cozinha em open space; quarto separado por parede com vão.
     partition(4.0,.16,-.95,-2.05,3);
-    box(1.78,.65,.16,1.94,2.835,-2.05,white);
+    box(1.78,.65,.16,1.94,2.835,-2.05,warmWall);
     // Sala junto à entrada, corredor livre pelo centro.
     box(.87,.38,2.35,-2.36,.53,3.3,fabric,true);
     box(.18,.70,2.35,-2.72,.92,3.3,fabric);
@@ -502,18 +493,15 @@ export function createInteriors({scene,obstacles}){
     const sign=new THREE.Mesh(new THREE.PlaneGeometry(5,1.25),new THREE.MeshBasicMaterial({map:tex,toneMapped:false}));sign.position.set(-6,7.1,-12.86);r.group.add(sign);
   }
   const storyHint=document.createElement('div');storyHint.style.cssText='position:fixed;top:15%;left:50%;transform:translateX(-50%);background:#192837eb;color:#ffdf77;padding:10px 16px;border:1px solid #d6ad48;border-radius:8px;z-index:5;pointer-events:none;font:600 14px system-ui;text-align:center;max-width:90vw';storyHint.hidden=true;document.body.append(storyHint);
-  let storyTime=0;
   function updateStories(dt,p,mode){
-    storyTime+=dt;let nearest=null,dist=Infinity;
+    let nearest=null,dist=Infinity;
     for(const entry of storyMarkers){
       const g=entry.group.position;
       const inRoom=g.x===-19?Math.abs(p.x+19)<3.1&&Math.abs(p.z-34)<6:g.x===20?Math.abs(p.x-20)<8&&Math.abs(p.z-34)<6.5:Math.abs(p.x)<25.5&&Math.abs(p.z+56)<13;
-      entry.marker.visible=mode==='first'&&inRoom&&!entry.read;
-      entry.marker.position.y=entry.baseY+.09*Math.sin(storyTime*3);
-      if(entry.marker.visible&&entry.main){const d=Math.hypot(p.x-g.x-entry.panel.position.x,p.z-g.z-entry.panel.position.z);if(d<dist){dist=d;nearest=entry;}}
+      if(mode==='first'&&inRoom&&!entry.read&&entry.main){const d=Math.hypot(p.x-g.x-entry.panel.position.x,p.z-g.z-entry.panel.position.z);if(d<dist){dist=d;nearest=entry;}}
     }
     storyHint.hidden=!nearest;
-    if(nearest)storyHint.textContent='Descobre a história deste local · Segue a seta dourada e carrega em E';
+    if(nearest)storyHint.textContent='Descobre a história deste local · Procura o painel com a moldura dourada e carrega em E';
   }
   return {interactables,update(dt,p,mode){for(const r of rooms)r.update(dt,p,mode);for(const update of internalDoors)update(dt,p);for(const move of movingVehicles)move(dt,p,mode);updateStories(dt,p,mode);}};
 }
