@@ -137,6 +137,18 @@ export function createCabin({parent,obstacles,project,interactables}){
  const entry=label('EMBARQUE','Entrada livre',.85,.23,cx-half-.08,2.28,rear-.775,-Math.PI/2);
  action([outer],'Explorar NextSeat',()=>project);
  for(const x of [cx-.48,cx+.48])b(.07,.025,len-.32,x,2.91,mid,warm);
+ // Passenger information screens, integrated into the cabin rather than oversized posters.
+ for(const side of [-1,1]){
+   const x=cx+side*1.1;
+   const panel=label('NEXTSEAT','E · Simular viagem',.76,.28,x,2.02,front+.34);
+   action([panel],'Simular viagem NextSeat',()=>({...project,nextseatDemo:true}));
+ }
+ // Subtle window belt and roof joints, preserving the existing boarding openings.
+ for(const side of [-1,1]){
+   const x=cx+side*(half-.13);
+   b(.035,.045,side===-1?len-1.6:len,x,1.00,side===-1?mid-.8:mid,trim);
+ }
+
  // Real application screenshots, with aspect-ratio-preserving display textures.
  const shots=['nextseat_landingpage.png','nextseat_2.png','nextseat_3.png'];
  const shotLoader=new THREE.TextureLoader();
