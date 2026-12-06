@@ -91,7 +91,7 @@ function structure(name,x,z,w,d,h,accent=roofMat,floors=2){
   // Porta com altura humana: ainda não é um vão real transitável.
   block(HUMAN.doorWidth,HUMAN.doorHeight,.14,x,HUMAN.doorHeight/2,z+d/2+.13,dark,scene,false);
   windows(x,z,w,d,h,floors);
-  label(name,x,h+.55,z,w*.85);
+
 }
 function tree(x,z,scale=1) {
   // Colisão apenas com o tronco, não com toda a copa.
@@ -263,7 +263,7 @@ for(const [x,z] of [[-4.65,10.35],[6.35,15],[-1.10,21.55],[1.10,21.55]]){
 const interiors=createInteriors({scene,obstacles});
 
 
-// Centro Tecnológico: paredes reais com abertura transitável, quatro quadros
+// Projetos: paredes reais com abertura transitável, quatro quadros
 // interativos e teto separado, sem o antigo bloco maciço.
 const projectsHall=createProjectsHall({scene,obstacles});
 const campusPeople=createPeople({scene,obstacles});
@@ -401,12 +401,12 @@ for(const [x,z,w,d] of [[-15,-33,20,12]]){
   block(w+.25,.34,d+.25,x,11.17,z,roofMat);
   block(1.2,2.15,.14,x,1.075,z+d/2+.10,dark,scene,false);
   dutchFacade({scene,x,z,w,d,h:11,floors:4,segments:3});
-  label('APARTAMENTOS',x,13.3,z,w*.85);
+
 }
 // Prédio comprido de três pisos, na faixa residencial ocidental.
 dutchRow({scene,x:-20.2,z:-3,length:40,depth:11.2,height:8.7});
 addBoxObstacle(-20.2,-3,11.2,40);
-label('APARTAMENTOS',-20.2,10.6,-3,10.5);
+
 // Árvores periféricas.
 for(const z of [27,41])tree(-25.5,z,.85);
 for(let z=25;z<=41;z+=8)tree(25.5,z,.85);
