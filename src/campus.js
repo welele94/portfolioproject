@@ -553,13 +553,6 @@ controls.update();
 // Meta fora do edifício: as paredes ainda não têm aberturas físicas.
 // A seta/círculo assinala a chegada à porta dos Projetos.
 const destination={x:20,z:3.8};
-const destinationMarker=new THREE.Mesh(
-  new THREE.RingGeometry(1.1,1.45,40),
-  new THREE.MeshBasicMaterial({color:0x28e4bd,side:THREE.DoubleSide,depthTest:false})
-);
-destinationMarker.rotation.x=-Math.PI/2;
-destinationMarker.position.set(destination.x,.18,destination.z);
-scene.add(destinationMarker);
 const navigation=createNavigation({
   camera,canvas,controls,obstacles,
   spawn:{x:-19,z:42},destination,eyeHeight:HUMAN.eyeHeight
@@ -572,7 +565,7 @@ function batchStatic(){
   scene.updateMatrixWorld(true);
   const buckets=new Map(),tmp=new THREE.Vector3();
   scene.traverse(o=>{
-    if(!o.isMesh||o.isInstancedMesh||o.userData.decoration||o.userData.noBatch||dynamicMeshes.has(o)||Array.isArray(o.material)||o.material.transparent||o.material.depthTest===false||o===destinationMarker) return;
+    if(!o.isMesh||o.isInstancedMesh||o.userData.decoration||o.userData.noBatch||dynamicMeshes.has(o)||Array.isArray(o.material)||o.material.transparent||o.material.depthTest===false) return;
     // Evitar mover objetos de grupos que podem rodar ou desaparecer.
     if(o.parent!==scene && (o.parent.parent!==scene || o.parent===humanReference))return;
     if(o.parent!==scene && o.parent.children.some(child=>dynamicMeshes.has(child)||child.isLight))return;
@@ -695,8 +688,6 @@ renderer.setAnimationLoop(()=>{
     if(action)prompt.textContent='E — '+action.label();
   }
   if(navigation.getMode()==='aerial'){controls.update();scene.fog.near=200;scene.fog.far=300;}else{scene.fog.near=105;scene.fog.far=175;}
-  destinationMarker.material.opacity=.68+.24*Math.sin(clock.elapsedTime*3);
-  destinationMarker.material.transparent=true;
 
   renderer.render(scene,camera);
   firstFrameReady=true;finishBoot();
