@@ -412,48 +412,53 @@ for(const z of [27,41])tree(-25.5,z,.85);
 for(let z=25;z<=41;z+=8)tree(25.5,z,.85);
 // O antigo limite norte passa a ser o acesso pedonal à Dachser.
 
-// Arbustos estáticos à altura da cintura, apenas junto aos percursos.
+// Sebes de buxo podadas: módulos retangulares alinhados com as curvas pedonais.
 function addPathVegetation(){
   const buildings=[[-19,34,19,12],[20,34,16,13],[0,-56,51,26],[20,-18,17,40],[-20.2,-3,11.2,40],[-15,-33,20,12]];
-  const plants=[];
-  function place(x,z){
-    if(Math.abs(x)>25.9||Math.abs(z)>42)return;
-    if(Math.abs(x-residentialRoad.x)<residentialRoad.w/2+.6&&Math.abs(z-residentialRoad.z)<residentialRoad.d/2+.6)return;
-    if(Math.abs(x+19.7)<10&&Math.abs(z-23.5)<2.7)return;
-    if(Math.abs(x+10.4)<2.7&&Math.abs(z-21.5)<2.7)return;
-    if(buildings.some(([X,Z,W,D])=>Math.abs(x-X)<W/2+.6&&Math.abs(z-Z)<D/2+.6))return;
-    if(pedestrianAreas.some(p=>pathDistance(x,z,p)<.48))return;
-    if(obstacles.some(o=>o.type==='circle'?Math.hypot(x-o.x,z-o.z)<o.r+.65:Math.abs(x-o.x)<o.w/2+.65&&Math.abs(z-o.z)<o.d/2+.65))return;
-    if(plants.some(p=>Math.hypot(x-p.x,z-p.z)<1.25))return;
-    plants.push({x,z});
+  const pieces=[],width=.52,height=.90;
+  function clear(x,z){
+    if(Math.abs(x)>25.9||Math.abs(z)>42)return false;
+    if(Math.abs(x-residentialRoad.x)<residentialRoad.w/2+.38&&Math.abs(z-residentialRoad.z)<residentialRoad.d/2+.38)return false;
+    if(Math.abs(x+19.7)<10&&Math.abs(z-23.5)<2.7)return false;
+    if(Math.abs(x+10.4)<2.7&&Math.abs(z-21.5)<2.7)return false;
+    if(buildings.some(([X,Z,W,D])=>Math.abs(x-X)<W/2+.45&&Math.abs(z-Z)<D/2+.45))return false;
+    if(pedestrianAreas.some(p=>pathDistance(x,z,p)<.32))return false;
+    return !obstacles.some(o=>o.type==='circle'?Math.hypot(x-o.x,z-o.z)<o.r+.45:Math.abs(x-o.x)<o.w/2+.45&&Math.abs(z-o.z)<o.d/2+.45);
   }
   for(const p of pedestrianAreas){
     if(p.type!=='segment')continue;
-    const dx=p.bx-p.ax,dz=p.bz-p.az,len=Math.hypot(dx,dz);if(len<.001)continue;
-    const n=Math.max(1,Math.ceil(len/1.5));
-    for(let i=0;i<n;i++)for(const side of [-1,1]){
-      const t=(i+.5)/n,offset=p.r+.63;
-      place(p.ax+dx*t-side*dz/len*offset,p.az+dz*t+side*dx/len*offset);
+    const dx=p.bx-p.ax,dz=p.bz-p.az,len=Math.hypot(dx,dz);if(len<.08)continue;
+    const ux=dx/len,uz=dz/len,offset=p.r+.63;
+    for(const side of [-1,1]){
+      const x=(p.ax+p.bx)/2-side*uz*offset,z=(p.az+p.bz)/2+side*ux*offset;
+      if(![-.5,0,.5].every(t=>clear(x+t*dx,z+t*dz)))continue;
+      if(pieces.some(q=>Math.hypot(x-q.x,z-q.z)<.25))continue;
+      pieces.push({x,z,len:len+.055,yaw:Math.atan2(-uz,ux)});
     }
   }
-  if(!plants.length)return;
-  const geometry=new THREE.IcosahedronGeometry(1,1);
-  const material=new THREE.MeshLambertMaterial({color:0xffffff});
-  const shrubs=new THREE.InstancedMesh(geometry,material,plants.length*3);
+  if(!pieces.length)return;
+  // Shared leafy texture, generated once; no individual leaves or wind shader.
+  const cv=document.createElement('canvas');cv.width=cv.height=128;
+  const ctx=cv.getContext('2d');ctx.fillStyle='#42652a';ctx.fillRect(0,0,128,128);
+  let seed=127;
+  const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+  for(let i=0;i<1800;i++){
+    const x=rand()*128,y=rand()*128,r=1+rand()*2.2;
+    ctx.fillStyle=['#365522','#507833','#60863e','#73964c','#29471e'][Math.floor(rand()*5)];
+    ctx.beginPath();ctx.ellipse(x,y,r,r*.55,rand()*Math.PI,0,Math.PI*2);ctx.fill();
+  }
+  const texture=new THREE.CanvasTexture(cv);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=4;
+  const material=new THREE.MeshLambertMaterial({map:texture,color:0xffffff});
+  const hedge=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),material,pieces.length);
   const dummy=new THREE.Object3D(),color=new THREE.Color();
-  plants.forEach(({x,z},i)=>{
-    const phase=i*2.39996;
-    for(let j=0;j<3;j++){
-      const angle=phase+j*2.0944;
-      dummy.position.set(x+Math.cos(angle)*.12,.43+(j===0?.08:0),z+Math.sin(angle)*.12);
-      dummy.rotation.set(0,angle,0);dummy.scale.set(.36,.40+(j===0?.04:0),.36);dummy.updateMatrix();
-      shrubs.setMatrixAt(i*3+j,dummy.matrix);
-      shrubs.setColorAt(i*3+j,color.setHSL(.25+.025*Math.sin(i+j),.39,.24+.045*j));
-    }
+  pieces.forEach((p,i)=>{
+    dummy.position.set(p.x,height/2+.025,p.z);dummy.rotation.set(0,p.yaw,0);
+    dummy.scale.set(p.len,height,width);dummy.updateMatrix();hedge.setMatrixAt(i,dummy.matrix);
+    hedge.setColorAt(i,color.setScalar(.94+.06*Math.sin(i*1.7)));
   });
-  shrubs.instanceMatrix.needsUpdate=true;shrubs.instanceColor.needsUpdate=true;
-  shrubs.castShadow=false;shrubs.receiveShadow=false;shrubs.userData.decoration=true;
-  shrubs.computeBoundingSphere();scene.add(shrubs);
+  hedge.instanceMatrix.needsUpdate=true;hedge.instanceColor.needsUpdate=true;
+  hedge.castShadow=false;hedge.receiveShadow=false;hedge.userData.decoration=true;
+  hedge.computeBoundingSphere();scene.add(hedge);
 }
 addPathVegetation();
 
