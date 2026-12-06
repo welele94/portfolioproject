@@ -1,6 +1,6 @@
 // Reusable branching dialogue; no network or AI dependency.
 export const micaelDialogue={name:'Micael Santos',role:'Autor do portfólio',start:'welcome',nodes:{
- welcome:{text:'Bem-vindo ao meu Centro Tecnológico! Convido-te a descobrir os quatro projetos que marcaram a minha evolução no mundo da programação.',choices:[['Que projetos posso explorar?','projects'],['Como interagir com os projetos?','controls'],['Até já!','end']]},
+ welcome:{text:'Bem-vindo ao meu edifício dos Projetos! Convido-te a descobrir os quatro projetos que marcaram a minha evolução no mundo da programação.',choices:[['Que projetos posso explorar?','projects'],['Como interagir com os projetos?','controls'],['Até já!','end']]},
  return:{text:'Já voltaste! Queres saber mais sobre algum projeto?',choices:[['Que projetos posso explorar?','projects'],['Até já!','end']]},
  projects:{text:'Aqui tens quatro projetos com experiências diferentes: NextSeat, Help!, HuntRed e Buddha Club. Podes entrar numa cabine de avião, experimentar uma aplicação no terminal, jogar um desafio de lógica ou visitar uma pequena discoteca.',choices:[['NextSeat','nextseat'],['Help!','help'],['HuntRed','hunt'],['Buddha Club','buddha'],['Voltar','welcome']]},
  nextseat:{text:'O NextSeat é um companheiro de viagem pensado para reduzir a incerteza durante um voo. Entra na cabine, senta-te e experimenta a demonstração da aplicação, incluindo o Calm Mode.',choices:[['Outros projetos','projects'],['Até já!','end']]},
