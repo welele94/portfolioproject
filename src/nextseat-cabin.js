@@ -9,7 +9,7 @@ export function createCabin({parent,obstacles,project,interactables}){
  const white=mat(0xeceeed),outer=mat(0xf5f7fa),trim=mat(0x8995a2),navy=mat(0x24446d),fabric=mat(0x385f91,.92),head=mat(0x507399),black=mat(0x202c38),carpet=mat(0x354351,.95),aisle=mat(0x536273),seal=mat(0x505c66);
  const glass=new THREE.MeshStandardMaterial({color:0xbad9e9,transparent:true,opacity:.6,depthWrite:false,roughness:.15,side:THREE.DoubleSide});
  const led=new THREE.MeshBasicMaterial({color:0xd9f2ff});
- const batches=new Map(),glassParts=[];
+ const batches=new Map();
  function add(geo,material,x=0,y=0,z=0,rx=0,ry=0,rz=0){let m=new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx,ry,rz)),new THREE.Vector3(1,1,1));geo.applyMatrix4(m);if(!batches.has(material))batches.set(material,[]);batches.get(material).push(geo);}
  function box(w,h,d,x,y,z,material){add(new THREE.BoxGeometry(w,h,d),material,x,y,z);}
  function round(w,h,d,r,x,y,z,material){const sh=new THREE.Shape(),a=w/2,b=h/2,k=Math.min(r,a-.001,b-.001);sh.moveTo(-a+k,-b);sh.lineTo(a-k,-b);sh.quadraticCurveTo(a,-b,a,-b+k);sh.lineTo(a,b-k);sh.quadraticCurveTo(a,b,a-k,b);sh.lineTo(-a+k,b);sh.quadraticCurveTo(-a,b,-a,b-k);sh.lineTo(-a,-b+k);sh.quadraticCurveTo(-a,-b,-a+k,-b);const geo=new THREE.ExtrudeGeometry(sh,{depth:d,bevelEnabled:false,curveSegments:5});geo.translate(0,0,-d/2);add(geo,material,x,y,z);}
@@ -28,7 +28,7 @@ export function createCabin({parent,obstacles,project,interactables}){
  function surface(p,ids,material){const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(p,3));geo.setIndex(ids);geo.computeVertexNormals();geo.setAttribute('uv',new THREE.Float32BufferAttribute(new Float32Array(p.length/3*2),2));add(geo,material);}
  function connect(A,B,material){const p=[],ids=[],n=angles.length;for(const a of angles)p.push(...A(a),...B(a));for(let i=0;i<n;i++){let a=2*i,b=2*((i+1)%n);ids.push(a,b,a+1,b,b+1,a+1);}surface(p,ids,material);}
  function panel(side,y0,y1,z0,z1,d,material){const p=[],ids=[],n=24;for(let i=0;i<=n;i++){let y=y0+(y1-y0)*i/n;p.push(cx+side*(wx(y)+d),floor+y,z0,cx+side*(wx(y)+d),floor+y,z1);if(i<n){let k=i*2;ids.push(k,k+1,k+2,k+1,k+3,k+2);}}surface(p,ids,material);}
- box(3.96,.14,5.4,cx,floor-.07,mid,carpet);box(.57,.008,5.4,cx,floor+.004,mid,aisle);
+ box(3.96,.14,5.4,cx,floor-.07,mid,carpet);box(.76,.008,5.4,cx,floor+.004,mid,aisle);
  for(const side of [-1,1]){
   for(const z of rows){
    function R(w,h,r,d){return a=>{let [u,v]=r===0?(()=>{let c=Math.cos(a),s=Math.sin(a),k=Math.min(w/Math.max(1e-10,Math.abs(c)),h/Math.max(1e-10,Math.abs(s)));return[k*c,k*s];})():contour(a,w,h,r);let y=1.36+v;return[cx+side*(wx(y)+d),floor+y,z+u];};}
@@ -36,7 +36,7 @@ export function createCabin({parent,obstacles,project,interactables}){
    connect(R(.56,.45,0,0),opening,white);connect(R(.56,.45,0,.12),outHole,outer);
    let prev=opening;for(let i=1;i<=12;i++){let t=i/12,e=t*t*(3-2*t),next=R(.18-.035*e,.24-.045*e,.085-.013*e,.106*t);connect(prev,next,white);prev=next;}
    connect(prev,pane,seal);connect(outHole,pane,seal);
-   const p=[cx+side*(wx(1.36)+.111),floor+1.36,z],ids=[];for(const a of angles)p.push(...pane(a));for(let i=0;i<angles.length;i++)ids.push(0,1+i,1+(i+1)%angles.length);surface(p,ids,glass);
+   const p=[cx+side*(wx(1.36)+.111),floor+1.36,z],ids=[];for(const a of angles)p.push(...pane(a));for(let i=0;i<angles.length;i++)ids.push(0,1+i,1+(i+1)%angles.length);const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(p,3));geo.setIndex(ids);geo.computeVertexNormals();geo.translate(-cx,-floor-1.36,-z);mesh(geo,glass,cx,floor+1.36,z);
   }
   for(const d of [0,.12]){const color=d?outer:white;panel(side,0,.91,front,rear,d,color);panel(side,1.81,2.15,front,rear,d,color);panel(side,.91,1.81,front,mid-2.24,d,color);panel(side,.91,1.81,mid+2.24,rear,d,color);}
   coll(cx+side*1.86,mid,.24,5.4);
@@ -55,7 +55,7 @@ export function createCabin({parent,obstacles,project,interactables}){
  const shirts=[mat(0x507b80),mat(0xb07d55),mat(0x58658d),mat(0x53756b)],hair=mat(0x302722);
  const passengers=[];
  for(let i=0;i<4;i++)for(const side of [-1,1])for(let j=0;j<3;j++){
-  const x=cx+side*(.56+j*.46),z=rows[i],y=floor;
+  const x=cx+side*(.60+j*.46),z=rows[i],y=floor;
   for(const k of [-1,1])box(.045,.35,.30,x+k*.14,y+.19,z,trim);
   round(.435,.145,.49,.055,x,y+.43,z,fabric);
   round(.435,.81,.145,.065,x,y+.89,z+.217,navy);
