@@ -39,8 +39,8 @@ export function createPeople({scene,obstacles}){
     const elbow=pivot(a,0,-.235,0);tube(elbow,skin,0,-.115,0,.047,.23);oval(elbow,skin,0,-.25,0,.055,.075,.039);
     arms.push({a,elbow});
     const l=pivot(hip,s*.101,-.025,0);tube(l,trousers,0,-.192,0,.086,.385);
-    const knee=pivot(l,0,-.385,0);tube(knee,trousers,0,-.173,0,.067,.346);
-    oval(knee,0x222831,0,-.36,.055,.087,.067,.145);legs.push({l,knee});
+    const knee=pivot(l,0,-.385,0);tube(knee,pose==='run'?skin:trousers,0,-.173,0,.067,.346);
+    oval(knee,pose==='run'?0xe9eff5:0x222831,0,-.36,.055,.087,.067,.145);legs.push({l,knee});
   }
   if(book){const b=cube(root,0x627b98,0,.88,.37,.31,.035,.23);b.rotation.x=-.20;cube(root,0xf4eee1,0,.903,.37,.28,.014,.20);}
   if(pose==='seated'||pose==='typing'||pose==='reading'){
@@ -59,11 +59,11 @@ export function createPeople({scene,obstacles}){
   function sample(d){const s=segments.find(v=>d<=v.start+v.len)||segments[segments.length-1];const k=Math.max(0,Math.min(1,(d-s.start)/s.len));return [s.a[0]+(s.b[0]-s.a[0])*k,s.a[1]+(s.b[1]-s.a[1])*k];}
   function update(dt,player,camera,mode){
    const near=camera.position.distanceToSquared(root.position)<65*65;
-   if(!near)return;
+   root.visible=near;if(!near)return;
    t+=dt;
    let moving=false;
    if(route){
-    const next=distance+dt*.88,period=2*total;
+    const running=pose==='run',next=distance+dt*(running?2.45:.88),period=running?total:2*total;
     const d=next%period,along=d<=total?d:period-d;
     const [nx,nz]=sample(along);
     if(!talking&&(Math.hypot(player.x-nx,player.z-nz)>.85||mode!=='first')){
@@ -72,12 +72,12 @@ export function createPeople({scene,obstacles}){
       root.position.x=nx;root.position.z=nz;collider.x=nx;collider.z=nz;distance=next;moving=true;
     }
    }
-   const wave=Math.sin(t*7);
+   const wave=Math.sin(t*(pose==='run'?12:7));
    if(route){
-    for(let j=0;j<2;j++){const s=j?1:-1;legs[j].l.rotation.x=moving?s*wave*.42:0;legs[j].knee.rotation.x=moving?Math.max(0,-s*wave)*.36:0;arms[j].a.rotation.x=moving?-s*wave*.36:0;arms[j].elbow.rotation.x=-.08;}
-    hip.position.y=.84+(moving?.018*Math.abs(wave):0);
+    for(let j=0;j<2;j++){const s=j?1:-1;legs[j].l.rotation.x=moving?s*wave*(pose==='run'?.85:.42):0;legs[j].knee.rotation.x=moving?Math.max(0,-s*wave)*(pose==='run'?1.05:.36):0;arms[j].a.rotation.x=moving?-s*wave*(pose==='run'?.65:.36):0;arms[j].elbow.rotation.x=pose==='run'?-1.35:-.08;}
+    hip.position.y=.84+(moving?(pose==='run'?.09:.018)*Math.abs(wave):0);
    }
-   torso.rotation.x=.014*Math.sin(t*1.6);head.rotation.y=.13*Math.sin(t*.72);head.rotation.z=.025*Math.sin(t*.9);
+   torso.rotation.x=(pose==='run'?.14:0)+.014*Math.sin(t*1.6);head.rotation.y=.13*Math.sin(t*.72);head.rotation.z=.025*Math.sin(t*.9);
    if(pose==='typing'){arms.forEach(({elbow},j)=>{elbow.rotation.x=-1.05+.075*Math.sin(t*8+j*2);});head.rotation.x=.12;}
    if(pose==='reading'){head.rotation.x=.23+.025*Math.sin(t);arms[0].elbow.rotation.x=-.94+.04*Math.sin(t*2);}
    if(pose==='idle'||pose==='visitor'){arms[1].a.rotation.x=.035*Math.sin(t*1.5);}
@@ -89,6 +89,9 @@ export function createPeople({scene,obstacles}){
  // Garden: occupy a real bench and follow the existing western garden path.
  person({x:6.35,z:15,y:.24,yaw:-Math.PI/2,pose:'seated',shirt:0x9b684c,trousers:0x355774,style:'long',skin:0xe1b18c,height:1.67,dialogue:gardenDialogue});
  person({x:-8.5,z:31,y:.15,pose:'walk',shirt:0x51755e,trousers:0x3c4659,skin:0xbb815c,route:[[-8.5,31],[-7.6,27.5],[-6.0,23],[-4.0,19.5]],phase:1.2,dialogue:gardenDialogue});
+ // Runner: a closed loop around the central fountain, on the paved plaza.
+ const runRoute=Array.from({length:25},(_,i)=>{const a=i/24*Math.PI*2;return [4.1*Math.cos(a),15+4.1*Math.sin(a)];});
+ person({x:4.1,z:15,y:.15,height:1.64,pose:'run',shirt:0x1685a0,trousers:0x242c38,skin:0xd9a17c,route:runRoute,phase:2});
  // DACHSER: reception employee behind desk; warehouse worker on the southern pedestrian strip.
  person({x:20.3,z:-49.1,y:.27,yaw:0,pose:'typing',shirt:0x2872ab,skin:0xd9a57c,style:'bun',height:1.68,phase:2});
  person({x:-10,z:-44.5,yaw:Math.PI,worker:true,shirt:0x345d82,trousers:0x344351,skin:0x956647,phase:4});
