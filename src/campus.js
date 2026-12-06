@@ -638,7 +638,7 @@ function openProject(project){
   if(projectImage){projectImage.hidden=true;projectImage.removeAttribute('src');if(project.image){projectImage.alt=project.title;projectImage.onload=()=>{projectImage.hidden=false;};projectImage.onerror=()=>{projectImage.hidden=true;};projectImage.src=project.image;}}
   modal.hidden=false;
   navigation.setPaused(true);
-  projectLink.textContent=project.url.includes('codepen.io')?'Abrir no CodePen':'Abrir no GitHub';
+  projectLink.textContent=project.url.includes('linkedin.com')?'Abrir no LinkedIn':project.url.includes('codepen.io')?'Abrir no CodePen':'Abrir no GitHub';
   document.querySelector('#project-close')?.focus();
 }
 document.querySelector('#project-close')?.addEventListener('click',closeProject);
