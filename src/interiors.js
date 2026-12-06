@@ -6,7 +6,7 @@ import { exteriorMaterial, interiorMaterial, metricBox } from './materials.js';
 
 // Modelação procedural dos interiores. Todas as dimensões em metros.
 export function createInteriors({scene,obstacles}){
-  const interactables=[],rooms=[],internalDoors=[],movingVehicles=[];
+  const interactables=[],rooms=[],internalDoors=[],movingVehicles=[],storyMarkers=[];
   const mat=(color)=>new THREE.MeshStandardMaterial({color,roughness:.78});
   const oak=mat(0xb78a58),dark=mat(0x303b48),white=mat(0xece9df),black=mat(0x151b21),steel=mat(0x687785),blue=mat(0x276ba5),yellow=mat(0xe7ae28),cardboard=mat(0xb38a5d),fabric=mat(0x708881);
   const lit=new THREE.MeshBasicMaterial({color:0xe9f3ff});
@@ -87,7 +87,18 @@ export function createInteriors({scene,obstacles}){
     const tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=4;
     const panel=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tx,toneMapped:false}));
     panel.position.set(x,y,z);panel.rotation.y=yaw;r.group.add(panel);panel.userData.noBatch=true;
-    interactables.push({meshes:[panel],label:()=> 'Descobrir: '+title,activate:()=>({dialogue:{name:title,role:chapter,start:'story',nodes:{story:{text,choices:[]}}}})});
+    const marker=new THREE.Group();
+    marker.position.set(x+Math.sin(yaw)*.42,y+h/2+.38,z+Math.cos(yaw)*.42);
+    const arrow=new THREE.Mesh(new THREE.ConeGeometry(.15,.30,12),new THREE.MeshBasicMaterial({color:0xffd34d,toneMapped:false}));
+    arrow.rotation.z=Math.PI;marker.add(arrow);
+    const badgeCanvas=document.createElement('canvas');badgeCanvas.width=512;badgeCanvas.height=128;
+    const bc=badgeCanvas.getContext('2d');bc.fillStyle='#192837';bc.fillRect(0,0,512,128);bc.strokeStyle='#ffcf48';bc.lineWidth=7;bc.strokeRect(4,4,504,120);
+    bc.fillStyle='#ffdf77';bc.font='bold 54px system-ui';bc.textAlign='center';bc.textBaseline='middle';bc.fillText('HISTÓRIA · E',256,64);
+    const bt=new THREE.CanvasTexture(badgeCanvas);bt.colorSpace=THREE.SRGBColorSpace;
+    const badge=new THREE.Sprite(new THREE.SpriteMaterial({map:bt,depthWrite:false,toneMapped:false}));badge.scale.set(1.16,.29,1);badge.position.y=.35;marker.add(badge);r.group.add(marker);marker.visible=false;
+    const record={marker,panel,baseY:marker.position.y,group:r.group,chapter,title,read:false,main:/^0[123] · (CASA|UNIVERSIDADE|DACHSER)/.test(chapter)};
+    storyMarkers.push(record);
+    interactables.push({meshes:[panel,arrow],label:()=> 'Descobrir: '+title,activate:()=>{record.read=true;return {dialogue:{name:title,role:chapter,start:'story',nodes:{story:{text,choices:[]}}}};}});
     return panel;
   }
   // Apenas o prédio central é a casa. Os vizinhos são cenário.
@@ -155,7 +166,7 @@ export function createInteriors({scene,obstacles}){
     box(.48,.50,.48,-.55,.41,-5.22,oak,true);
     box(1.4,2.05,.60,1.85,1.185,-5.53,oak,true);
     table(1.94,-3.45,1.35,.65);r.computer(1.94,-3.45);chair(1.94,-2.76,1);
-    story(r,{title:'Onde tudo começou',chapter:'01 · CASA · 2020',summary:'Uma pandemia, uma amizade e a descoberta da programação.',text:'Foi aqui, durante a pandemia, que começou a sua jornada pelo mundo das tecnologias de informação. Que antítese em relação àquilo que imaginava fazer quando terminou o secundário! Mas, afinal, quem sabe realmente o que quer nessa altura da vida? Em 2020, juntamente com um amigo de longa data, Micael iniciaria uma nova viagem: a descoberta do mundo da programação.',x:2.96,y:1.75,z:1.85,yaw:-Math.PI/2,color:'#514132'});
+    story(r,{title:'Onde tudo começou',chapter:'01 · CASA · 2020',summary:'Uma pandemia, uma amizade e a descoberta da programação.',text:'Foi aqui, durante a pandemia, que começou a sua jornada pelo mundo das tecnologias de informação. Que antítese em relação àquilo que imaginava fazer quando terminou o secundário! Mas, afinal, quem sabe realmente o que quer nessa altura da vida? Em 2020, juntamente com um amigo de longa data, Micael iniciaria uma nova viagem: a descoberta do mundo da programação.',x:-.65,y:1.80,z:-1.94,yaw:0,w:2.1,h:1.2,color:'#514132'});
     story(r,{title:'2020',chapter:'O PRIMEIRO POSTO DE TRABALHO',summary:'O início de uma nova viagem.',text:'Em 2020, Micael e um amigo de longa data começaram a explorar o mundo da programação.',x:2.96,y:1.75,z:-3.45,yaw:-Math.PI/2,w:1.15,h:.68,color:'#514132'});
     for(let i=0;i<3;i++)box(.19,.035,.28,2.38,.998+i*.035,-3.48,[blue,oak,white][i]);
 
@@ -225,12 +236,12 @@ export function createInteriors({scene,obstacles}){
     // Faixa de cor na biblioteca e painel de referência na sala de aulas.
     for(const X of [-4.5,4.5])box(6.7,.24,.035,X,2.85,.58,oak);
     box(4.95,.11,.08,0,3.1,-6.23,frame);
-    story(r,{title:'A confirmação',chapter:'02 · UNIVERSIDADE ABERTA',summary:'Uma decisão tomada nos Caminhos de Santiago.',text:'Esta etapa nasceu da necessidade de confirmar aquilo que Micael tinha descoberto sobre si próprio. Foi durante uma viagem pelos Caminhos de Santiago que decidiu inscrever-se na faculdade, dando assim um novo significado ao percurso que tinha iniciado alguns anos antes. Era o momento de oficializar a sua entrada no mundo das tecnologias de informação.',x:7.84,y:1.8,z:4.7,yaw:-Math.PI/2,w:2.1,h:1.2});
+    story(r,{title:'A confirmação',chapter:'02 · UNIVERSIDADE ABERTA',summary:'Uma decisão tomada nos Caminhos de Santiago.',text:'Esta etapa nasceu da necessidade de confirmar aquilo que Micael tinha descoberto sobre si próprio. Foi durante uma viagem pelos Caminhos de Santiago que decidiu inscrever-se na faculdade, dando assim um novo significado ao percurso que tinha iniciado alguns anos antes. Era o momento de oficializar a sua entrada no mundo das tecnologias de informação.',x:2.45,y:1.85,z:.60,yaw:0,w:2.35,h:1.35});
     // Camino symbol on a small wall-mounted trail marker.
     const camino=document.createElement('canvas');camino.width=512;camino.height=256;const cc=camino.getContext('2d');cc.fillStyle='#174a8b';cc.fillRect(0,0,512,256);cc.strokeStyle='#ffdc42';cc.lineWidth=7;
     for(let i=0;i<9;i++){const a=Math.PI+i*Math.PI/8;cc.beginPath();cc.moveTo(150,165);cc.lineTo(150+90*Math.cos(a),165+90*Math.sin(a));cc.stroke();}
     cc.fillStyle='#ffdc42';cc.font='bold 92px system-ui';cc.fillText('→',280,145);cc.font='bold 25px system-ui';cc.fillText('CAMINHOS DE SANTIAGO',48,225);
-    const ct=new THREE.CanvasTexture(camino);ct.colorSpace=THREE.SRGBColorSpace;const cm=new THREE.Mesh(new THREE.PlaneGeometry(1.15,.58),new THREE.MeshBasicMaterial({map:ct,toneMapped:false}));cm.position.set(7.84,2.8,4.7);cm.rotation.y=-Math.PI/2;group.add(cm);
+    const ct=new THREE.CanvasTexture(camino);ct.colorSpace=THREE.SRGBColorSpace;const cm=new THREE.Mesh(new THREE.PlaneGeometry(1.15,.58),new THREE.MeshBasicMaterial({map:ct,toneMapped:false}));cm.position.set(2.45,3.0,.62);cm.rotation.y=0;group.add(cm);
     // Biblioteca: estantes junto à divisória e mesas de leitura.
     for(const X of [-6.4,-4.4,4.4,6.4])shelf(X,.78,1.8);
     for(const X of [-5.0,5.0]){
@@ -446,7 +457,8 @@ export function createInteriors({scene,obstacles}){
     box(3.7,1.45,.065,18.3,2.0,-12.76,officeWhite);
     for(let k=0;k<4;k++)box(2.6-k*.28,.025,.025,18.1,2.45-k*.21,-12.71,officeBlue);
     signAt('REDE · SUPORTE · SISTEMAS',18.3,2.85,-12.68,3.8,.42);
-    story(r,{title:'A evolução profissional',chapter:'03 · DACHSER PORTUGAL',summary:'Do armazém ao escritório e ao departamento de IT.',text:'Foi aqui que Micael iniciou o seu percurso profissional, trabalhando no armazém. De forma natural, foi passando para o escritório e, mais tarde, fruto do novo capítulo que começava a escrever na sua vida, acabou por integrar o departamento de IT da DACHSER Portugal. É neste departamento que desempenha, até hoje, a função de IT Coordinator.',x:24.83,y:2.05,z:8.6,yaw:-Math.PI/2,w:2.25,h:1.3});
+    box(2.42,1.22,.07,20,1.83,8.48,officeBlue);box(.10,.22,.12,20,1.29,8.48,steel);
+    story(r,{title:'A evolução profissional',chapter:'03 · DACHSER PORTUGAL',summary:'Do armazém ao escritório e ao departamento de IT.',text:'Foi aqui que Micael iniciou o seu percurso profissional, trabalhando no armazém. De forma natural, foi passando para o escritório e, mais tarde, fruto do novo capítulo que começava a escrever na sua vida, acabou por integrar o departamento de IT da DACHSER Portugal. É neste departamento que desempenha, até hoje, a função de IT Coordinator.',x:20,y:1.83,z:8.53,yaw:0,w:2.35,h:1.15});
     story(r,{title:'01 · Armazém',chapter:'O INÍCIO PROFISSIONAL',summary:'A primeira etapa na logística.',text:'O percurso profissional começou no armazém da DACHSER.',x:10.04,y:2.1,z:7.0,yaw:-Math.PI/2,w:1.7,h:.9});
     story(r,{title:'02 · Escritório',chapter:'UMA NOVA RESPONSABILIDADE',summary:'Do trabalho operacional ao escritório.',text:'De forma natural, Micael foi passando do armazém para o escritório.',x:10.34,y:2.1,z:6.8,yaw:Math.PI/2,w:1.7,h:.9});
     story(r,{title:'03 · IT Coordinator',chapter:'O NOVO CAPÍTULO',summary:'Rede, suporte e sistemas.',text:'Micael integrou o departamento de IT da DACHSER Portugal, onde desempenha a função de IT Coordinator.',x:18.3,y:2.0,z:-12.61,w:2.6,h:1.2});
@@ -488,5 +500,19 @@ export function createInteriors({scene,obstacles}){
     const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8;
     const sign=new THREE.Mesh(new THREE.PlaneGeometry(5,1.25),new THREE.MeshBasicMaterial({map:tex,toneMapped:false}));sign.position.set(-6,7.1,-12.86);r.group.add(sign);
   }
-  return {interactables,update(dt,p,mode){for(const r of rooms)r.update(dt,p,mode);for(const update of internalDoors)update(dt,p);for(const move of movingVehicles)move(dt,p,mode);}};
+  const storyHint=document.createElement('div');storyHint.style.cssText='position:fixed;top:15%;left:50%;transform:translateX(-50%);background:#192837eb;color:#ffdf77;padding:10px 16px;border:1px solid #d6ad48;border-radius:8px;z-index:5;pointer-events:none;font:600 14px system-ui;text-align:center;max-width:90vw';storyHint.hidden=true;document.body.append(storyHint);
+  let storyTime=0;
+  function updateStories(dt,p,mode){
+    storyTime+=dt;let nearest=null,dist=Infinity;
+    for(const entry of storyMarkers){
+      const g=entry.group.position;
+      const inRoom=g.x===-19?Math.abs(p.x+19)<3.1&&Math.abs(p.z-34)<6:g.x===20?Math.abs(p.x-20)<8&&Math.abs(p.z-34)<6.5:Math.abs(p.x)<25.5&&Math.abs(p.z+56)<13;
+      entry.marker.visible=mode==='first'&&inRoom&&!entry.read;
+      entry.marker.position.y=entry.baseY+.09*Math.sin(storyTime*3);
+      if(entry.marker.visible&&entry.main){const d=Math.hypot(p.x-g.x-entry.panel.position.x,p.z-g.z-entry.panel.position.z);if(d<dist){dist=d;nearest=entry;}}
+    }
+    storyHint.hidden=!nearest;
+    if(nearest)storyHint.textContent='Descobre a história deste local · Segue a seta dourada e carrega em E';
+  }
+  return {interactables,update(dt,p,mode){for(const r of rooms)r.update(dt,p,mode);for(const update of internalDoors)update(dt,p);for(const move of movingVehicles)move(dt,p,mode);updateStories(dt,p,mode);}};
 }
