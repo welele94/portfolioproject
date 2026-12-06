@@ -64,9 +64,9 @@ export function createInteriors({scene,obstacles}){
       for(const a of [-1,1])for(const b of [-1,1])box(.045,.41,.045,X+a*.18,.365,Z+b*.18,dark);
     }
     function computer(X,Z){
-      box(.48,.04,.22,X,.995,Z,black);box(.07,.22,.07,X,1.11,Z,steel);
-      box(.64,.39,.07,X,1.36,Z,black);box(.59,.34,.012,X,1.36,Z+.043,blue);
-      box(.42,.025,.14,X,.995,Z+.29,black);box(.075,.035,.12,X+.31,1,Z+.29,black);
+      box(.48,.04,.22,X,1.003,Z,black);box(.07,.17,.07,X,1.105,Z,steel);
+      box(.64,.39,.07,X,1.36,Z,black);box(.59,.34,.012,X,1.36,Z+.048,blue);
+      box(.42,.025,.14,X,1.002,Z+.29,black);box(.075,.035,.12,X+.31,1.009,Z+.29,black);
     }
     function shelf(X,Z,W=1.8){
       box(W,.10,.40,X,2.25,Z,oak);box(.08,2.1,.4,X-W/2+.04,1.2,Z,oak,true);box(.08,2.1,.4,X+W/2-.04,1.2,Z,oak,true);
@@ -192,10 +192,11 @@ export function createInteriors({scene,obstacles}){
     for(const X of [-4.445,4.445])box(6.89,6.84,.32,X,3.58,.4,libraryWall,true);
     box(2,4.45,.32,0,4.775,.4,libraryWall);
     // Materiais distintos dos dois lados, com soleira e portal em azul UAb.
-    box(15.56,.018,6.49,0,.172,-2.845,classroomFloor);
-    for(const X of [-4.445,4.445])box(6.89,3.3,.025,X,1.81,.225,classroomWall);
-    for(const X of [-1.045,1.045])box(.09,2.39,.43,X,1.355,.4,frame);
-    box(2.18,.13,.43,0,2.55,.4,frame);
+    box(15.50,.018,6.44,0,.174,-2.845,classroomFloor);
+    for(const X of [-4.445,4.445])box(6.86,3.3,.025,X,1.81,.207,classroomWall);
+    // Trim overlaps the masonry volume without sharing its visible inner face.
+    for(const X of [-1.035,1.035])box(.12,2.39,.43,X,1.355,.4,frame);
+    box(2.19,.15,.43,0,2.55,.4,frame);
     box(2,.019,.42,0,.174,.4,frame);
     // Porta articulada de acesso à sala de aula, com colisão dinâmica.
     const hinge=new THREE.Group();hinge.position.set(-.98,.16,.4);group.add(hinge);
@@ -221,11 +222,11 @@ export function createInteriors({scene,obstacles}){
     });
     // Revestimentos próprios e teto mais baixo para distinguir os ambientes.
     for(const X of [-7.86,7.86]){
-      box(.025,3.05,6.38,X,1.685,-2.87,classroomWall);
+      box(.025,3.05,6.32,X+(X>0?-.025:.025),1.685,-2.87,classroomWall);
       box(.045,.15,6.38,X,.245,-2.87,frame);
       box(.045,.15,5.75,X,.245,3.34,oak);
     }
-    box(15.55,3.05,.025,0,1.685,-6.365,classroomWall);
+    box(15.50,3.05,.025,0,1.685,-6.34,classroomWall);
     box(15.55,.11,5.77,0,3.65,3.34,libraryWall,false,r.top);
     box(15.55,.11,6.35,0,3.48,-2.95,classroomWall,false,r.top);
     for(const X of [-5.2,0,5.2]){
