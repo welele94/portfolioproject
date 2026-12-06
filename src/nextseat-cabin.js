@@ -1,6 +1,5 @@
 // Walk-through NextSeat cabin. A 3D exhibition, not an aircraft simulator.
 import * as THREE from 'three';
-import { createBoeing737 } from './boeing737.js';
 export function createCabin({parent,obstacles,project,interactables}){
  const g=new THREE.Group();parent.add(g);const cx=25.15,front=-6.85,rear=-.15,half=2.10,floor=.18;
  const mat=(color,roughness=.55)=>new THREE.MeshStandardMaterial({color,roughness});
@@ -13,59 +12,103 @@ export function createCabin({parent,obstacles,project,interactables}){
  function label(text,sub,w,h,x,y,z,rot=0){const cv=document.createElement('canvas');cv.width=1024;cv.height=512;const ctx=cv.getContext('2d');ctx.fillStyle='#0d3b8c';ctx.fillRect(0,0,1024,512);ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.font='bold 110px system-ui';ctx.fillText(text,512,180,960);ctx.font='48px system-ui';ctx.fillText(sub,512,330,940);const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;const o=m(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t,toneMapped:false,side:THREE.DoubleSide}),x,y,z);o.rotation.y=rot;return o;}
  const len=rear-front,mid=(front+rear)/2;
  b(2*half,.022,len,cx,floor+.012,mid,carpet);b(1.35,.008,len,cx,floor+.028,mid,navy);
- // Curved roof; full-width arch with inner surface visible from below.
- const pos=[],uv=[],idx=[],N=28;
- for(let j=0;j<=N;j++){const a=Math.PI*j/N,x=cx+half*Math.cos(a),y=2.05+1.05*Math.sin(a);pos.push(x,y,front,x,y,rear);uv.push(j/N,0,j/N,1);if(j<N){const k=2*j;idx.push(k,k+1,k+2,k+1,k+3,k+2);}}
- const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geo.setIndex(idx);geo.computeVertexNormals();
- const roofMat=new THREE.MeshBasicMaterial({color:0xe9edf4,side:THREE.DoubleSide});m(geo,roofMat,0,0,0);
+ // Single continuous 737-inspired exhibition shell, shared by nose and cabin.
+ // Coordinates are adapted to the existing walk-through floor and available hall depth.
+ const noseTip=front-2.85,thetaMin=Math.asin((.17-1.5)/3.2),thetaMax=Math.PI/2;
+ const skin=new THREE.MeshStandardMaterial({color:0xf4f7fc,roughness:.36,metalness:.06,side:THREE.DoubleSide});
+ const glass=new THREE.MeshStandardMaterial({color:0x14283c,roughness:.19,metalness:.18,side:THREE.DoubleSide});
+ const gasket=new THREE.MeshStandardMaterial({color:0x46525e,roughness:.65,side:THREE.DoubleSide});
+ const stripe=new THREE.MeshStandardMaterial({color:0x1765a6,roughness:.38,side:THREE.DoubleSide});
+ function surfacePoint(z,theta,side,offset=0){
+   const t=THREE.MathUtils.clamp((z-noseTip)/(front-noseTip),0,1);
+   const taper=Math.max(.006,Math.pow(Math.sin(t*Math.PI/2),.83));
+   const center=1.5-.46*Math.pow(1-t,1.8);
+   const vertical=Math.sin(theta)*(theta<0?3.2:1.82);
+   // Lower the radome towards the nose while matching the cabin tangent at the join.
+   const width=2.28*Math.pow(Math.max(0,Math.cos(theta)),.72);
+   return new THREE.Vector3(cx+side*(width*taper+offset*Math.cos(theta)),center+vertical*taper+offset*Math.sin(theta),z);
+ }
+ function shellMesh(material,p,ids){
+   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(p,3));geo.setIndex(ids);geo.computeVertexNormals();
+   const o=m(geo,material,0,0,0);o.castShadow=true;o.receiveShadow=true;return o;
+ }
+ const zs=[noseTip,front,rear-1.55,rear];
+ for(let i=1;i<200;i++)zs.push(noseTip+(rear-noseTip)*i/200);
+ zs.sort((a,b)=>a-b);
+ const angles=[thetaMin,thetaMax,Math.asin((2.26-1.5)/1.82)];
+ for(let i=1;i<96;i++)angles.push(thetaMin+(thetaMax-thetaMin)*i/96);
+ angles.sort((a,b)=>a-b);
  for(const side of [-1,1]){
-  const x=cx+side*half;const end=side===-1?rear-1.55:rear;const wallLen=end-front,wallMid=(end+front)/2;coll(x,wallMid,.13,wallLen);
-  b(.13,.88,wallLen,x,.62,wallMid,white);b(.13,.48,wallLen,x,1.81,wallMid,white);if(side===-1){b(.13,.25,1.55,x,2.15,rear-.775,white);b(.13,.08,1.55,x,.22,rear-.775,blue);}
-  // Side wall window cut-outs, visible from both inside and outside.
-  const windows=side===-1?[-6.1,-4.75,-3.4,-2.05]:[-6.1,-4.75,-3.4,-2.05,-.65];let cursor=front;
-  for(const z of windows){const start=z-.38; if(start>cursor)b(.13,.52,start-cursor,x,1.32,(cursor+start)/2,white);cursor=z+.38;}
-  if(cursor<end)b(.13,.52,end-cursor,x,1.32,(cursor+end)/2,white);
-  const bin=m(new THREE.CylinderGeometry(.34,.34,len-.42,20),new THREE.MeshBasicMaterial({color:0xdce3ec}),cx+side*1.66,2.28,mid);bin.rotation.x=Math.PI/2;b(.045,.065,len-.5,cx+side*1.56,2.13,mid,blue);
-  for(let z=front+.75;z<rear;z+=1.25)b(.66,.018,.025,cx+side*1.63,2.05,z,trim);
- }
- // Rounded exterior skin below and above the window belt, without obstructing the cabin.
- const skin=mat(0xf4f7fc,.28),stripe=mat(0x1765a6,.35);
- function skinBand(y0,y1,r0,r1,material){
-   for(const side of [-1,1]){
-     const p=[],indices=[],steps=12;
-     for(let i=0;i<=steps;i++){const t=i/steps,y=y0+(y1-y0)*t,x=cx+side*(r0+(r1-r0)*Math.sin(t*Math.PI/2));p.push(x,y,front,x,y,rear);}
-     for(let i=0;i<steps;i++){const k=i*2;indices.push(k,k+1,k+2,k+1,k+3,k+2);}
-     const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(p,3));geo.setIndex(indices);geo.computeVertexNormals();const mm=material.clone();mm.side=THREE.DoubleSide;
-     // Keep the side boarding opening clear by limiting the skin to the closed wall.
-     const mesh=m(geo,mm,0,0,0);if(side===-1){mesh.scale.z=(len-1.55)/len;mesh.position.z=front*(1-mesh.scale.z);}
+   const p=[],ids=[],n=angles.length;
+   for(const z of zs)for(const theta of angles)p.push(...surfacePoint(z,theta,side).toArray());
+   for(let j=0;j<zs.length-1;j++)for(let i=0;i<n-1;i++){
+     // Keep the existing side boarding aperture entirely clear.
+     if(side===-1&&(zs[j]+zs[j+1])/2>rear-1.55&&(angles[i]+angles[i+1])/2<Math.asin((2.26-1.5)/1.82))continue;
+     const a=j*n+i,b=a+1,c=a+n,d=c+1;
+     if(side===1)ids.push(a,b,c,b,d,c);else ids.push(a,c,b,b,c,d);
    }
+   const shell=shellMesh(skin,p,ids);
+   // The two halves share a smooth roof normal instead of a visible seam.
+   const normals=shell.geometry.attributes.normal;
+   for(let j=0;j<zs.length;j++){let i=j*n+n-1;normals.setXYZ(i,0,1,0);}
+   normals.needsUpdate=true;
  }
- skinBand(.18,.95,1.35,half+.10,skin);
- skinBand(.95,1.06,half+.10,half+.10,stripe);
- // External window surrounds: rounded, dark rubber seals and polished frames.
- for(const side of [-1,1])for(const z of (side===-1?[-6.1,-4.75,-3.4,-2.05]:[-6.1,-4.75,-3.4,-2.05,-.65])){
-   const sh=new THREE.Shape();sh.absellipse(0,0,.29,.39,0,Math.PI*2,false,0);
-   const hole=new THREE.Path();hole.absellipse(0,0,.22,.30,0,Math.PI*2,true,0);sh.holes.push(hole);
-   const frame=m(new THREE.ExtrudeGeometry(sh,{depth:.045,bevelEnabled:true,bevelSize:.018,bevelThickness:.018,bevelSegments:2,curveSegments:24}),trim,cx+side*(half+.08),1.32,z);
-   frame.rotation.y=side*Math.PI/2;
+ // Close the tiny radome tip; the lower edge is hidden by the exhibition floor.
+ const tip=m(new THREE.SphereGeometry(.014,16,12),skin,cx,1.04,noseTip);
+ tip.scale.set(1,1.5,.75);
+ // Tessellate curved decals on the actual skin: no flat polygons cutting into the nose.
+ function decal(poly,side,material,offset=.018){
+   const p=[],ids=[],N=12;
+   const center=poly.reduce((a,v)=>[a[0]+v[0]/poly.length,a[1]+v[1]/poly.length],[0,0]);
+   for(let k=0;k<poly.length;k++){
+     const a=center,b=poly[k],c=poly[(k+1)%poly.length],rows=[];
+     for(let i=0;i<=N;i++){const row=[];for(let j=0;j<=N-i;j++){
+       const u=i/N,v=j/N,z=a[0]+u*(b[0]-a[0])+v*(c[0]-a[0]),theta=a[1]+u*(b[1]-a[1])+v*(c[1]-a[1]);
+       row.push(p.length/3);p.push(...surfacePoint(z,theta,side,offset).toArray());
+     }rows.push(row);}
+     for(let i=0;i<N;i++)for(let j=0;j<N-i;j++){
+       ids.push(rows[i][j],rows[i+1][j],rows[i][j+1]);
+       if(j<N-i-1)ids.push(rows[i+1][j],rows[i+1][j+1],rows[i][j+1]);
+     }
+   }
+   return shellMesh(material,p,ids);
  }
- // Replace the generic nose with the forward fuselage of the procedural 737.
- // The full aircraft cannot fit in this hall; retain the walk-through cabin behind it.
- const nose=createBoeing737(THREE,{noseOnly:true,gear:false,color:0xf4f7fc,accent:0x1765a6});
- const noseLengthScale=.42,noseHeightScale=.75,noseWidthScale=half/1.88;
- nose.scale.set(noseLengthScale,noseHeightScale,noseWidthScale);
- nose.rotation.y=Math.PI/2;
- nose.position.set(cx,1.56-4.1*noseHeightScale,front+12.9*noseLengthScale);
- g.add(nose);
- // Collision footprint narrows with the tapered forward fuselage.
+ function rounded(z,theta,w,h,r){
+   const pts=[];for(let q=0;q<4;q++){
+     const zz=z+(q===0||q===3?1:-1)*(w/2-r),yy=theta+(q<2?1:-1)*(h/2-r*.55);
+     for(let i=0;i<=6;i++){const a=(q*90+i*15)*Math.PI/180;pts.push([zz+r*Math.cos(a),yy+r*.55*Math.sin(a)]);}
+   }return pts;
+ }
+ for(const side of [-1,1]){
+   const end=side===-1?rear-1.55:rear,wallLen=end-front,wallMid=(end+front)/2;
+   coll(cx+side*half,wallMid,.13,wallLen);
+   // Flush glazing, with a thin seal and a smaller rounded rectangular aperture.
+   const windows=side===-1?[-6.1,-4.75,-3.4,-2.05]:[-6.1,-4.75,-3.4,-2.05,-.65];
+   const theta=Math.asin((1.32-1.5)/3.2);
+   for(const z of windows){
+     decal(rounded(z,theta,.53,.19,.12),side,gasket,.018);
+     decal(rounded(z,theta,.47,.16,.105),side,glass,.026);
+   }
+   // The three angular cockpit panes follow the tapered surface.
+   const panes=[
+     [[front-2.05,.47],[front-1.73,.63],[front-1.52,.40],[front-1.91,.28]],
+     [[front-1.65,.66],[front-1.06,.69],[front-.92,.42],[front-1.44,.40]],
+     [[front-.97,.69],[front-.42,.64],[front-.39,.39],[front-.84,.42]]
+   ];
+   for(const pane of panes){
+     decal(pane,side,gasket,.021);
+     const z=pane.reduce((v,p)=>v+p[0]/pane.length,0),t=pane.reduce((v,p)=>v+p[1]/pane.length,0);
+     decal(pane.map(p=>[z+(p[0]-z)*.93,t+(p[1]-t)*.90]),side,glass,.032);
+   }
+   decal([[front,-.19],[end,-.19],[end,-.155],[front,-.155]],side,stripe,.016);
+   // Interior overhead bins remain independent of the exterior skin.
+   const bin=m(new THREE.CylinderGeometry(.34,.34,len-.42,20),new THREE.MeshBasicMaterial({color:0xdce3ec}),cx+side*1.66,2.28,mid);
+   bin.rotation.x=Math.PI/2;b(.045,.065,len-.5,cx+side*1.56,2.13,mid,blue);
+   for(let z=front+.75;z<rear;z+=1.25)b(.66,.018,.025,cx+side*1.63,2.05,z,trim);
+ }
  coll(cx,front-.65,3.8,1.3);
  coll(cx,front-1.65,2.7,.7);
  coll(cx,front-2.37,1.3,.74);
- // A blue airline-style cheatline and exterior branding.
- for(const side of [-1,1]){
-   const x=cx+side*(half+.09);
-   b(.035,.12,side===-1?len-1.55:len,x,1.91,side===-1?mid-.775:mid,stripe);
- }
  // A shared animated sky texture, with a window mask from the oval geometry.
  const cv=document.createElement('canvas');cv.width=512;cv.height=320;const ctx=cv.getContext('2d');const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;
  function sky(t){const gr=ctx.createLinearGradient(0,0,0,320);gr.addColorStop(0,'#438bc8');gr.addColorStop(1,'#d7efff');ctx.fillStyle=gr;ctx.fillRect(0,0,512,320);for(let j=0;j<9;j++){const x=((j*151+t*13)%680)-85,y=165+(j%3)*37;ctx.fillStyle='rgba(255,255,255,.82)';ctx.beginPath();ctx.ellipse(x,y,85,19,0,0,Math.PI*2);ctx.ellipse(x+25,y-15,44,25,0,0,Math.PI*2);ctx.fill();}}
@@ -142,8 +185,8 @@ export function createCabin({parent,obstacles,project,interactables}){
  }
  // A larger demo screen at the forward bulkhead, and a visible sign outside.
 
- const outer=label('NEXTSEAT','Entrada lateral →',1.65,.32,cx-half-.09,2.03,-2.0,-Math.PI/2);
- const entry=label('EMBARQUE','Entrada livre',.85,.23,cx-half-.08,2.28,rear-.775,-Math.PI/2);
+ const outer=label('NEXTSEAT','Entrada lateral →',1.65,.32,cx-half-.24,2.03,-2.0,-Math.PI/2);
+ const entry=label('EMBARQUE','Entrada livre',.85,.23,cx-half-.24,2.28,rear-.775,-Math.PI/2);
  action([outer],'Explorar NextSeat',()=>project);
  for(const x of [cx-.48,cx+.48])b(.07,.025,len-.32,x,2.91,mid,warm);
  // Passenger information screens, integrated into the cabin rather than oversized posters.
@@ -152,12 +195,6 @@ export function createCabin({parent,obstacles,project,interactables}){
    const panel=label('NEXTSEAT','E · Simular viagem',.76,.28,x,2.02,front+.34);
    action([panel],'Simular viagem NextSeat',()=>({...project,nextseatDemo:true}));
  }
- // Subtle window belt and roof joints, preserving the existing boarding openings.
- for(const side of [-1,1]){
-   const x=cx+side*(half-.13);
-   b(.035,.045,side===-1?len-1.6:len,x,1.00,side===-1?mid-.8:mid,trim);
- }
-
  // Real application screenshots, with aspect-ratio-preserving display textures.
  const shots=['nextseat_landingpage.png','nextseat_2.png','nextseat_3.png'];
  const shotLoader=new THREE.TextureLoader();
