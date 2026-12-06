@@ -101,13 +101,13 @@ export function createProjectsHall({scene, obstacles}) {
   const roof=solid(width+.7,.38,depth+.7,cx,height+.21,cz,roofMaterial);roof.userData.noBatch=true;
   // A placa de fachada continua visível; não flutua no teto.
   const nameSign=new THREE.Mesh(new THREE.PlaneGeometry(10,2.4),
-    new THREE.MeshBasicMaterial({map:signTexture('CENTRO TECNOLÓGICO','O meu percurso'),side:THREE.DoubleSide,toneMapped:false}));
+    new THREE.MeshBasicMaterial({map:signTexture('PROJETOS','O meu percurso'),side:THREE.DoubleSide,toneMapped:false}));
   nameSign.position.set(cx,3.8,2.27);scene.add(nameSign);
 
   const interactables=[doorAction];
   // Galeria: quatro quadros à altura dos olhos, dois em cada parede lateral.
   const projects=[
-    {title:'Buddha Club',subtitle:'Onde tudo começou',detail:'O meu primeiro projeto, desenvolvido antes de utilizar inteligência artificial. Um trabalho de que me orgulho especialmente.',url:'https://codepen.io/eutudo94/full/jOZJgKL',image:'./images/buddhaclub.png',x:11.78,z:-8,rotation:Math.PI/2},
+    {title:'Buddha Club',subtitle:'Onde tudo começou',detail:'Um dos meus primeiros projetos de desenvolvimento web: um website criado por iniciativa própria para uma antiga discoteca da Póvoa de Varzim.',url:'https://codepen.io/eutudo94/full/jOZJgKL',image:'./images/buddhaclub.png',x:11.78,z:-8,rotation:Math.PI/2},
     {title:'HuntRed',subtitle:'Desafio de lógica · 100 casas',detail:'Preenche as 100 casas sem repetir: avança três posições na horizontal ou vertical, ou duas na diagonal. Joga no tabuleiro 3D ou abre a versão original.',url:'https://codepen.io/eutudo94/full/MWLVRLM',image:'./images/huntred.png',x:28.22,z:-14,rotation:-Math.PI/2},
     {title:'NextSeat',subtitle:'Companheiro de viagem',detail:'Aplicação React Native, Expo e TypeScript para reduzir a incerteza durante o voo: progresso, orientação contextual, modo offline e Calm Mode.',url:'https://github.com/welele94/NextSeatProject',image:'./images/nextseat.png',x:28.22,z:-30,rotation:-Math.PI/2},
     {title:'Help!',subtitle:'Aplicação de apoio e motivação',detail:'Projeto académico de programação orientada a objetos, persistência e interface, com atenção aos princípios SOLID.',url:'https://github.com/welele94/help_app',x:11.78,z:-23,rotation:Math.PI/2}
