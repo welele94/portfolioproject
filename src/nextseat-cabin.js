@@ -1,5 +1,6 @@
 // Walk-through NextSeat cabin. A 3D exhibition, not an aircraft simulator.
 import * as THREE from 'three';
+import { createBoeing737 } from './boeing737.js';
 export function createCabin({parent,obstacles,project,interactables}){
  const g=new THREE.Group();parent.add(g);const cx=25.15,front=-6.85,rear=-.15,half=2.10,floor=.18;
  const mat=(color,roughness=.55)=>new THREE.MeshStandardMaterial({color,roughness});
@@ -48,10 +49,18 @@ export function createCabin({parent,obstacles,project,interactables}){
    const frame=m(new THREE.ExtrudeGeometry(sh,{depth:.045,bevelEnabled:true,bevelSize:.018,bevelThickness:.018,bevelSegments:2,curveSegments:24}),trim,cx+side*(half+.08),1.32,z);
    frame.rotation.y=side*Math.PI/2;
  }
- // Curved forward nose cap: a short tapered aircraft section, not a flat box.
- const nose=new THREE.Group();nose.position.set(cx,1.55,front);g.add(nose);
- const noseGeo=new THREE.SphereGeometry(1,40,24,0,Math.PI*2,0,Math.PI/2);
- const noseMesh=m(noseGeo,skin,0,0,0,nose);noseMesh.rotation.x=-Math.PI/2;noseMesh.scale.set(half,1.8,1.55);coll(cx,front-.8,3.8,1.6);
+ // Replace the generic nose with the forward fuselage of the procedural 737.
+ // The full aircraft cannot fit in this hall; retain the walk-through cabin behind it.
+ const nose=createBoeing737(THREE,{noseOnly:true,gear:false,color:0xf4f7fc,accent:0x1765a6});
+ const noseLengthScale=.42,noseHeightScale=.75,noseWidthScale=half/1.88;
+ nose.scale.set(noseLengthScale,noseHeightScale,noseWidthScale);
+ nose.rotation.y=Math.PI/2;
+ nose.position.set(cx,1.56-4.1*noseHeightScale,front+12.9*noseLengthScale);
+ g.add(nose);
+ // Collision footprint narrows with the tapered forward fuselage.
+ coll(cx,front-.65,3.8,1.3);
+ coll(cx,front-1.65,2.7,.7);
+ coll(cx,front-2.37,1.3,.74);
  // A blue airline-style cheatline and exterior branding.
  for(const side of [-1,1]){
    const x=cx+side*(half+.09);
