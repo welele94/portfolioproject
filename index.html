@@ -34,9 +34,42 @@ a{color:#9addff}footer a{pointer-events:auto}
 .scale-controls button:hover,.scale-controls button[aria-pressed="true"]{background:#235c75}
 #scale-status{font:12px system-ui;background:#14222de8;padding:6px 9px;border-radius:7px}
 @media(max-width:650px){.panel{max-width:55%;font-size:11px}.scale-controls{top:auto;bottom:56px}}
+#loading-screen{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 35%,#263d4c,#101d28 65%);color:#f3f6f7;transition:opacity .35s ease}
+#loading-screen.is-done{opacity:0;pointer-events:none}
+.loading-inner{width:min(440px,86vw);text-align:center}
+.loading-symbol{width:64px;height:64px;margin:0 auto 30px;display:grid;place-items:center;border:1px solid #ffffff44;border-radius:16px;background:#ffffff0b;font-size:30px;font-weight:600;letter-spacing:-2px;color:#e5c779}
+.loading-kicker{font-size:11px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:#b1c8d6}
+.loading-inner h1{font-size:clamp(28px,6vw,43px);font-weight:600;letter-spacing:-.04em;margin:12px 0 8px}
+.loading-inner p{font-size:14px;color:#b8cbd7;margin:0 0 30px}
+.loading-track{height:5px;border-radius:5px;background:#ffffff20;overflow:hidden}
+#loading-fill{height:100%;width:4%;background:#e5c779;border-radius:5px;transition:width .25s ease}
+.loading-meta{display:flex;justify-content:space-between;margin-top:12px;font-size:12px;color:#c5d5df;gap:12px;text-align:left}
+#loading-retry{margin:22px auto 0;padding:10px 18px;background:#263f52;color:white;border:1px solid #d7be77;border-radius:7px;cursor:pointer}
+@media(prefers-reduced-motion:reduce){#loading-screen,#loading-fill{transition:none}}
 </style>
 </head>
 <body>
+<div id="loading-screen" role="status" aria-live="polite">
+  <div class="loading-inner">
+    <div class="loading-symbol" aria-hidden="true">MS</div>
+    <div class="loading-kicker">Portfólio interativo · 3D</div>
+    <h1>Micael Santos</h1>
+    <p>Uma viagem pelo meu percurso.</p>
+    <div class="loading-track" id="loading-progress" role="progressbar" aria-label="Carregamento do campus" aria-valuemin="0" aria-valuemax="100" aria-valuenow="4"><div id="loading-fill"></div></div>
+    <div class="loading-meta"><span id="loading-status">A iniciar o motor gráfico…</span><span id="loading-percent">4%</span></div>
+    <button id="loading-retry" hidden onclick="location.reload()">Tentar novamente</button>
+  </div>
+</div>
+<script>
+(function(){
+ const screen=document.getElementById('loading-screen'),fill=document.getElementById('loading-fill'),status=document.getElementById('loading-status'),percent=document.getElementById('loading-percent'),bar=document.getElementById('loading-progress'),retry=document.getElementById('loading-retry');
+ let value=4,finished=false;
+ const timeout=setTimeout(()=>{if(!finished){status.textContent='O carregamento está a demorar mais do que o habitual.';retry.hidden=false;}},30000);
+ window.portfolioBoot={assetStarted:false,set(n,message){if(finished)return;value=Math.max(value,Math.min(100,Math.round(n)));fill.style.width=value+'%';percent.textContent=value+'%';bar.setAttribute('aria-valuenow',value);status.textContent=message;},done(){finished=true;clearTimeout(timeout);screen.classList.add('is-done');setTimeout(()=>{screen.hidden=true;},350);},fail(){if(finished)return;status.textContent='Não foi possível iniciar o campus. Verifica a ligação ou o suporte WebGL.';retry.hidden=false;}};
+ window.addEventListener('error',e=>{if(e.error||e.target?.id==='campus-module')window.portfolioBoot.fail();},true);
+ window.addEventListener('unhandledrejection',()=>window.portfolioBoot.fail());
+})();
+</script>
 <canvas id="world" aria-label="Planta 3D do campus do portfólio"></canvas>
 <div class="panel"><h1>Campus 3D — Protótipo 05</h1><p>Casa → Jardim → Projetos. V alterna vista aérea / first-person; WASD anda, Shift corre, R reinicia. Clica no mundo para controlar o rato, Esc para o libertar e E para abrir/fechar portas e explorar projetos no Centro Tecnológico.</p></div>
 <div class="scale-controls"><button id="scale-toggle" type="button" aria-pressed="false">Mostrar pessoa (H)</button><div id="scale-status" role="status">Referência humana: oculta</div></div>
@@ -59,6 +92,6 @@ a{color:#9addff}footer a{pointer-events:auto}
 </div>
 <footer>Three.js · Geometria procedural · <a href="./avatar.html">Ver protótipo do avatar</a></footer>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module" src="./src/campus.js"></script>
+<script type="module" id="campus-module" src="./src/campus.js"></script>
 </body>
 </html>
