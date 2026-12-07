@@ -89,7 +89,7 @@ export function createInteriors({scene,obstacles}){
     panel.position.set(x,y,z);panel.rotation.y=yaw;r.group.add(panel);panel.userData.noBatch=true;
     const record={panel,group:r.group,chapter,title,read:false,main:/^0[123] · (CASA|UNIVERSIDADE|DACHSER)/.test(chapter)};
     storyMarkers.push(record);
-    interactables.push({meshes:[panel],label:()=> 'Descobrir: '+title,activate:()=>{record.read=true;return {dialogue:{name:title,role:chapter,start:'story',nodes:{story:{text,choices:[]}}}};}});
+    interactables.push({meshes:[panel],label:()=> 'Descobrir: '+title,activate:()=>{record.read=true;return {story:{title,chapter,text,panel}};}});
     return panel;
   }
   // Apenas o prédio central é a casa. Os vizinhos são cenário.
