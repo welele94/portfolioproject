@@ -421,7 +421,9 @@ addBoxObstacle(-20.2,-3,11.2,40);
 
 // Árvores periféricas.
 for(const z of [27,41])tree(-25.5,z,.85);
-for(let z=25;z<=41;z+=8)tree(25.5,z,.85);
+// Keep trunks and full crowns outside UAb (x: 12–28, z: 27.5–40.5).
+// Retain a tree north of the building, clear of the facade and perimeter road.
+tree(25.5,25,.85);
 // O antigo limite norte passa a ser o acesso pedonal à Dachser.
 
 // Sebes de buxo podadas: módulos retangulares alinhados com as curvas pedonais.
