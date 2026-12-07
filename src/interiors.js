@@ -229,12 +229,12 @@ export function createInteriors({scene,obstacles}){
     // Faixa de cor na biblioteca e painel de referência na sala de aulas.
     for(const X of [-4.5,4.5])box(6.7,.24,.035,X,2.85,.58,oak);
     box(4.95,.11,.08,0,3.1,-6.23,frame);
-    story(r,{title:'A confirmação',chapter:'02 · UNIVERSIDADE ABERTA',summary:'Uma decisão tomada nos Caminhos de Santiago.',text:'Esta etapa nasceu da necessidade de confirmar aquilo que Micael tinha descoberto sobre si próprio. Foi durante uma viagem pelos Caminhos de Santiago que decidiu inscrever-se na faculdade, dando assim um novo significado ao percurso que tinha iniciado alguns anos antes. Era o momento de oficializar a sua entrada no mundo das tecnologias de informação.',x:2.45,y:1.85,z:.60,yaw:0,w:2.35,h:1.35});
+    story(r,{title:'A confirmação',chapter:'02 · UNIVERSIDADE ABERTA',summary:'Uma decisão tomada nos Caminhos de Santiago.',text:'Esta etapa nasceu da necessidade de confirmar aquilo que Micael tinha descoberto sobre si próprio. Foi durante uma viagem pelos Caminhos de Santiago que decidiu inscrever-se na faculdade, dando assim um novo significado ao percurso que tinha iniciado alguns anos antes. Era o momento de oficializar a sua entrada no mundo das tecnologias de informação.',x:2.30,y:1.85,z:.60,yaw:0,w:1.85,h:1.063});
     // Camino symbol on a small wall-mounted trail marker.
     const camino=document.createElement('canvas');camino.width=512;camino.height=256;const cc=camino.getContext('2d');cc.fillStyle='#174a8b';cc.fillRect(0,0,512,256);cc.strokeStyle='#ffdc42';cc.lineWidth=7;
     for(let i=0;i<9;i++){const a=Math.PI+i*Math.PI/8;cc.beginPath();cc.moveTo(150,165);cc.lineTo(150+90*Math.cos(a),165+90*Math.sin(a));cc.stroke();}
     cc.fillStyle='#ffdc42';cc.font='bold 92px system-ui';cc.fillText('→',280,145);cc.font='bold 25px system-ui';cc.fillText('CAMINHOS DE SANTIAGO',48,225);
-    const ct=new THREE.CanvasTexture(camino);ct.colorSpace=THREE.SRGBColorSpace;const cm=new THREE.Mesh(new THREE.PlaneGeometry(1.15,.58),new THREE.MeshBasicMaterial({map:ct,toneMapped:false}));cm.position.set(2.45,3.0,.62);cm.rotation.y=0;group.add(cm);
+    const ct=new THREE.CanvasTexture(camino);ct.colorSpace=THREE.SRGBColorSpace;const cm=new THREE.Mesh(new THREE.PlaneGeometry(1.15,.58),new THREE.MeshBasicMaterial({map:ct,toneMapped:false}));cm.position.set(2.30,3.0,.62);cm.rotation.y=0;group.add(cm);
     // Biblioteca: estantes junto à divisória e mesas de leitura.
     for(const X of [-6.4,-4.4,4.4,6.4])shelf(X,.78,1.8);
     for(const X of [-5.0,5.0]){
