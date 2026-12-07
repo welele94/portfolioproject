@@ -420,7 +420,8 @@ dutchRow({scene,x:-20.2,z:-3,length:40,depth:11.2,height:8.7});
 addBoxObstacle(-20.2,-3,11.2,40);
 
 // Árvores periféricas.
-for(const z of [27,41])tree(-25.5,z,.85);
+// Move residential trees clear of the neighbouring houses, including their crowns.
+for(const z of [25.5,42])tree(-25.5,z,.85);
 // Keep trunks and full crowns outside UAb (x: 12–28, z: 27.5–40.5).
 // Retain a tree north of the building, clear of the facade and perimeter road.
 tree(25.5,25,.85);
