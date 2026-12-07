@@ -40,12 +40,7 @@ export function uabFacade(group,top){
    box(2.85,.13,.28,0,2.65,.17,stone,g);
    const cv=document.createElement('canvas');cv.width=1024;cv.height=256;const ctx=cv.getContext('2d');ctx.fillStyle='#e4d7bd';ctx.fillRect(0,0,1024,256);ctx.fillStyle='#3d3b31';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 69px Georgia';ctx.fillText('UNIVERSIDADE ABERTA',512,128,970);
    const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;const sign=new THREE.Mesh(new THREE.PlaneGeometry(2.65,.33),new THREE.MeshBasicMaterial({map:tex,toneMapped:false}));sign.position.set(0,2.90,.17);g.add(sign);
-  }else if(w===13){
-   for(const u of [-2.7,2.7]){
-    const y=4.35;const disc=new THREE.Mesh(new THREE.CircleGeometry(.23,24),glass);disc.position.set(u,y,.105);g.add(disc);
-    const rim=new THREE.Mesh(new THREE.TorusGeometry(.24,.055,8,24),stone);rim.position.set(u,y,.13);g.add(rim);
-    for(let j=0;j<6;j++){const bar=box(.015,.43,.018,u,y,.19,cream,g);bar.rotation.z=j*Math.PI/6;}
-   }
+
   }
  }
  side(0,6.51,0,16,true);side(0,-6.51,Math.PI,16);side(-8.01,0,-Math.PI/2,13);side(8.01,0,Math.PI/2,13);
