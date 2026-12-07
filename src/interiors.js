@@ -64,8 +64,8 @@ export function createInteriors({scene,obstacles}){
       for(const a of [-1,1])for(const b of [-1,1])box(.045,.41,.045,X+a*.18,.365,Z+b*.18,dark);
     }
     function computer(X,Z){
-      box(.48,.04,.22,X,1.003,Z,black);box(.07,.17,.07,X,1.105,Z,steel);
-      box(.64,.39,.07,X,1.36,Z,black);box(.59,.34,.012,X,1.36,Z+.048,blue);
+      box(.48,.04,.22,X,.995,Z,black);box(.07,.15,.07,X,1.09,Z,steel);
+      box(.64,.39,.07,X,1.36,Z,black);box(.59,.34,.012,X,1.36,Z+.0415,blue);
       box(.42,.025,.14,X,1.002,Z+.29,black);box(.075,.035,.12,X+.31,1.009,Z+.29,black);
     }
     function shelf(X,Z,W=1.8){
@@ -138,6 +138,7 @@ export function createInteriors({scene,obstacles}){
     box(.18,.70,2.35,-2.72,.92,3.3,fabric);
     for(const Z of [2.22,4.38])box(.87,.44,.17,-2.36,.86,Z,fabric);
     box(.58,.12,1.05,-1.35,.65,3.3,oak,true);
+    for(const a of [-1,1])for(const b of [-1,1])box(.075,.41,.075,-1.35+a*.21,.385,3.3+b*.445,oak);
     box(2.15,.025,2.85,-1.65,.177,3.3,interiorMaterial('upholstery',0xc7b19c));
     box(.40,.48,1.65,2.66,.40,3.4,oak,true);
     box(.08,.92,1.43,2.54,1.10,3.4,black);
