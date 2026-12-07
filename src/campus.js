@@ -121,8 +121,8 @@ function tree(x,z,scale=1) {
 const signWood=exteriorMaterial('wood','#805b3b'),signPostWood=exteriorMaterial('wood','#67462d');
 const signInk='#fff1d2';
 function woodenFace(text,arrow,w,h,x,y,z,yaw,parent){
-  const cv=document.createElement('canvas');cv.width=1024;cv.height=256;
-  const ctx=cv.getContext('2d');ctx.clearRect(0,0,1024,256);
+  const cv=document.createElement('canvas');cv.width=2048;cv.height=512;
+  const ctx=cv.getContext('2d');ctx.scale(2,2);ctx.clearRect(0,0,1024,256);
   ctx.strokeStyle='#e2bc8355';ctx.lineWidth=5;ctx.strokeRect(18,18,988,220);
   ctx.fillStyle=signInk;ctx.font='bold 84px system-ui';ctx.textBaseline='middle';ctx.textAlign='center';
   // Draw arrows in canvas rather than relying on platform emoji/fonts.
@@ -133,7 +133,7 @@ function woodenFace(text,arrow,w,h,x,y,z,yaw,parent){
     ctx.beginPath();ctx.moveTo(-44,-11);ctx.lineTo(9,-11);ctx.lineTo(9,-34);ctx.lineTo(49,0);ctx.lineTo(9,34);ctx.lineTo(9,11);ctx.lineTo(-44,11);ctx.closePath();ctx.fill();ctx.restore();
   }
   ctx.fillText(text,arrow==='←'?558:arrow?466:512,130,arrow?730:900);
-  const texture=new THREE.CanvasTexture(cv);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=8;
+  const texture=new THREE.CanvasTexture(cv);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=Math.min(16,renderer.capabilities.getMaxAnisotropy());
   const face=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:texture,transparent:true,depthWrite:false,toneMapped:false,side:THREE.FrontSide}));
   face.position.set(x,y,z);face.rotation.y=yaw;parent.add(face);
 }
@@ -148,9 +148,7 @@ function directionalSign(x,z,yaw,boards){
     const text=name+' · '+Math.round(meters)+' m';
     block(w,h,.065,0,y,.04,signWood,g);
     woodenFace(text,arrow,w-.025,h-.012,0,y,.077,0,g);
-    // Opposite side reverses horizontal directions; forward becomes backward.
-    const reverse={'←':'→','→':'←','↑':'↓','↓':'↑'};
-    woodenFace(text,reverse[arrow],w-.025,h-.012,0,y,.003,Math.PI,g);
+    // Reverse is plain wood; lettering belongs only on the front.
   }
   // Clear a small patch of grass under each post, not the walking route.
   pedestrianAreas.push({type:'circle',x,z,r:.24});
@@ -160,7 +158,7 @@ function buildingMarker(name,x,z,yaw=0){
   block(.10,1.30,.10,0,.65,0,signPostWood,g);
   block(1.05,.27,.075,0,1.20,.04,signWood,g);
   woodenFace(name,null,1.02,.25,0,1.20,.082,0,g);
-  woodenFace(name,null,1.02,.25,0,1.20,-.002,Math.PI,g);
+
   addCircleObstacle(x,z,.14);
   pedestrianAreas.push({type:'circle',x,z,r:.23});
 }
@@ -594,6 +592,34 @@ batchStatic();
 const helpTerminal=createHelpTerminal();
 const nextSeatDemo=createNextSeatDemo();
 const dialogueSystem=createDialogueSystem();
+const storyOverlay=document.createElement('div');
+storyOverlay.hidden=true;
+storyOverlay.style.cssText='position:fixed;inset:0;z-index:100;display:flex;align-items:flex-end;justify-content:center;background:linear-gradient(transparent 15%,rgba(10,20,29,.92) 90%);padding:clamp(20px,5vw,70px);box-sizing:border-box;color:#fff;';
+storyOverlay.setAttribute('role','dialog');storyOverlay.setAttribute('aria-modal','true');storyOverlay.setAttribute('aria-label','História do percurso');
+const storyContent=document.createElement('section');storyContent.style.cssText='width:min(780px,100%);max-height:85vh;overflow:auto;font:18px/1.65 system-ui;text-shadow:0 2px 8px #000;';
+const storyChapter=document.createElement('div');storyChapter.style.cssText='color:#e7c479;font:600 13px system-ui;letter-spacing:.14em;';
+const storyTitle=document.createElement('h2');storyTitle.style.cssText='font:700 clamp(28px,5vw,48px)/1.15 system-ui;margin:12px 0 18px;';
+const storyText=document.createElement('p');storyText.style.cssText='font-size:clamp(16px,2vw,21px);white-space:pre-line;margin:0 0 24px;';
+const storyClose=document.createElement('button');storyClose.textContent='Continuar exploração · E / Esc';storyClose.style.cssText='background:transparent;color:white;border:1px solid #e7c479;border-radius:6px;padding:10px 16px;font:600 14px system-ui;cursor:pointer;';
+storyContent.append(storyChapter,storyTitle,storyText,storyClose);storyOverlay.append(storyContent);document.body.append(storyOverlay);storyOverlay.style.display='none';
+let storyState=null;
+function openStory(story){
+  navigation.setPaused(true);if(document.pointerLockElement===canvas)document.exitPointerLock?.();
+  const start=camera.position.clone(),rotation=camera.quaternion.clone(),target=story.panel.getWorldPosition(new THREE.Vector3());
+  const direction=target.clone().sub(start);const end=start.clone().addScaledVector(direction,Math.min(.18,.35/Math.max(direction.length(),.001)));
+  const aim=camera.clone();aim.position.copy(end);aim.lookAt(target);
+  storyState={start,rotation,end,aim:aim.quaternion.clone(),elapsed:0,text:story.text,closing:false};
+  storyChapter.textContent=story.chapter;storyTitle.textContent=story.title;storyText.textContent='';
+  storyOverlay.hidden=false;storyOverlay.style.display='flex';storyClose.focus();
+}
+function closeStory(){if(!storyState||storyState.closing)return;storyState.closing=true;storyState.elapsed=0;storyState.from=camera.position.clone();storyState.fromRotation=camera.quaternion.clone();storyOverlay.hidden=true;storyOverlay.style.display='none';}
+storyClose.onclick=closeStory;
+function updateStory(dt){
+  const s=storyState;if(!s)return;s.elapsed+=dt;const t=Math.min(1,s.elapsed/.45),ease=t*t*(3-2*t);
+  if(s.closing){camera.position.lerpVectors(s.from,s.start,ease);camera.quaternion.slerpQuaternions(s.fromRotation,s.rotation,ease);if(t===1){storyState=null;navigation.setPaused(false);}return;}
+  camera.position.lerpVectors(s.start,s.end,ease);camera.quaternion.slerpQuaternions(s.rotation,s.aim,ease);
+  storyText.textContent=s.text.slice(0,Math.floor(s.elapsed*85));
+}
 const prompt=document.querySelector('#project-prompt');
 const modal=document.querySelector('#project-modal');
 const title=document.querySelector('#project-title');
@@ -606,7 +632,7 @@ const targets=new Map(),interactionPosition=new THREE.Vector3();
 for(const action of [...projectsHall.interactables,...interiors.interactables,...campusPeople.interactables])
   for(const mesh of action.meshes)targets.set(mesh,action);
 function getInteraction(){
-  if(helpTerminal.active||nextSeatDemo.active||dialogueSystem.active||navigation.getMode()!=='first'||(modal&&!modal.hidden))return null;
+  if(storyState||helpTerminal.active||nextSeatDemo.active||dialogueSystem.active||navigation.getMode()!=='first'||(modal&&!modal.hidden))return null;
   const floorAction=projectsHall.huntAction(navigation.getPlayerPosition(),navigation.getMode(),camera);
   if(floorAction)return floorAction;
   camera.updateMatrixWorld(true);
@@ -626,6 +652,7 @@ function closeProject(){
 }
 function openProject(project){
   if(!project || !modal)return;
+  if(project.story){openStory(project.story);return;}
   if(project.dialogue){navigation.setPaused(true);if(document.pointerLockElement===canvas)document.exitPointerLock?.();project.onTalk?.();dialogueSystem.open(project.dialogue,()=>{project.onDone?.();navigation.setPaused(false);});return;}
   if(project.seat){navigation.sit(project.seat);if(!project.nextseatDemo)return;}
   if(project.nextseatDemo){navigation.setPaused(true);if(document.pointerLockElement===canvas)document.exitPointerLock?.();nextSeatDemo.open(()=>navigation.setPaused(false),Boolean(project.autoFlight));return;}
@@ -644,6 +671,7 @@ function openProject(project){
 document.querySelector('#project-close')?.addEventListener('click',closeProject);
 modal?.addEventListener('click',(event)=>{if(event.target===modal)closeProject();});
 window.addEventListener('keydown',(event)=>{
+  if(storyState){if(!event.repeat&&(event.code==='Escape'||event.code==='KeyE')){event.preventDefault();closeStory();}return;}
   if(helpTerminal.active||nextSeatDemo.active||dialogueSystem.active)return;
   if(event.code==='Escape'&&navigation.isSeated()&&(!modal||modal.hidden)){navigation.stand();return;}
   if(event.code==='Escape' && modal && !modal.hidden)closeProject();
@@ -689,6 +717,7 @@ renderer.setAnimationLoop(()=>{
   }
   if(navigation.getMode()==='aerial'){controls.update();scene.fog.near=200;scene.fog.far=300;}else{scene.fog.near=105;scene.fog.far=175;}
 
+  updateStory(dt);
   renderer.render(scene,camera);
   firstFrameReady=true;finishBoot();
 });
