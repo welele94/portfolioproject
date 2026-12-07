@@ -42,7 +42,7 @@ export function createPeople({scene,obstacles}){
     const knee=pivot(l,0,-.385,0);tube(knee,pose==='run'?skin:trousers,0,-.173,0,.067,.346);
     oval(knee,pose==='run'?0xe9eff5:0x222831,0,-.36,.055,.087,.067,.145);legs.push({l,knee});
   }
-  if(book){const b=cube(root,0x627b98,0,.88,.37,.31,.035,.23);b.rotation.x=-.20;cube(root,0xf4eee1,0,.903,.37,.28,.014,.20);}
+  if(book){const scale=height/1.72;const base=(.975-y)/scale;cube(root,0x627b98,0,base+.0175,.90/scale,.31,.035,.23);cube(root,0xf4eee1,0,base+.042,.90/scale,.28,.014,.20);}
   if(pose==='seated'||pose==='typing'||pose==='reading'){
     // Chair/bench seat is at about .60 world height; keep feet near the floor.
     hip.position.y=.43;
