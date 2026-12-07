@@ -30,16 +30,21 @@ export function createProjectsHall({scene, obstacles}) {
     t.magFilter=THREE.LinearFilter;
     return t;
   }
-  function signTexture(title,subtitle) {
-    const canvas=document.createElement('canvas'); canvas.width=2048;canvas.height=1024;
-    const c=canvas.getContext('2d');c.scale(2,2);
-    c.fillStyle='#18304b';c.fillRect(0,0,1024,512);
-    c.fillStyle='#58dcfb';c.fillRect(18,18,988,12);
+  function signTexture(title,subtitle,w,h) {
+    const canvas=document.createElement('canvas');canvas.width=2048;canvas.height=Math.round(2048*h/w);
+    const c=canvas.getContext('2d'),W=canvas.width,H=canvas.height;
+    c.fillStyle='#18304b';c.fillRect(0,0,W,H);
+    c.fillStyle='#58dcfb';c.fillRect(W*.035,H*.065,W*.93,Math.max(2,H*.012));
     c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';
-    c.font='bold 116px system-ui';c.fillText(title,512,206,940);
-    c.fillStyle='#a2daed';c.font='bold 62px system-ui';c.fillText(subtitle,512,314,940);
-    const texture=sharpTexture(canvas);
-    return texture;
+    function line(text,y,size,weight,color){
+      c.fillStyle=color;c.font=weight+' '+size+'px system-ui';
+      const width=c.measureText(text).width;
+      if(width>W*.9)c.font=weight+' '+Math.floor(size*W*.9/width)+'px system-ui';
+      c.fillText(text,W/2,H*y);
+    }
+    line(title,.43,H*.29,500,'#fff');
+    line(subtitle,.72,H*.15,400,'#a2daed');
+    return sharpTexture(canvas);
   }
 
   // Perímetro: frente em Z positivo, com vão aberto de 2.8 m.
@@ -101,7 +106,7 @@ export function createProjectsHall({scene, obstacles}) {
   const roof=solid(width+.7,.38,depth+.7,cx,height+.21,cz,roofMaterial);roof.userData.noBatch=true;
   // A placa de fachada continua visível; não flutua no teto.
   const nameSign=new THREE.Mesh(new THREE.PlaneGeometry(10,2.4),
-    new THREE.MeshBasicMaterial({map:signTexture('PROJETOS','O meu percurso'),side:THREE.DoubleSide,toneMapped:false}));
+    new THREE.MeshBasicMaterial({map:signTexture('PROJETOS','O meu percurso',10,2.4),side:THREE.DoubleSide,toneMapped:false}));
   nameSign.position.set(cx,3.8,2.27);scene.add(nameSign);
 
   const interactables=[doorAction];
@@ -162,7 +167,7 @@ export function createProjectsHall({scene, obstacles}) {
     const beam=solid(16.4,.15,.22,20,height-.15,z,metal);ceilingDetails.attach(beam);
     const led=solid(15.8,.04,.08,20,height-.25,z,cyan);ceilingDetails.attach(led);
   }
-  const labSign=new THREE.Mesh(new THREE.PlaneGeometry(5,1.4),new THREE.MeshBasicMaterial({map:signTexture('O próximo capítulo','O futuro ainda está por escrever'),toneMapped:false}));
+  const labSign=new THREE.Mesh(new THREE.PlaneGeometry(5,1.4),new THREE.MeshBasicMaterial({map:signTexture('O próximo capítulo','O futuro ainda está por escrever',5,1.4),toneMapped:false}));
   labSign.position.set(15,2.6,-37.7);scene.add(labSign);
   // Final chapter: distinct profile cards, readable and interactive from the corridor.
   const contactProfiles=[
@@ -312,7 +317,7 @@ export function createProjectsHall({scene, obstacles}) {
   scorePanel.position.set(24.6,2.65,-19.05);scene.add(scorePanel);
   function paintScore(){sc.fillStyle='#182331';sc.fillRect(0,0,1024,256);sc.fillStyle='#ffcc00';sc.font='bold 100px system-ui';sc.textAlign='center';sc.fillText(score+' / 100',512,130);sc.fillStyle='#536174';sc.fillRect(60,185,904,30);sc.fillStyle='#ffcc00';sc.fillRect(60,185,904*score/100,30);scoreTex.needsUpdate=true;}
   paintScore();
-  const huntSign=new THREE.Mesh(new THREE.PlaneGeometry(5.5,1.15),new THREE.MeshBasicMaterial({map:signTexture('HuntRed','100 casas · E para jogar'),toneMapped:false}));
+  const huntSign=new THREE.Mesh(new THREE.PlaneGeometry(5.5,1.15),new THREE.MeshBasicMaterial({map:signTexture('HuntRed','100 casas · E para jogar',5.5,1.15),toneMapped:false}));
   huntSign.position.set(24.5,3.55,-19.2);scene.add(huntSign);
   const exhibits=buildExhibits({scene,obstacles,projects,interactables,aircraft});
   const labLights=[];
