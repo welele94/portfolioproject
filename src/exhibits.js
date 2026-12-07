@@ -12,8 +12,15 @@ export function buildExhibits({scene,obstacles,projects,interactables,aircraft})
  function group(x,y,z){const o=new THREE.Group();o.position.set(x,y,z);g.add(o);return o;}
  function coll(x,z,w,d){obstacles.push({type:'box',x,z,w,d});}
  function screen(text,sub,x,y,z,w,h,color='#69c8ff',rot=0){
-  const cv=document.createElement('canvas');cv.width=512;cv.height=256;const ctx=cv.getContext('2d');ctx.fillStyle='#111b28';ctx.fillRect(0,0,512,256);ctx.strokeStyle=color;ctx.lineWidth=7;ctx.strokeRect(4,4,504,248);ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=color;ctx.font='bold 54px system-ui';ctx.fillText(text,256,100,480);ctx.fillStyle='#e1ecf5';ctx.font='28px system-ui';ctx.fillText(sub,256,175,480);
-  const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;const o=mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t,toneMapped:false,side:THREE.DoubleSide}),x,y,z);o.rotation.y=rot;return o;
+  const cv=document.createElement('canvas');cv.width=w>=2?2048:1024;cv.height=Math.round(cv.width*h/w);
+  const ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
+  ctx.fillStyle='#111b28';ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle=color;ctx.lineWidth=Math.max(2,H*.012);ctx.strokeRect(H*.025,H*.025,W-H*.05,H*.95);
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  function line(value,y,size,weight,ink){ctx.fillStyle=ink;ctx.font=weight+' '+size+'px system-ui';const measured=ctx.measureText(value).width;if(measured>W*.9)ctx.font=weight+' '+Math.floor(size*W*.9/measured)+'px system-ui';ctx.fillText(value,W/2,H*y);}
+  line(text,.39,H*.27,500,color);line(sub,.70,H*.15,400,'#e1ecf5');
+  const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;t.minFilter=THREE.LinearMipmapLinearFilter;
+  const o=mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t,toneMapped:false,side:THREE.FrontSide}),x,y,z);o.rotation.y=rot;return o;
  }
  function ring(x,z,r,m){const o=mesh(new THREE.RingGeometry(r-.035,r,64),m,x,.192,z);o.rotation.x=-Math.PI/2;}
  function pedestal(x,z,m){cyl(.45,.55,x,.455,z,dark);cyl(.47,.035,x,.747,z,m);coll(x,z,.85,.85);}
