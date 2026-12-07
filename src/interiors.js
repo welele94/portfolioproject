@@ -156,10 +156,10 @@ export function createInteriors({scene,obstacles}){
     box(1.65,.85,.10,-1.72,.9,-5.61,oak);
     box(.48,.50,.48,-.55,.41,-5.22,oak,true);
     box(1.4,2.05,.60,1.85,1.185,-5.53,oak,true);
-    table(1.94,-3.45,1.35,.65);r.computer(1.94,-3.45);chair(1.94,-2.76,1);
+    table(-.05,-2.48,1.35,.65);r.computer(-.05,-2.48);chair(-.05,-3.17,-1);
     story(r,{title:'Onde tudo começou',chapter:'01 · CASA · 2020',summary:'Uma pandemia, uma amizade e a descoberta da programação.',text:'Foi aqui, durante a pandemia, que começou a sua jornada pelo mundo das tecnologias de informação. Que antítese em relação àquilo que imaginava fazer quando terminou o secundário! Mas, afinal, quem sabe realmente o que quer nessa altura da vida? Em 2020, juntamente com um amigo de longa data, Micael iniciaria uma nova viagem: a descoberta do mundo da programação.',x:-.65,y:1.80,z:-1.94,yaw:0,w:2.1,h:1.2,color:'#514132'});
-    story(r,{title:'2020',chapter:'O PRIMEIRO POSTO DE TRABALHO',summary:'O início de uma nova viagem.',text:'Em 2020, Micael e um amigo de longa data começaram a explorar o mundo da programação.',x:2.96,y:1.75,z:-3.45,yaw:-Math.PI/2,w:1.15,h:.68,color:'#514132'});
-    for(let i=0;i<3;i++)box(.19,.035,.28,2.38,.998+i*.035,-3.48,[blue,oak,white][i]);
+    story(r,{title:'2020',chapter:'O PRIMEIRO POSTO DE TRABALHO',summary:'O início de uma nova viagem.',text:'Em 2020, Micael e um amigo de longa data começaram a explorar o mundo da programação.',x:-.05,y:1.75,z:-2.14,yaw:Math.PI,w:1.15,h:.68,color:'#514132'});
+    for(let i=0;i<3;i++)box(.19,.035,.28,.39,.998+i*.035,-2.51,[blue,oak,white][i]);
 
   }
   // UAb: duas divisões reais, biblioteca à entrada e sala de aula no fundo.
