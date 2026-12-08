@@ -340,7 +340,9 @@ export function createProjectsHall({scene, obstacles}) {
     if(!touchesDoor(position,next)){angle=next;syncDoor(angle);}
     const inside=position.x>11.7 && position.x<28.3 && position.z>-37.75 && position.z<1.85;
     exhibits.update(dt,inside&&mode==='first',position);
-    for(const light of labLights)light.visible=mode==='aerial'||Math.hypot(position.x-light.position.x,position.z-light.position.z)<40;
+    // Ativar toda a iluminação do hall em conjunto, não por distância a cada lâmpada.
+    const nearBuilding=position.x>9.7 && position.x<30.3 && position.z>-39.75 && position.z<3.85;
+    for(const light of labLights)light.visible=mode==='first'&&nearBuilding;
     roof.visible=mode!=='aerial'||!inside;
     ceilingDetails.visible=roof.visible;
     return inside;
