@@ -208,14 +208,19 @@ export function buildExhibits({scene,obstacles,projects,interactables,aircraft})
  // Gallery of the original website, inside the lounge and on the quiet side wall.
  const galleryLoader=new THREE.TextureLoader();
  for(const [i,z] of [-.9,.55,2.0].entries()){
-   const frame=group(xmin+.085,1.95,z);frame.rotation.y=Math.PI/2;
+   const frame=group(xmin+.16,1.95,z);frame.rotation.y=Math.PI/2;
    box(1.38,1.04,.055,0,0,0,brass,frame);
    const cv=document.createElement('canvas');cv.width=1536;cv.height=1024;
    const ctx=cv.getContext('2d');const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8;
    function draw(img){ctx.fillStyle='#141820';ctx.fillRect(0,0,1536,1024);if(img){const k=Math.min(1480/img.width,950/img.height);ctx.drawImage(img,(1536-img.width*k)/2,(1024-img.height*k)/2,img.width*k,img.height*k);}else{ctx.fillStyle='#e7c27b';ctx.font='52px system-ui';ctx.textAlign='center';ctx.fillText('Buddha Club · '+(i+1),768,512);}tex.needsUpdate=true;}
-   draw(null);galleryLoader.load('./images/buddhaclub_'+(i+1)+'.png',t=>{draw(t.image);t.dispose();});
-   const panel=mesh(new THREE.PlaneGeometry(1.31,.96),new THREE.MeshBasicMaterial({map:tex,toneMapped:false}),0,0,.032,frame);
-   attach(panel,projects[0],'Explorar website Buddha Club');
+   const file='buddhaclub_'+(i+1)+'.png';
+   const url=new URL('../images/'+file,import.meta.url).href;
+   draw(null);galleryLoader.load(url,t=>{try{draw(t.image);}catch(error){console.warn('Buddha gallery decode:',file,error);}finally{t.dispose();}},undefined,error=>{
+     console.warn('Buddha gallery load:',url,error);
+     ctx.fillStyle='#141820';ctx.fillRect(0,0,1536,1024);ctx.fillStyle='#e7c27b';ctx.font='48px system-ui';ctx.textAlign='center';ctx.fillText('Imagem indisponível · '+(i+1),768,512);tex.needsUpdate=true;
+   });
+   const panel=mesh(new THREE.PlaneGeometry(1.31,.96),new THREE.MeshBasicMaterial({map:tex,toneMapped:false,side:THREE.DoubleSide}),0,0,.045,frame);
+   attach(panel,{...projects[0],image:url},'Explorar website Buddha Club');
  }
  const clubGroup=new THREE.Group();for(const o of g.children.slice(clubStart))clubGroup.add(o);g.add(clubGroup);clubGroup.position.z=-5;for(const o of obstacles.slice(clubCollStart))o.z-=5;
  // Keep animated groups intact when the campus merges static geometry.
