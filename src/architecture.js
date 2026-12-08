@@ -23,7 +23,7 @@ function windowAt(parent,x,y,z,w,h,rotation=0){
   box(g,w+.25,.095,.23,0,-h/2-.10,.05,sill);
   box(g,w+.24,.10,.12,0,h/2+.11,.02,cream);
 }
-export function dutchFacade({scene,x,z,w,d,h,floors=3,segments=1,roofParent=null,frontDoor=true}){
+export function dutchFacade({scene,x,z,w,d,h,floors=3,segments=1,roofParent=null,frontDoor=true,sideWindows=true}){
   const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
   const top=new THREE.Group();
   if(roofParent){roofParent.add(top);top.position.set(0,0,0);}else g.add(top);
@@ -54,7 +54,7 @@ export function dutchFacade({scene,x,z,w,d,h,floors=3,segments=1,roofParent=null
     box(g,w+.10,.15,.17,0,h-.20,faceZ,cream);
   }
   // Janelas laterais regulares, sem ocupar o passeio.
-  for(const side of [-1,1])for(let f=0;f<floors;f++){
+  if(sideWindows)for(const side of [-1,1])for(let f=0;f<floors;f++){
     const y=1.35+f*(h-1.6)/floors;
     for(let zz=-d/2+2;zz<d/2-1;zz+=3.1)
       windowAt(g,side*(w/2+.08),y,zz,1.02,Math.min(1.5,(h-1.6)/floors*.70),side*Math.PI/2);
