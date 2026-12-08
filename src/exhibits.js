@@ -22,6 +22,19 @@ export function buildExhibits({scene,obstacles,projects,interactables,aircraft})
   const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;t.minFilter=THREE.LinearMipmapLinearFilter;
   const o=mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t,toneMapped:false,side:THREE.FrontSide}),x,y,z);o.rotation.y=rot;return o;
  }
+ // Reuse the same local vector logo for the club facade and DJ booth.
+ const clubLogoTexture=new THREE.TextureLoader().load(new URL('../images/buddha-logo.svg',import.meta.url).href);
+ clubLogoTexture.colorSpace=THREE.SRGBColorSpace;
+ clubLogoTexture.anisotropy=8;
+ const clubLogoMaterial=new THREE.MeshBasicMaterial({map:clubLogoTexture,toneMapped:false});
+ function logoSign(x,y,z,w,h,rot=0){
+   const backing=box(w,h,.06,x,y,z,mat(0x080808));
+   backing.rotation.y=rot;
+   const ratio=345/275,logoH=Math.min(h*.9,w*.9/ratio),logoW=logoH*ratio;
+   const panel=mesh(new THREE.PlaneGeometry(logoW,logoH),clubLogoMaterial,x+.038*Math.sin(rot),y,z+.038*Math.cos(rot));
+   panel.rotation.y=rot;
+   return panel;
+ }
  function ring(x,z,r,m){const o=mesh(new THREE.RingGeometry(r-.035,r,64),m,x,.192,z);o.rotation.x=-Math.PI/2;}
  function pedestal(x,z,m){cyl(.45,.55,x,.455,z,dark);cyl(.47,.035,x,.747,z,m);coll(x,z,.85,.85);}
  function attach(target,project,label,terminal=false){interactables.push({meshes:[target],label:()=>label,activate:()=>terminal?{...project,terminal:true}:project});}
@@ -96,7 +109,7 @@ export function buildExhibits({scene,obstacles,projects,interactables,aircraft})
  // Buddha Club, west/south: dance floor flush with ground.
  const dx=15.45,dz=-3.3;const tiles=new THREE.InstancedMesh(new THREE.BoxGeometry(.83,.018,.83),glow(0xffffff),36);const m=new THREE.Matrix4();for(let j=0;j<36;j++){m.makeTranslation(dx+(j%6-2.5)*.88,.198,dz+(Math.floor(j/6)-2.5)*.88);tiles.setMatrixAt(j,m);tiles.setColorAt(j,new THREE.Color(0x723b9f));}g.add(tiles);
  const dj=box(2.4,1.02,.68,dx,.69,-7.0,dark);coll(dx,-7,2.4,.68);box(2.5,.07,.74,dx,1.24,-7,violet);for(const s of [-1,1]){cyl(.29,.06,dx+s*.65,1.30,-7,dark);cyl(.09,.065,dx+s*.65,1.32,-7,gold);}
- const djSign=screen('BUDDHA CLUB','E · Ver projeto',dx,1.7,-7.35,2.4,.8,'#e2a2ff');attach(djSign,projects[0],'Explorar Buddha Club');attach(dj,projects[0],'Explorar Buddha Club');
+ const djSign=logoSign(dx,1.83,-7.35,1.55,1.12);attach(djSign,projects[0],'Explorar Buddha Club');attach(dj,projects[0],'Explorar Buddha Club');
  // Stylised seated Buddha sculptures, low-poly lathe and ellipsoids.
  function buddha(x,z,s){const o=group(x,.20,z);o.scale.setScalar(s);cyl(.60,.17,0,.085,0,gold,o);ball(.54,0,.28,0,gold,o,[1.15,.42,.77]);ball(.39,0,.76,0,gold,o,[.78,1.16,.60]);ball(.24,0,1.32,0,gold,o,[.83,1.05,.86]);ball(.13,0,1.57,0,gold,o,[.85,1,.85]);for(const sign of [-1,1]){ball(.12,sign*.24,1.27,0,gold,o,[.52,1.25,.65]);const arm=ball(.15,sign*.30,.63,.08,gold,o,[.75,1.75,.8]);arm.rotation.z=sign*.47;ball(.13,sign*.15,.42,.29,gold,o,[1,.55,.8]);}return o;}
  buddha(dx,-8.25,1.42);buddha(12.65,-7.25,.72);buddha(18.25,-7.25,.72);coll(dx,-8.25,1.5,1.1);coll(12.65,-7.25,.9,.75);coll(18.25,-7.25,.9,.75);
@@ -167,7 +180,7 @@ export function buildExhibits({scene,obstacles,projects,interactables,aircraft})
  for(const x of [13,17.9]){const lantern=group(x,3.5,-7);ball(.24,0,0,0,glow(0xe36248),lantern,[1,1.25,1]);cyl(.13,.06,0,.31,0,gold,lantern);cyl(.13,.06,0,-.31,0,gold,lantern);}
  let lastFrame=-1;anim.push(t=>{for(let j=0;j<beams.length;j++){const {head,beam,spot,x,z}=beams[j];const tx=dx+1.85*Math.sin(t*.68+j*1.37),tz=dz+1.85*Math.cos(t*.53+j*1.83);origin.set(x,3.66,z);aim.set(tx,.224,tz).sub(origin);const length=aim.length();head.quaternion.setFromUnitVectors(down,aim.normalize());const width=.52+.22*Math.sin(t+j);beam.scale.set(width,length-.18,width);const hue=(.91+.08*Math.sin(t*.5+j))%1;beam.material.color.setHSL(hue,.9,.57);spot.position.set(tx,.224,tz);spot.scale.set(width,width,1);spot.material.color.copy(beam.material.color);}const tick=Math.floor(t*5);if(tick!==lastFrame){lastFrame=tick;for(let j=0;j<36;j++)tiles.setColorAt(j,new THREE.Color().setHSL((.91+.08*Math.sin(j*.5+t*1.5))%1,.8,.42+.14*Math.sin(j+t*2)));tiles.instanceColor.needsUpdate=true;}});
  // Animated club frontage: luminous marquee, guardian statues and ornamental panels.
- const marquee=screen('BUDDHA CLUB','MUSIC · LIGHT · EXPERIENCE',xmax+.29,3.55,-4.65,4.2,.95,'#ffd27a',Math.PI/2);
+ const marquee=logoSign(xmax+.29,3.48,-4.65,2.0,1.26,Math.PI/2);
  attach(marquee,projects[0],'Explorar Buddha Club');
  for(const z of [-3.05,.05]){
    const guardian=buddha(xmax+.48,z,.80);guardian.rotation.y=Math.PI/2;
