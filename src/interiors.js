@@ -299,8 +299,8 @@ export function createInteriors({scene,obstacles}){
     box(4.8,1.6,.09,0,2.1,-6.27,dark);
     box(4.6,1.42,.018,0,2.1,-6.21,white);
     table(0,-5.0,2.0,.75);computer(0,-5.0);
-    // Identificação de ambas as divisões com texto grande.
-    for(const [name,Z,rotation] of [['SALA DE AULA',.58,0],['BIBLIOTECA',.22,Math.PI]]){
+    // A sala de aula já está identificada na própria porta.
+    for(const [name,Z,rotation] of [['BIBLIOTECA',.22,Math.PI]]){
       const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=256;
       const ctx=canvas.getContext('2d');ctx.fillStyle='#23384b';ctx.fillRect(0,0,1024,256);
       ctx.fillStyle='#fff';ctx.font='bold 115px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(name,512,128,970);
