@@ -110,7 +110,7 @@ export function createInteriors({scene,obstacles}){
     const warmWall=interiorMaterial('plaster',0xfff6e7),trim=interiorMaterial('laminate',0xf3eee3);
     const r=room({x:-19,z:34,w:6.2,d:12,h:7.4,wall:warmWall,interiorWall:warmWall,roof:exteriorMaterial('roof',0xb26954),floor:interiorMaterial('parquet',0xffffff)});
     const {box,light,partition,table,chair}=r;
-    dutchFacade({scene,x:-19,z:34,w:6.2,d:12,h:7.4,floors:3,roofParent:r.top});
+    dutchFacade({scene,x:-19,z:34,w:6.2,d:12,h:7.4,floors:3,roofParent:r.top,sideWindows:false});
     light(0,3);light(0,-.8);light(0,-4);
     // Teto à escala doméstica; a fachada mantém os pisos exteriores decorativos.
     box(5.76,.10,11.56,0,3.18,0,warmWall,false,r.top);
@@ -120,13 +120,7 @@ export function createInteriors({scene,obstacles}){
     const ceramic=interiorMaterial('ceramic',0xf0f0eb);
     box(1.48,.018,3.6,-2.16,.172,-.10,ceramic);
     box(.025,.68,2.8,-2.965,1.44,-.30,ceramic);
-    // Painéis interiores decorativos que correspondem às janelas da fachada.
-    const pane=mat(0x7794aa);
-    for(const Z of [3.9,.8,-2.3,-4.8]){
-      box(.045,1.30,1.08,-2.86,1.82,Z,trim);
-      box(.025,1.17,.95,-2.83,1.82,Z,pane);
-      box(.03,1.18,.05,-2.81,1.82,Z,trim);
-    }
+    // Paredes laterais geminadas, sem janelas decorativas.
     // Abertura do quarto com aro de madeira, sem novo obstáculo na passagem.
     for(const X of [1.075,2.805])box(.10,2.40,.26,X,1.36,-2.05,trim);
     box(1.83,.12,.265,1.94,2.57,-2.05,trim);
@@ -143,11 +137,43 @@ export function createInteriors({scene,obstacles}){
     box(.40,.48,1.65,2.66,.40,3.4,oak,true);
     box(.08,.92,1.43,2.54,1.10,3.4,black);
     // Cozinha linear e pequena mesa, sem ocupar o acesso ao quarto.
-    for(const Z of [-1.35,-.65,.05,.75])box(.60,.82,.67,-2.59,.57,Z,white,true);
+    const appliance=mat(0xb9c1c8,{metalness:.35,roughness:.38});
+    const cabinet=interiorMaterial('laminate',0xece8df);
+    for(const Z of [-1.35,-.65,.05,.75]){
+      box(.60,.82,.67,-2.59,.57,Z,white,true);
+      box(.035,.72,.635,-2.272,.57,Z,cabinet);
+      box(.055,.035,.20,-2.226,.84,Z,appliance);
+    }
     box(.67,.09,2.79,-2.59,1.03,-.30,dark);
-    box(.40,.025,.48,-2.59,1.09,-1.15,steel);
-    for(const Z of [.25,.60])for(const X of [-2.72,-2.46])box(.20,.015,.20,X,1.09,Z,black);
-    box(.69,1.85,.70,-2.50,1.085,1.48,steel,true);
+    // Lava-loiça com rebordo, cuba visual e torneira.
+    box(.47,.025,.58,-2.59,1.09,-1.15,appliance);
+    box(.34,.012,.43,-2.59,1.106,-1.15,dark);
+    box(.045,.24,.045,-2.84,1.22,-1.15,appliance);
+    box(.20,.045,.045,-2.76,1.34,-1.15,appliance);
+    box(.045,.075,.045,-2.68,1.31,-1.15,appliance);
+    // Placa vitrocerâmica com quatro zonas de aquecimento.
+    box(.51,.025,.66,-2.59,1.09,.43,black);
+    const burner=mat(0x55585b,{roughness:.55});
+    for(const Z of [.27,.59])for(const X of [-2.72,-2.46]){
+      const ring=new THREE.Mesh(new THREE.RingGeometry(.083,.093,24),burner);
+      ring.rotation.x=-Math.PI/2;ring.position.set(X,1.104,Z);r.group.add(ring);
+    }
+    // Frigorífico de corpo único, duas portas e puxadores voltados para a sala.
+    box(.69,1.85,.70,-2.50,1.085,1.48,appliance,true);
+    box(.055,1.17,.665,-2.13,.805,1.48,appliance);
+    box(.055,.61,.665,-2.13,1.715,1.48,appliance);
+    box(.065,.30,.035,-2.075,1.13,1.23,dark);
+    box(.065,.22,.035,-2.075,1.64,1.23,dark);
+    // Armários superiores e exaustor, deixando espaço acima da bancada.
+    for(const Z of [-1.35,-.65,.05]){
+      box(.34,.67,.67,-2.73,2.27,Z,cabinet);
+      box(.035,.62,.635,-2.54,2.27,Z,white);
+      box(.045,.035,.18,-2.50,2.01,Z,appliance);
+    }
+    box(.44,.15,.64,-2.69,1.93,.75,appliance);
+    box(.23,.53,.31,-2.79,2.26,.75,appliance);
+    box(.35,.022,.49,-2.62,1.085,-.38,oak);
+    box(.11,.23,.11,-2.84,1.20,-.62,white);
     table(1.85,.1,1.15,.65);chair(1.85,.80,1);
     // Quarto: cama, roupeiro e pequeno posto de trabalho.
     box(1.65,.34,2.10,-1.72,.33,-4.55,oak,true);
