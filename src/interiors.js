@@ -53,7 +53,7 @@ export function createInteriors({scene,obstacles}){
       for(const l of localLights)l.visible=closest.includes(l);
     }
     rooms.push({update});
-    function light(X,Z,color=0xffecd4){const l=new THREE.PointLight(color,18,8,2);l.position.set(X,3.0,Z);l.visible=false;localLights.push(l);group.add(l);box(.85,.06,.36,X,h-.12,Z,lit,false,top);}
+    function light(X,Z,color=0xffecd4,fixture=true,Y=3.0){const l=new THREE.PointLight(color,18,8,2);l.position.set(X,Y,Z);l.visible=false;localLights.push(l);group.add(l);if(fixture)box(.85,.06,.36,X,h-.12,Z,lit,false,top);}
     function partition(W,D,X,Z,H=2.7){box(W,H,D,X,.16+H/2,Z,interiorWall,true);}
     function table(X,Z,W=1.5,D=.75){
       box(W,.09,D,X,.93,Z,oak,true);
@@ -111,7 +111,32 @@ export function createInteriors({scene,obstacles}){
     const r=room({x:-19,z:34,w:6.2,d:12,h:7.4,wall:warmWall,interiorWall:warmWall,roof:exteriorMaterial('roof',0xb26954),floor:interiorMaterial('parquet',0xffffff)});
     const {box,light,partition,table,chair}=r;
     dutchFacade({scene,x:-19,z:34,w:6.2,d:12,h:7.4,floors:3,roofParent:r.top,sideWindows:false});
-    light(0,3);light(0,-.8);light(0,-4);
+    // Fontes de luz visíveis sob o teto falso (face inferior a 3.13 m).
+    // Mantém três PointLights e o limite de duas luzes ativas por divisão.
+    const lampShell=mat(0x46413b);
+    const lampGlow=new THREE.MeshStandardMaterial({color:0xfff2da,emissive:0xffdfab,emissiveIntensity:.65,roughness:.6});
+    function cylinder(radiusTop,radiusBottom,height,X,Y,Z,material){
+      const mesh=new THREE.Mesh(new THREE.CylinderGeometry(radiusTop,radiusBottom,height,20),material);
+      mesh.position.set(X,Y,Z);r.top.add(mesh);return mesh;
+    }
+    function ceilingLamp(X,Z,radius){
+      cylinder(radius,radius,.09,X,3.085,Z,lampShell);
+      cylinder(radius*.87,radius*.87,.035,X,3.025,Z,lampGlow);
+    }
+    // Sala e quarto: plafons discretos.
+    ceilingLamp(0,3,.26);light(0,3,0xffecd4,false,2.99);
+    ceilingLamp(0,-4,.23);light(0,-4,0xffecd4,false,2.99);
+    // Candeeiro suspenso por cima da mesa de jantar.
+    cylinder(.10,.10,.055,1.85,3.10,.1,lampShell);
+    cylinder(.014,.014,.37,1.85,2.89,.1,lampShell);
+    cylinder(.12,.28,.23,1.85,2.59,.1,lampShell);
+    cylinder(.24,.24,.025,1.85,2.46,.1,lampGlow);
+    light(0,-.35,0xffecd4,false,2.75);
+    // Focos embutidos sobre a bancada: difusores emissivos, sem luzes dinâmicas extra.
+    for(const Z of [-1.35,-.30,.75]){
+      cylinder(.085,.085,.045,-2.36,3.105,Z,lampShell);
+      cylinder(.065,.065,.018,-2.36,3.075,Z,lampGlow);
+    }
     // Teto à escala doméstica; a fachada mantém os pisos exteriores decorativos.
     box(5.76,.10,11.56,0,3.18,0,warmWall,false,r.top);
     for(const X of [-2.84,2.84])box(.065,.13,11.5,X,.225,0,trim);
