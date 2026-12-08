@@ -38,7 +38,7 @@ export function createInteriors({scene,obstacles}){
     function center(a){return {x:x+hinge.position.x+half*Math.cos(a),z:z+hinge.position.z-half*Math.sin(a)};}
     function sync(a){hinge.rotation.y=a;Object.assign(col,center(a),{angle:a});}
     sync(0);
-    interactables.push({meshes:[leaf,handle],label:()=>open?'Fechar porta':'Abrir porta',activate:()=>{open=!open;}});
+    interactables.push({proximity:{x:x+doorX,z:z+front-t/2},meshes:[leaf,handle],label:()=>open?'Fechar porta':'Abrir porta',activate:()=>{open=!open;}});
     function update(dt,p,mode){
       const goal=open?Math.PI/2:0;
       const a=angle+Math.sign(goal-angle)*Math.min(Math.abs(goal-angle),dt*2);
@@ -205,7 +205,7 @@ export function createInteriors({scene,obstacles}){
     const collider={type:'oriented',x:20,z:34.4,w:1.94,d:.085,angle:0};obstacles.push(collider);
     const sync=a=>{hinge.rotation.y=a;Object.assign(collider,{x:20-.98+.97*Math.cos(a),z:34.4-.97*Math.sin(a),angle:a});};
     sync(0);
-    interactables.push({meshes:[leaf,handle,plaque,doorSign],label:()=>opened?'Fechar sala de aula':'Abrir sala de aula',activate:()=>{opened=!opened;}});
+    interactables.push({proximity:{x:20,z:34.4},meshes:[leaf,handle,plaque,doorSign],label:()=>opened?'Fechar sala de aula':'Abrir sala de aula',activate:()=>{opened=!opened;}});
     internalDoors.push((dt,p)=>{
       const goal=opened?Math.PI/2:0,a=angle+Math.sign(goal-angle)*Math.min(Math.abs(goal-angle),dt*2);
       const dx=p.x-(20-.98+.97*Math.cos(a)),dz=p.z-(34.4-.97*Math.sin(a));
@@ -277,7 +277,7 @@ export function createInteriors({scene,obstacles}){
     let gateAngle=0,gateOpen=false;
     function syncGate(a){gate.rotation.y=a;Object.assign(gateCollider,{x:split+1.18*Math.sin(a),z:-56+8.80+1.18*Math.cos(a),angle:a-Math.PI/2});}
     syncGate(0);
-    interactables.push({meshes:[gateLeaf,gateHandle],label:()=>gateOpen?'Fechar acesso ao armazém':'Abrir acesso ao armazém',activate:()=>{gateOpen=!gateOpen;}});
+    interactables.push({proximity:{x:split,z:-56+9.98},meshes:[gateLeaf,gateHandle],label:()=>gateOpen?'Fechar acesso ao armazém':'Abrir acesso ao armazém',activate:()=>{gateOpen=!gateOpen;}});
     internalDoors.push((dt,p)=>{
       const goal=gateOpen?-Math.PI/2:0,a=gateAngle+Math.sign(goal-gateAngle)*Math.min(Math.abs(goal-gateAngle),dt*2);
       const dx=p.x-(split+1.18*Math.sin(a)),dz=p.z-(-56+8.80+1.18*Math.cos(a)),theta=a-Math.PI/2;
