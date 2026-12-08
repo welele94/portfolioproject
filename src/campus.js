@@ -632,12 +632,23 @@ const projectLink=document.querySelector('#project-link');
 const projectImage=document.querySelector('#project-image');
 const raycaster=new THREE.Raycaster();
 const targets=new Map(),interactionPosition=new THREE.Vector3();
-for(const action of [...projectsHall.interactables,...interiors.interactables,...campusPeople.interactables])
+const actions=[...projectsHall.interactables,...interiors.interactables,...campusPeople.interactables];
+const proximityActions=actions.filter(action=>action.proximity);
+for(const action of actions)
   for(const mesh of action.meshes)targets.set(mesh,action);
 function getInteraction(){
   if(storyState||helpTerminal.active||nextSeatDemo.active||dialogueSystem.active||navigation.getMode()!=='first'||(modal&&!modal.hidden))return null;
   const floorAction=projectsHall.huntAction(navigation.getPlayerPosition(),navigation.getMode(),camera);
   if(floorAction)return floorAction;
+  // Door anchors stay at the doorway even when the leaves swing open.
+  const player=navigation.getPlayerPosition();
+  let nearest=null,best=2.0**2;
+  for(const action of proximityActions){
+    const dx=player.x-action.proximity.x,dz=player.z-action.proximity.z;
+    const distance=dx*dx+dz*dz;
+    if(distance<=best){nearest=action;best=distance;}
+  }
+  if(nearest)return nearest;
   camera.updateMatrixWorld(true);
   raycaster.setFromCamera(new THREE.Vector2(0,0),camera);
   raycaster.far=3;
@@ -647,7 +658,8 @@ function getInteraction(){
   if(!hit)return null;
   raycaster.far=hit.distance+.015;
   const blocker=raycaster.intersectObjects(scene.children.filter(o=>!o.userData.decoration&&o.visible),true).find(h=>h.object.visible&&h.object.material?.depthTest!==false);
-  return blocker?targets.get(blocker.object)||null:null;
+  const aimed=blocker?targets.get(blocker.object):null;
+  return aimed&&!aimed.proximity?aimed:null;
 }
 function closeProject(){
   if(modal)modal.hidden=true;
