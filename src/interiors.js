@@ -48,9 +48,8 @@ export function createInteriors({scene,obstacles}){
       const inside=Math.abs(p.x-x)<w/2&&Math.abs(p.z-z)<d/2;
       top.visible=!(inside&&mode==='aerial');
       const nearby=mode==='first'&&Math.abs(p.x-x)<w/2+2&&Math.abs(p.z-z)<d/2+2;
-      // Só as duas luzes mais próximas entram no shader global.
-      const closest=nearby?localLights.slice().sort((a,b)=>Math.hypot(p.x-x-a.position.x,p.z-z-a.position.z)-Math.hypot(p.x-x-b.position.x,p.z-z-b.position.z)).slice(0,2):[];
-      for(const l of localLights)l.visible=closest.includes(l);
+      // Iluminação estável por edifício, incluindo a aproximação à entrada.
+      for(const l of localLights)l.visible=nearby;
     }
     rooms.push({update});
     function light(X,Z,color=0xffecd4,fixture=true,Y=3.0){const l=new THREE.PointLight(color,18,8,2);l.position.set(X,Y,Z);l.visible=false;localLights.push(l);group.add(l);if(fixture)box(.85,.06,.36,X,h-.12,Z,lit,false,top);}
@@ -112,7 +111,7 @@ export function createInteriors({scene,obstacles}){
     const {box,light,partition,table,chair}=r;
     dutchFacade({scene,x:-19,z:34,w:6.2,d:12,h:7.4,floors:3,roofParent:r.top,sideWindows:false});
     // Fontes de luz visíveis sob o teto falso (face inferior a 3.13 m).
-    // Mantém três PointLights e o limite de duas luzes ativas por divisão.
+    // Mantém três PointLights, ativadas em conjunto com o edifício.
     const lampShell=mat(0x46413b);
     const lampGlow=new THREE.MeshStandardMaterial({color:0xfff2da,emissive:0xffdfab,emissiveIntensity:.65,roughness:.6});
     function cylinder(radiusTop,radiusBottom,height,X,Y,Z,material){
