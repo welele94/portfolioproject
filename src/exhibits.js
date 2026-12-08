@@ -164,7 +164,6 @@ export function buildExhibits({scene,obstacles,projects,interactables,aircraft})
  const roof=box(xmax-xmin, .15,zmax-zmin,(xmin+xmax)/2,4.30,(zmin+zmax)/2,clubWall);
  roof.userData.noBatch=true;
  for(const z of [doorA,doorB]){box(.22,2.65,.14,xmax+.12,1.505,z,brass);box(.08,2.4,.045,xmax+.25,1.4,z,rose);}box(.24,.12,doorB-doorA+.25,xmax+.12,2.78,(doorA+doorB)/2,brass);
- const clubSign=screen('BUDDHA CLUB','Entrada',xmax+.085,2.95,(doorA+doorB)/2,1.68,.56,'#e2a2ff',Math.PI/2);attach(clubSign,projects[0],'Explorar Buddha Club');
  for(const z of [-8.7,2.45])box(6.6,.065,.09,15.48,3.8,z,violet);
  // Projector cone has its apex at the lens, base on the dance floor.
  const beams=[],aim=new THREE.Vector3(),origin=new THREE.Vector3(),down=new THREE.Vector3(0,-1,0);
