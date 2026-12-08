@@ -103,7 +103,7 @@ export function createProjectsHall({scene, obstacles}) {
     });
   }
   syncDoor(0);
-  const doorAction={meshes:doorMeshes,label:()=>doorOpen?'Fechar porta':'Abrir porta',activate:()=>{doorOpen=!doorOpen;if(doorOpen)scene.userData.projectsWelcome=true;}};
+  const doorAction={proximity:{x:cx,z:2},meshes:doorMeshes,label:()=>doorOpen?'Fechar porta':'Abrir porta',activate:()=>{doorOpen=!doorOpen;if(doorOpen)scene.userData.projectsWelcome=true;}};
   const roof=solid(width+.7,.38,depth+.7,cx,height+.21,cz,roofMaterial);roof.userData.noBatch=true;
   // A placa de fachada continua visível; não flutua no teto.
   const nameSign=new THREE.Mesh(new THREE.PlaneGeometry(10,2.4),
