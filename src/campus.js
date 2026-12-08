@@ -498,6 +498,24 @@ function addPathVegetation(){
     dummy.scale.set(p.len,height,width);dummy.updateMatrix();hedge.setMatrixAt(i,dummy.matrix);
     hedge.setColorAt(i,color.setScalar(.94+.06*Math.sin(i*1.7)));
   });
+  // Merge collinear adjacent hedge pieces into oriented collision boxes.
+  // Build after placement so collider registration cannot affect clear().
+  const hedgeRuns=[];
+  for(const p of pieces){
+    const last=hedgeRuns.at(-1);
+    const ux=Math.cos(p.yaw),uz=-Math.sin(p.yaw);
+    if(last&&Math.abs(Math.sin(last.angle-p.yaw))<1e-6&&Math.cos(last.angle-p.yaw)>.999999){
+      const dx=p.x-last.x,dz=p.z-last.z;
+      const along=dx*ux+dz*uz,across=-dx*uz+dz*ux;
+      if(Math.abs(across)<1e-5&&along>0&&along<=last.w/2+p.len/2+1e-5){
+        const extension=Math.max(0,along+p.len/2-last.w/2);
+        last.x+=ux*extension/2;last.z+=uz*extension/2;last.w+=extension;
+        continue;
+      }
+    }
+    hedgeRuns.push({type:'oriented',x:p.x,z:p.z,w:p.len,d:width,angle:p.yaw});
+  }
+  obstacles.push(...hedgeRuns);
   hedge.instanceMatrix.needsUpdate=true;hedge.instanceColor.needsUpdate=true;
   hedge.castShadow=false;hedge.receiveShadow=false;hedge.userData.decoration=true;
   hedge.computeBoundingSphere();scene.add(hedge);
