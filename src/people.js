@@ -89,8 +89,13 @@ export function createPeople({scene,obstacles}){
  // Garden: occupy a real bench and follow the existing western garden path.
  person({x:6.35,z:15,y:.24,yaw:-Math.PI/2,pose:'seated',shirt:0x9b684c,trousers:0x355774,style:'long',skin:0xe1b18c,height:1.67,dialogue:gardenDialogue});
  person({x:-8.5,z:31,y:.15,pose:'walk',shirt:0x51755e,trousers:0x3c4659,skin:0xbb815c,route:[[-8.5,31],[-7.6,27.5],[-6.0,23],[-4.0,19.5]],phase:1.2,dialogue:gardenDialogue});
- // Runner: a closed loop around the central fountain, on the paved plaza.
- const runRoute=Array.from({length:25},(_,i)=>{const a=i/24*Math.PI*2;return [4.1*Math.cos(a),15+4.1*Math.sin(a)];});
+ // Runner: follow the pedestrian network, visiting the residential area,
+ // UAb, Projects and the logistics avenue before returning to the plaza.
+ const runRoute=[[3.5,11.8],[7.8,7.3],[13.2,5.2],[20,5],[20,3.1],
+ [20,5],[13.2,5.2],[7.8,7.3],[3.5,11.8],[4.5,15],[4.2,18.4],
+ [8.5,24],[9.2,32],[9.8,42],[20,42],[9.8,42],[-9,42],[-19,42],
+ [-9,42],[-8.5,31],[-6,23],[-3.4,18.3],[-4.1,15],[-3.2,12.4],
+ [0,10],[0,-25],[0,-41.6],[18,-41.6],[0,-41.6],[0,-25],[0,10],[3.5,11.8]];
  person({x:4.1,z:15,y:.15,height:1.64,pose:'run',shirt:0x1685a0,trousers:0x242c38,skin:0xd9a17c,route:runRoute,phase:2});
  // DACHSER: reception employee behind desk; warehouse worker on the southern pedestrian strip.
  person({x:20.3,z:-49.1,y:.27,yaw:0,pose:'typing',shirt:0x2872ab,skin:0xd9a57c,style:'bun',height:1.68,phase:2});
