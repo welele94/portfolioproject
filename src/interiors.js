@@ -131,7 +131,7 @@ export function createInteriors({scene,obstacles}){
     cylinder(.014,.014,.37,1.85,2.89,.1,lampShell);
     cylinder(.12,.28,.23,1.85,2.59,.1,lampShell);
     cylinder(.24,.24,.025,1.85,2.46,.1,lampGlow);
-    light(0,-.35,0xffecd4,false,2.75);
+    light(1.85,.1,0xffecd4,false,2.40);
     // Focos embutidos sobre a bancada: difusores emissivos, sem luzes dinâmicas extra.
     for(const Z of [-1.35,-.30,.75]){
       cylinder(.085,.085,.045,-2.36,3.105,Z,lampShell);
