@@ -173,6 +173,14 @@ for(const x of [-perimeterX,perimeterX])plane(5.5,sideRoadEnd-sideRoadStart,x,(s
 const roadPaint=mat('#d6d5ca');
 for(let x=-30;x<=30;x+=6)for(const z of [-94,45])plane(2.2,.09,x,z,roadPaint,.091);
 for(let z=-90;z+1.1<=sideRoadEnd;z+=6)for(const x of [-perimeterX,perimeterX])plane(.09,2.2,x,z,roadPaint,.091);
+// UAb parking: seven 2.5 m bays, 5 m deep, with a 6 m access aisle.
+// The east edge meets the perimeter road exactly; the lot stays between both buildings.
+const uabParking={left:11.75,right:29.25,near:10.5,far:21.5,bayWidth:2.5};
+plane(17.5,11,20.5,16,road,.06);
+for(let i=0;i<=7;i++)plane(.075,4.9,uabParking.left+i*uabParking.bayWidth,19.0,roadPaint,.091);
+plane(17.5,.075,20.5,21.45,roadPaint,.091);
+// Small kerb and pedestrian connection behind the university.
+plane(17.5,.65,20.5,21.825,pavement,.085);
 // Rede pedonal orgânica: curvas suaves, praça central e acessos por destino.
 const pedestrianAreas=[];
 function pathDistance(x,z,p){
@@ -215,6 +223,8 @@ function walk(x1,z1,x2,z2,width=3){walkCurve([[x1,z1],[x2,z2]],width);}
 walk(-25.4,42,20,42,3);
 for(const x of [-25.4,-19,-12.6])walk(x,40,x,42,2.4);
 walk(20,40.5,20,42,2.4);
+// Link the car park to the existing university pedestrian route without crossing the building.
+walkCurve([[11.75,22.5],[10.6,22.5],[8.5,24]],1.5);
 // Eixo principal: saída da Casa, praça e porta dos Projetos.
 walkCurve([[-9,42],[-8.5,31],[-6,23],[-3.4,18.3]],3.2);
 pavedCircle(0,15,5.6);
@@ -445,6 +455,7 @@ function addPathVegetation(){
   }
   function clear(x,z){
     if(Math.abs(x)>25.9||Math.abs(z)>42)return false;
+    if(x>uabParking.left-.5&&x<uabParking.right+.5&&z>uabParking.near-.5&&z<uabParking.far+.8)return false;
     if(Math.abs(x-residentialRoad.x)<residentialRoad.w/2+.38&&Math.abs(z-residentialRoad.z)<residentialRoad.d/2+.38)return false;
     if(Math.abs(x+19.7)<10&&Math.abs(z-23.5)<2.7)return false;
     if(Math.abs(x+10.4)<2.7&&Math.abs(z-21.5)<2.7)return false;
@@ -585,8 +596,10 @@ function addParkedCars(){
  }
  car(-11.55,-15,0,'#385c83');
  car(-11.55,4,0,'#b9bdc3',true);
- car(33.45,14,0,'#8b3338');
- car(33.45,7,Math.PI,'#e5e3dc',true);
+ car(15.5,19,0,'#8b3338');
+ car(20.5,19,Math.PI,'#e5e3dc',true);
+ car(25.5,19,0,'#596b7b');
+ car(28,19,Math.PI,'#314c45',true);
  car(19,-81,Math.PI,'#263f53');
  car(23,-81,Math.PI,'#9b9ea2',true);
 }
