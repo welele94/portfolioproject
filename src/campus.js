@@ -524,12 +524,24 @@ function addPathVegetation(){
 // Use the existing residential street and perimeter asphalt, not footpaths.
 function addParkedCars(){
  const tyres=mat('#22262a'),glass=mat('#344a60',{roughness:.3}),trim=mat('#252b32'),rims=mat('#9fa8b0'),headlamps=mat('#f0eee0'),tail=mat('#a52931');
- const wheelGeo=new THREE.CylinderGeometry(.31,.31,.19,12),hubGeo=new THREE.CylinderGeometry(.17,.17,.025,10);
+ const wheelGeo=new THREE.CylinderGeometry(.31,.31,.19,16),hubGeo=new THREE.CylinderGeometry(.17,.17,.025,12);
+ // Shared rounded body geometry: a small bevel rather than high-poly curves.
+ const outline=new THREE.Shape();
+ outline.moveTo(-.73,-1.91);outline.lineTo(.73,-1.91);outline.lineTo(.79,-1.79);outline.lineTo(.79,1.79);outline.lineTo(.73,1.91);outline.lineTo(-.73,1.91);outline.lineTo(-.79,1.79);outline.lineTo(-.79,-1.79);outline.closePath();
+ const bodyGeo=new THREE.ExtrudeGeometry(outline,{depth:.41,bevelEnabled:true,bevelThickness:.05,bevelSize:.05,bevelSegments:1,steps:1});
+ bodyGeo.rotateX(-Math.PI/2);bodyGeo.translate(0,.365,0);
+ const cv=document.createElement('canvas');cv.width=cv.height=64;const ctx=cv.getContext('2d');
+ const grad=ctx.createRadialGradient(32,32,5,32,32,32);grad.addColorStop(0,'rgba(0,0,0,0.45)');grad.addColorStop(.62,'rgba(0,0,0,0.30)');grad.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=grad;ctx.fillRect(0,0,64,64);
+ const shadowTexture=new THREE.CanvasTexture(cv);
+ const contactMat=new THREE.MeshBasicMaterial({map:shadowTexture,transparent:true,depthWrite:false,toneMapped:false});
+ const contactGeo=new THREE.PlaneGeometry(2.5,4.9);
+ const seam=mat('#283039'),handle=mat('#9aa4ae');
  function car(x,z,yaw,color,estate=false){
-  const g=new THREE.Group();g.position.set(x,.105,z);g.rotation.y=yaw;scene.add(g);
+  const g=new THREE.Group();g.position.set(x,Math.abs(x-11.55)<.01?.10:(x<0?.10:z<-70?.09:.085),z);g.rotation.y=yaw;scene.add(g);
+  const shadow=new THREE.Mesh(contactGeo,contactMat);shadow.rotation.x=-Math.PI/2;shadow.position.y=.002;shadow.userData.decoration=true;g.add(shadow);
   const paint=mat(color,{roughness:.37,metalness:.16});
   const part=(w,h,d,X,Y,Z,m)=>block(w,h,d,X,Y,Z,m,g,false);
-  part(1.68,.51,4.02,0,.57,0,paint);
+  const body=new THREE.Mesh(bodyGeo,paint);body.receiveShadow=true;g.add(body);
   part(1.59,.16,3.90,0,.29,0,trim);
   // Tapered glazed cabin with sloped front/rear windows.
   const shape=new THREE.Shape();shape.moveTo(-1.14,.80);shape.lineTo(-.71,1.32);shape.lineTo(estate?.77:.51,1.32);shape.lineTo(1.18,.80);shape.closePath();
@@ -539,6 +551,10 @@ function addParkedCars(){
   for(const side of [-1,1]){
    part(.045,.43,.085,side*.733,1.07,-.08,trim);
    part(.065,.10,.34,side*.83,.91,.52,paint);
+   // Fine door seams and handles, slightly above the body surface.
+   for(const zz of [-.98,-.02,.98])part(.009,.37,.014,side*.842,.57,zz,seam);
+   for(const zz of [-.67,.31])part(.025,.045,.14,side*.851,.73,zz,handle);
+   part(.012,.024,1.96,side*.842,.39,0,seam);
    for(const zz of [-1.28,1.28]){
     const w=new THREE.Mesh(wheelGeo,tyres);w.rotation.z=Math.PI/2;w.position.set(side*.82,.31,zz);g.add(w);
     const h=new THREE.Mesh(hubGeo,rims);h.rotation.z=Math.PI/2;h.position.set(side*.925,.31,zz);g.add(h);
@@ -546,8 +562,9 @@ function addParkedCars(){
    part(.39,.17,.055,side*.55,.66,2.015,headlamps);
    part(.38,.16,.055,side*.55,.65,-2.015,tail);
   }
-  part(.45,.12,.04,0,.45,-2.03,headlamps);
-  part(.45,.12,.04,0,.45,2.03,headlamps);
+  part(.45,.12,.04,0,.45,-1.975,headlamps);
+  part(.45,.12,.04,0,.45,1.975,headlamps);
+  part(.95,.14,.035,0,.65,1.974,trim);
   obstacles.push({type:'oriented',x,z,w:1.9,d:4.12,angle:yaw});
  }
  car(-11.55,-15,0,'#385c83');
