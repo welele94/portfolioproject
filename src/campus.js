@@ -168,7 +168,7 @@ plane(64,146,0,-25,ground,0);
 plane(64,3.5,0,45,road,.06);
 plane(64,5.5,0,-94,road,.06);
 // Both side roads terminate before the southern building lots.
-const sideRoadStart=-91.25,sideRoadEnd=26.5;
+const sideRoadStart=-91.25,sideRoadEnd=19.5;
 for(const x of [-29,29])plane(5.5,sideRoadEnd-sideRoadStart,x,(sideRoadStart+sideRoadEnd)/2,road,.06);
 // Marcações discretas no eixo das estradas periféricas.
 const roadPaint=mat('#d6d5ca');
@@ -237,7 +237,8 @@ for(let k=0;k<5;k++)plane(4.5,.23,-10.4,-25.5+k*.36,roadPaint,.112);
 walkCurve([[-7.15,-25],[0,-25]],2.1);
 // Ramais rodoviários transversais nas extremidades, ligados à avenida exterior.
 // Partition the residential junction into non-overlapping rectangles.
-plane(13.55,4.6,-19.475,23.5,road,.075);
+// End residential spur before the tree and neighbouring house lot.
+plane(10.3,4.6,-17.85,23.5,road,.075);
 plane(4.6,2.8,-10.4,22.4,road,.075);
 plane(2.6,2.0,-11.4,24.8,road,.075);
 for(let k=0;k<5;k++)plane(.23,4.5,-9.6+k*.36,23.5,roadPaint,.112);
@@ -585,7 +586,7 @@ function addParkedCars(){
  car(-11.55,-15,0,'#385c83');
  car(-11.55,4,0,'#b9bdc3',true);
  car(27.8,14,0,'#8b3338');
- car(27.8,21,Math.PI,'#e5e3dc',true);
+ car(27.8,7,Math.PI,'#e5e3dc',true);
  car(19,-81,Math.PI,'#263f53');
  car(23,-81,Math.PI,'#9b9ea2',true);
 }
