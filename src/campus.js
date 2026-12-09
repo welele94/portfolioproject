@@ -435,6 +435,13 @@ tree(25.5,25,.85);
 function addPathVegetation(){
   const buildings=[[-19,34,19,12],[20,34,16,13],[0,-56,51,26],[20,-18,17,40],[-20.2,-3,11.2,40],[-15,-33,20,12]];
   const pieces=[],width=.52,height=.90;
+  // Separating-axis test for oriented hedge footprints, including crossing paths.
+  function overlaps(a,b){
+    const axes=p=>{const x=Math.cos(p.yaw),z=-Math.sin(p.yaw);return [[x,z],[-z,x]];};
+    const A=axes(a),B=axes(b),dx=b.x-a.x,dz=b.z-a.z;
+    const radius=(p,ax,u,v)=>p.len/2*Math.abs(ax[0]*u[0]+ax[1]*u[1])+width/2*Math.abs(ax[0]*v[0]+ax[1]*v[1]);
+    return [...A,...B].every(ax=>Math.abs(dx*ax[0]+dz*ax[1])<radius(a,ax,...A)+radius(b,ax,...B)-.0001);
+  }
   function clear(x,z){
     if(Math.abs(x)>25.9||Math.abs(z)>42)return false;
     if(Math.abs(x-residentialRoad.x)<residentialRoad.w/2+.38&&Math.abs(z-residentialRoad.z)<residentialRoad.d/2+.38)return false;
@@ -476,8 +483,12 @@ function addPathVegetation(){
           const t0=j/count,t1=(j+1)/count,tm=(t0+t1)/2;
           const x=p.x+tm*dx,z=p.z+tm*dz;
           if(![t0,tm,t1].every(t=>clear(p.x+t*dx,p.z+t*dz)))continue;
-          if(pieces.some(v=>Math.hypot(x-v.x,z-v.z)<.10))continue;
-          pieces.push({x,z,len:len/count+.12,yaw:Math.atan2(-dz,dx)});
+          const nominal=len/count;
+          const piece={x,z,len:Math.max(.01,nominal-.012),yaw:Math.atan2(-dz,dx)};
+          const near=pieces.filter(v=>Math.hypot(x-v.x,z-v.z)<(nominal+v.len)/2+width);
+          // Shorten only at angled joints or intersections; omit fully obstructed pieces.
+          while(piece.len>=Math.max(.025,nominal*.45)&&near.some(v=>overlaps(piece,v)))piece.len-=.012;
+          if(piece.len>=Math.max(.025,nominal*.45))pieces.push(piece);
         }
       }
     }
@@ -500,7 +511,7 @@ function addPathVegetation(){
   pieces.forEach((p,i)=>{
     dummy.position.set(p.x,height/2+.025,p.z);dummy.rotation.set(0,p.yaw,0);
     dummy.scale.set(p.len,height,width);dummy.updateMatrix();hedge.setMatrixAt(i,dummy.matrix);
-    hedge.setColorAt(i,color.setScalar(.94+.06*Math.sin(i*1.7)));
+    hedge.setColorAt(i,color.setRGB(.94+.04*Math.sin(i*1.7),.96+.035*Math.sin(i*1.7+.4),.91+.045*Math.sin(i*1.7+.8)));
   });
   // Merge collinear adjacent hedge pieces into oriented collision boxes.
   // Build after placement so collider registration cannot affect clear().
@@ -511,7 +522,7 @@ function addPathVegetation(){
     if(last&&Math.abs(Math.sin(last.angle-p.yaw))<1e-6&&Math.cos(last.angle-p.yaw)>.999999){
       const dx=p.x-last.x,dz=p.z-last.z;
       const along=dx*ux+dz*uz,across=-dx*uz+dz*ux;
-      if(Math.abs(across)<1e-5&&along>0&&along<=last.w/2+p.len/2+1e-5){
+      if(Math.abs(across)<1e-5&&along>0&&along<=last.w/2+p.len/2+.015){
         const extension=Math.max(0,along+p.len/2-last.w/2);
         last.x+=ux*extension/2;last.z+=uz*extension/2;last.w+=extension;
         continue;
