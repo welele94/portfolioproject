@@ -165,14 +165,17 @@ function buildingMarker(name,x,z,yaw=0){
 // Terreno vertical, 64 m de largura por 96 m de comprimento.
 plane(64,146,0,-25,ground,0);
 // Road surfaces meet edge to edge instead of overlapping at the corners.
-plane(64,3.5,0,45,road,.06);
+// Keep the southern street only in the central gap between the residential lots and UAb.
+// Residential frontage ends at x=-9.45; UAb starts at x=11.4 including facade details.
+plane(18,3.5,1,45,road,.06);
 plane(64,5.5,0,-94,road,.06);
 // Both side roads terminate before the southern building lots.
 const sideRoadStart=-91.25,sideRoadEnd=19.5;
 for(const x of [-29,29])plane(5.5,sideRoadEnd-sideRoadStart,x,(sideRoadStart+sideRoadEnd)/2,road,.06);
 // Marcações discretas no eixo das estradas periféricas.
 const roadPaint=mat('#d6d5ca');
-for(let x=-28;x<=28;x+=6)for(const z of [-94,45])plane(2.2,.09,x,z,roadPaint,.091);
+for(let x=-28;x<=28;x+=6)plane(2.2,.09,x,-94,roadPaint,.091);
+for(let x=-6;x<=6;x+=6)plane(2.2,.09,x,45,roadPaint,.091);
 for(let z=-90;z+1.1<=sideRoadEnd;z+=6)for(const x of [-29,29])plane(.09,2.2,x,z,roadPaint,.091);
 // Rede pedonal orgânica: curvas suaves, praça central e acessos por destino.
 const pedestrianAreas=[];
