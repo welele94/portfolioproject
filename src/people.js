@@ -103,28 +103,35 @@ export function createPeople({scene,obstacles}){
  // UAb: reader at the library chair, student at one classroom desk.
  person({x:14.5,z:38.1,y:.27,yaw:Math.PI,pose:'reading',book:true,shirt:0x9a6b83,trousers:0x424a5d,style:'long',skin:0xb47c59,height:1.65,phase:3});
  person({x:22.1,z:31.5,y:.27,yaw:Math.PI,pose:'reading',shirt:0x57718d,trousers:0x434650,skin:0xe2b28f,phase:5});
- // Projects: a visitor beside, not on, the HuntRed playing field.
- person({x:20.9,z:-19.5,yaw:-Math.PI/2,pose:'visitor',shirt:0x98724e,trousers:0x414f68,skin:0xc38e70,style:'bun',phase:6});
+ // The interactive host is the only NPC in the Projects hall.
  // Host: reuse the existing personal avatar, scaled to human height.
  const host=createAvatar(),avatar=host.group;
  avatar.updateMatrixWorld(true);
  const bounds=new THREE.Box3().setFromObject(avatar),scale=1.64/(bounds.max.y-bounds.min.y);
- avatar.scale.setScalar(scale);avatar.position.set(20,.18-bounds.min.y*scale,-2.4);avatar.rotation.y=0;
- scene.add(avatar);obstacles.push({type:'circle',x:20,z:-2.4,r:.30});
+ avatar.scale.setScalar(scale);avatar.position.set(25,.18-bounds.min.y*scale,-2.4);avatar.rotation.y=0;
+ scene.add(avatar);obstacles.push({type:'circle',x:25,z:-2.4,r:.30});
  // Compact standing coding station, inside the entrance and clear of the main aisle.
- const desk=new THREE.Group();desk.position.set(20,.18,-1.45);desk.rotation.y=Math.PI;scene.add(desk);
+ const desk=new THREE.Group();desk.position.set(25,.18,-1.45);desk.rotation.y=Math.PI;scene.add(desk);
  cube(desk,0x936746,0,1.05,0,3.1,.10,.75);cube(desk,0x26323d,0,.54,-.27,3.0,.95,.16);cube(desk,0x19dcff,0,.88,-.36,2.85,.045,.025);
  for(const x of [-.45,.45])cube(desk,0x222c36,x,.51,0,.065,1.02,.46);
- cube(desk,0x202832,0,1.19,-.16,.06,.24,.08);cube(desk,0x202832,0,1.12,-.16,.30,.03,.20);
- cube(desk,0x111924,0,1.42,-.16,.78,.45,.065);
+ // Three monitors, with independent stands, and a desktop tower.
+ for(const x of [-.84,0,.84]){
+ cube(desk,0x202832,x,1.19,-.16,.06,.24,.08);cube(desk,0x202832,x,1.12,-.16,.30,.03,.20);
+ cube(desk,0x111924,x,1.42,-.16,.78,.45,.065);
+ }
+ cube(desk,0x202832,1.28,.34,.05,.25,.48,.38);cube(desk,0x19dcff,1.28,.49,.248,.11,.018,.012);
  const cv=document.createElement('canvas');cv.width=512;cv.height=288;const ctx=cv.getContext('2d');const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;
- const display=new THREE.Mesh(new THREE.PlaneGeometry(.72,.39),new THREE.MeshBasicMaterial({map:tex,toneMapped:false}));display.position.set(0,1.42,-.124);desk.add(display);
+ function screenPanel(x,texture){const display=new THREE.Mesh(new THREE.PlaneGeometry(.72,.39),new THREE.MeshBasicMaterial({map:texture,toneMapped:false}));display.position.set(x,1.42,-.124);desk.add(display);}
+ screenPanel(0,tex);
+ for(const [x,title,lines] of [[-.84,'PORTFOLIO / FILES',['src/','  campus.js','  dialogue.js','  exhibits.js','  navigation.js','images/']],[.84,'PROJECTS / BUILD',['Buddha Club','HuntRed','Help!','NextSeat','---','Local 3D workspace']]]){
+ const c=document.createElement('canvas');c.width=512;c.height=288;const p=c.getContext('2d');p.fillStyle='#101c2c';p.fillRect(0,0,512,288);p.fillStyle='#31465c';p.fillRect(0,0,512,35);p.font='18px monospace';p.fillStyle='#e5edf4';p.fillText(title,14,24);p.font='20px monospace';lines.forEach((line,i)=>{p.fillStyle=i%2?'#9ed9b6':'#8cbfff';p.fillText(line,20,68+i*34);});const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;screenPanel(x,t);
+ }
  cube(desk,0x151d27,0,1.102,.14,.53,.025,.16);cube(desk,0x151d27,.38,1.108,.14,.09,.04,.13);
- obstacles.push({type:'box',x:20,z:-1.45,w:3.1,d:.75});
+ obstacles.push({type:'box',x:25,z:-1.45,w:3.1,d:.75});
  let codeTick=-1;function drawCode(t){const tick=Math.floor(t*2);if(tick===codeTick)return;codeTick=tick;ctx.fillStyle='#111b2b';ctx.fillRect(0,0,512,288);ctx.fillStyle='#31465c';ctx.fillRect(0,0,512,32);ctx.font='16px monospace';ctx.fillStyle='#d5e7f2';ctx.fillText('portfolio / campus.js',14,22);const lines=["import * as THREE from 'three';",'const scene = new THREE.Scene();','function update(dt) {','  projects.update(dt);','  people.update(dt);','  renderer.render(scene, camera);','}'];for(let j=0;j<lines.length;j++){ctx.fillStyle='#72849a';ctx.fillText(String(j+1),12,60+j*28);ctx.fillStyle=j%2?'#91d9b5':'#84bdff';ctx.fillText(lines[j],42,60+j*28);}if(tick%2===0){ctx.fillStyle='#e3f3ff';ctx.fillRect(42,250,9,17);}tex.needsUpdate=true;}drawCode(0);
  const hostMeshes=[];avatar.traverse(o=>{if(o.isMesh){o.userData.noBatch=true;hostMeshes.push(o);}});
  let talking=false,hostTime=0,visits=0;
- const arrow=new THREE.Mesh(new THREE.ConeGeometry(.22,.42,16),new THREE.MeshBasicMaterial({color:0xffd42a,toneMapped:false}));arrow.rotation.z=Math.PI;arrow.position.set(20,2.45,-2.4);arrow.visible=false;arrow.userData.noBatch=true;scene.add(arrow);
+ const arrow=new THREE.Mesh(new THREE.ConeGeometry(.22,.42,16),new THREE.MeshBasicMaterial({color:0xffd42a,toneMapped:false}));arrow.rotation.z=Math.PI;arrow.position.set(25,2.45,-2.4);arrow.visible=false;arrow.userData.noBatch=true;scene.add(arrow);
  const welcome=document.createElement('div');welcome.style.cssText='position:fixed;top:18%;left:50%;transform:translateX(-50%);background:#142333ed;color:#ffe178;padding:10px 18px;border-radius:8px;z-index:5;pointer-events:none;font:600 15px system-ui';welcome.hidden=true;document.body.append(welcome);
  interactables.push({meshes:hostMeshes,label:()=> 'Falar com Micael',activate:()=>({dialogue:visits?{...micaelDialogue,start:'return'}:micaelDialogue,onTalk:()=>{talking=true;visits++;arrow.visible=false;welcome.hidden=true;},onDone:()=>{talking=false;}})});
  people.push({update(dt,player,camera,mode){if(camera.position.distanceToSquared(avatar.position)>65*65)return;hostTime+=dt;
