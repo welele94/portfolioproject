@@ -5,7 +5,7 @@ export const micaelDialogue={
  "start": "welcome",
  "nodes": {
   "welcome": {
-   "text": "Olá! Chegaste à parte em que as ideias ganham forma. Em vez de te mostrar quatro páginas de texto, preferi deixar-te entrar nos projetos.",
+   "text": "Olá! Chegaste à parte em que as ideias ganham forma. Em vez de te mostrar quatro páginas de texto, criei uma exposição que reúne os meus projetos.",
    "choices": [
     [
      "Continuar",
@@ -14,7 +14,7 @@ export const micaelDialogue={
    ]
   },
   "intro": {
-   "text": "Cada um tem um desafio diferente. Há espaço para experimentar, errar e descobrir coisas. Por onde queres começar?",
+   "text": "Cada projeto tem uma apresentação diferente. Alguns incluem demonstrações que podes experimentar, enquanto outros mostram o conceito e o trabalho desenvolvido. Por onde queres começar?",
    "choices": [
     [
      "Quero conhecer os projetos",
@@ -86,7 +86,7 @@ export const micaelDialogue={
    ]
   },
   "buddhaDetail": {
-   "text": "Podes ver os trabalhos originais nos quadros. A discoteca à tua frente é uma interpretação em três dimensões, não apenas uma fotografia ampliada.",
+   "text": "Podes conhecer o website original através das imagens nos quadros. A discoteca é uma representação em três dimensões do seu conceito, não uma versão jogável do website.",
    "choices": [
     [
      "E os outros projetos?",
@@ -289,7 +289,7 @@ export const micaelDialogue={
    ]
   },
   "end": {
-   "text": "Boa exploração! Não tenhas medo de experimentar. Os projetos estão aqui precisamente para isso.",
+   "text": "Boa exploração! Aproveita para conhecer os quatro projetos e experimentar as demonstrações disponíveis.",
    "choices": []
   }
  }
@@ -454,7 +454,7 @@ export const gardenDialogue={
    ]
   },
   "places": {
-   "text": "A casa fala das origens, a universidade dos estudos e a DACHSER do percurso profissional. Mas se quiseres experimentar aquilo que ele constrói, o edifício dos Projetos é o melhor sítio.",
+   "text": "A casa fala das origens, a universidade dos estudos e a DACHSER do percurso profissional. Mas se quiseres conhecer aquilo que ele constrói, o edifício dos Projetos é o melhor sítio.",
    "choices": [
     [
      "Onde fica?",
