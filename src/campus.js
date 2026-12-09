@@ -167,12 +167,13 @@ plane(64,146,0,-25,ground,0);
 // Road surfaces meet edge to edge instead of overlapping at the corners.
 plane(64,3.5,0,45,road,.06);
 plane(64,5.5,0,-94,road,.06);
-plane(5.5,134.5,-29,-24,road,.06);
-plane(5.5,134.5,29,-24,road,.06);
+// Both side roads terminate before the southern building lots.
+const sideRoadStart=-91.25,sideRoadEnd=26.5;
+for(const x of [-29,29])plane(5.5,sideRoadEnd-sideRoadStart,x,(sideRoadStart+sideRoadEnd)/2,road,.06);
 // Marcações discretas no eixo das estradas periféricas.
 const roadPaint=mat('#d6d5ca');
 for(let x=-28;x<=28;x+=6)for(const z of [-94,45])plane(2.2,.09,x,z,roadPaint,.091);
-for(let z=-90;z<=36;z+=6)for(const x of [-29,29])plane(.09,2.2,x,z,roadPaint,.091);
+for(let z=-90;z+1.1<=sideRoadEnd;z+=6)for(const x of [-29,29])plane(.09,2.2,x,z,roadPaint,.091);
 // Rede pedonal orgânica: curvas suaves, praça central e acessos por destino.
 const pedestrianAreas=[];
 function pathDistance(x,z,p){
@@ -572,7 +573,7 @@ function addParkedCars(){
  }
  car(-11.55,-15,0,'#385c83');
  car(-11.55,4,0,'#b9bdc3',true);
- car(27.8,32,0,'#8b3338');
+ car(27.8,14,0,'#8b3338');
  car(27.8,21,Math.PI,'#e5e3dc',true);
  car(19,-81,Math.PI,'#263f53');
  car(23,-81,Math.PI,'#9b9ea2',true);
