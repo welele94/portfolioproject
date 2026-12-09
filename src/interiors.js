@@ -477,6 +477,7 @@ export function createInteriors({scene,obstacles}){
     // Espera junto à parede, sem ocupar a porta.
     for(const Z of [10.1,11.1]){box(.75,.40,.86,24.5,.51,Z,fabric,true);box(.16,.67,.86,24.82,.85,Z,fabric);}
     box(.65,.12,.70,23.3,.67,10.6,deskTop,true);
+    for(const dx of [-.245,.245])for(const dz of [-.265,.265])box(.065,.429,.065,23.3+dx,.3955,10.6+dz,steel);
     // Open office com seis postos, acesso de 2 m entre as filas.
     for(const X of [14.2,20.7])for(const Z of [-.8,2.2,5.0]){
       table(X,Z,2.7,.85);computer(X-.62,Z);computer(X+.62,Z);chair(X,Z+.9);
