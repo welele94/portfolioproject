@@ -520,6 +520,45 @@ function addPathVegetation(){
   hedge.castShadow=false;hedge.receiveShadow=false;hedge.userData.decoration=true;
   hedge.computeBoundingSphere();scene.add(hedge);
 }
+// Compact parked cars, static geometry, no extra lights or animations.
+// Use the existing residential street and perimeter asphalt, not footpaths.
+function addParkedCars(){
+ const tyres=mat('#22262a'),glass=mat('#344a60',{roughness:.3}),trim=mat('#252b32'),rims=mat('#9fa8b0'),headlamps=mat('#f0eee0'),tail=mat('#a52931');
+ const wheelGeo=new THREE.CylinderGeometry(.31,.31,.19,12),hubGeo=new THREE.CylinderGeometry(.17,.17,.025,10);
+ function car(x,z,yaw,color,estate=false){
+  const g=new THREE.Group();g.position.set(x,.105,z);g.rotation.y=yaw;scene.add(g);
+  const paint=mat(color,{roughness:.37,metalness:.16});
+  const part=(w,h,d,X,Y,Z,m)=>block(w,h,d,X,Y,Z,m,g,false);
+  part(1.68,.51,4.02,0,.57,0,paint);
+  part(1.59,.16,3.90,0,.29,0,trim);
+  // Tapered glazed cabin with sloped front/rear windows.
+  const shape=new THREE.Shape();shape.moveTo(-1.14,.80);shape.lineTo(-.71,1.32);shape.lineTo(estate?.77:.51,1.32);shape.lineTo(1.18,.80);shape.closePath();
+  const cabin=new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth:1.45,bevelEnabled:false}),glass);
+  cabin.rotation.y=-Math.PI/2;cabin.position.x=.725;g.add(cabin);
+  part(1.49,.07,estate?1.48:1.23,0,1.35,estate?.03:-.1,paint);
+  for(const side of [-1,1]){
+   part(.045,.43,.085,side*.733,1.07,-.08,trim);
+   part(.065,.10,.34,side*.83,.91,.52,paint);
+   for(const zz of [-1.28,1.28]){
+    const w=new THREE.Mesh(wheelGeo,tyres);w.rotation.z=Math.PI/2;w.position.set(side*.82,.31,zz);g.add(w);
+    const h=new THREE.Mesh(hubGeo,rims);h.rotation.z=Math.PI/2;h.position.set(side*.925,.31,zz);g.add(h);
+   }
+   part(.39,.17,.055,side*.55,.66,2.015,headlamps);
+   part(.38,.16,.055,side*.55,.65,-2.015,tail);
+  }
+  part(.45,.12,.04,0,.45,-2.03,headlamps);
+  part(.45,.12,.04,0,.45,2.03,headlamps);
+  obstacles.push({type:'oriented',x,z,w:1.9,d:4.12,angle:yaw});
+ }
+ car(-11.55,-15,0,'#385c83');
+ car(-11.55,4,0,'#b9bdc3',true);
+ car(27.8,32,0,'#8b3338');
+ car(27.8,21,Math.PI,'#e5e3dc',true);
+ car(19,-81,Math.PI,'#263f53');
+ car(23,-81,Math.PI,'#9b9ea2',true);
+}
+addParkedCars();
+
 addPathVegetation();
 
 // Referência de escala: H mostra/esconde silhueta de 1.75 m no jardim.
