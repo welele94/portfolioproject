@@ -93,8 +93,10 @@ export function dutchRow({scene,x,z,length=40,depth=12,height=8.7}){
   const count=6,bay=length/count;
   for(let j=0;j<count;j++){
     const xx=-length/2+bay*(j+.5),bw=bay-.035,m=bricks[j%3];
-    const body=box(g,bw,height,depth,xx,height/2,0,m);body.castShadow=true;
-    box(g,bw,.35,depth+.08,xx,.175,0,base);
+    // Separate the masonry from the plinth vertically: no coplanar end faces.
+    const plinthHeight=.35;
+    const body=box(g,bw,height-plinthHeight,depth,xx,(height+plinthHeight)/2,0,m);body.castShadow=true;
+    box(g,bw,plinthHeight,depth+.08,xx,plinthHeight/2,0,base);
     for(const side of [-1,1]){
       const zz=side*(depth/2+.065),rot=side===1?0:Math.PI;
       for(let f=0;f<3;f++){
