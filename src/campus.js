@@ -162,21 +162,17 @@ function buildingMarker(name,x,z,yaw=0){
   addCircleObstacle(x,z,.14);
   pedestrianAreas.push({type:'circle',x,z,r:.23});
 }
-// Terreno vertical, 64 m de largura por 96 m de comprimento.
-plane(64,146,0,-25,ground,0);
-// Road surfaces meet edge to edge instead of overlapping at the corners.
-// Keep the southern street only in the central gap between the residential lots and UAb.
-// Residential frontage ends at x=-9.45; UAb starts at x=11.4 including facade details.
-plane(18,3.5,1,45,road,.06);
-plane(64,5.5,0,-94,road,.06);
-// Both side roads terminate before the southern building lots.
-const sideRoadStart=-91.25,sideRoadEnd=19.5;
-for(const x of [-29,29])plane(5.5,sideRoadEnd-sideRoadStart,x,(sideRoadStart+sideRoadEnd)/2,road,.06);
-// Marcações discretas no eixo das estradas periféricas.
+// Expanded campus: 3 m on each side, preserving all building positions.
+const campusWidth=70, perimeterX=32;
+plane(campusWidth,146,0,-25,ground,0);
+// Continuous rectangular perimeter, with no overlapping road surfaces.
+plane(campusWidth,3.5,0,45,road,.06);
+plane(campusWidth,5.5,0,-94,road,.06);
+const sideRoadStart=-91.25,sideRoadEnd=43.25;
+for(const x of [-perimeterX,perimeterX])plane(5.5,sideRoadEnd-sideRoadStart,x,(sideRoadStart+sideRoadEnd)/2,road,.06);
 const roadPaint=mat('#d6d5ca');
-for(let x=-28;x<=28;x+=6)plane(2.2,.09,x,-94,roadPaint,.091);
-for(let x=-6;x<=6;x+=6)plane(2.2,.09,x,45,roadPaint,.091);
-for(let z=-90;z+1.1<=sideRoadEnd;z+=6)for(const x of [-29,29])plane(.09,2.2,x,z,roadPaint,.091);
+for(let x=-30;x<=30;x+=6)for(const z of [-94,45])plane(2.2,.09,x,z,roadPaint,.091);
+for(let z=-90;z+1.1<=sideRoadEnd;z+=6)for(const x of [-perimeterX,perimeterX])plane(.09,2.2,x,z,roadPaint,.091);
 // Rede pedonal orgânica: curvas suaves, praça central e acessos por destino.
 const pedestrianAreas=[];
 function pathDistance(x,z,p){
@@ -241,7 +237,8 @@ walkCurve([[-7.15,-25],[0,-25]],2.1);
 // Ramais rodoviários transversais nas extremidades, ligados à avenida exterior.
 // Partition the residential junction into non-overlapping rectangles.
 // End residential spur before the tree and neighbouring house lot.
-plane(10.3,4.6,-17.85,23.5,road,.075);
+// Reconnect the residential spur to the widened western perimeter.
+plane(16.55,4.6,-20.975,23.5,road,.075);
 plane(4.6,2.8,-10.4,22.4,road,.075);
 plane(2.6,2.0,-11.4,24.8,road,.075);
 for(let k=0;k<5;k++)plane(.23,4.5,-9.6+k*.36,23.5,roadPaint,.112);
@@ -588,8 +585,8 @@ function addParkedCars(){
  }
  car(-11.55,-15,0,'#385c83');
  car(-11.55,4,0,'#b9bdc3',true);
- car(27.8,14,0,'#8b3338');
- car(27.8,7,Math.PI,'#e5e3dc',true);
+ car(33.45,14,0,'#8b3338');
+ car(33.45,7,Math.PI,'#e5e3dc',true);
  car(19,-81,Math.PI,'#263f53');
  car(23,-81,Math.PI,'#9b9ea2',true);
 }
