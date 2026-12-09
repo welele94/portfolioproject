@@ -164,10 +164,11 @@ function buildingMarker(name,x,z,yaw=0){
 }
 // Terreno vertical, 64 m de largura por 96 m de comprimento.
 plane(64,146,0,-25,ground,0);
+// Road surfaces meet edge to edge instead of overlapping at the corners.
 plane(64,3.5,0,45,road,.06);
 plane(64,5.5,0,-94,road,.06);
-plane(5.5,139,-29,-24,road,.06);
-plane(5.5,139,29,-24,road,.06);
+plane(5.5,134.5,-29,-24,road,.06);
+plane(5.5,134.5,29,-24,road,.06);
 // Marcações discretas no eixo das estradas periféricas.
 const roadPaint=mat('#d6d5ca');
 for(let x=-28;x<=28;x+=6)for(const z of [-94,45])plane(2.2,.09,x,z,roadPaint,.091);
@@ -234,8 +235,10 @@ for(let k=0;k<5;k++)plane(4.5,.23,-10.4,13.4+k*.36,roadPaint,.112);
 for(let k=0;k<5;k++)plane(4.5,.23,-10.4,-25.5+k*.36,roadPaint,.112);
 walkCurve([[-7.15,-25],[0,-25]],2.1);
 // Ramais rodoviários transversais nas extremidades, ligados à avenida exterior.
-plane(19.2,4.6,-19.7,23.5,road,.075);
-plane(4.6,4.6,-10.4,21.5,road,.075);
+// Partition the residential junction into non-overlapping rectangles.
+plane(13.55,4.6,-19.475,23.5,road,.075);
+plane(4.6,2.8,-10.4,22.4,road,.075);
+plane(2.6,2.0,-11.4,24.8,road,.075);
 for(let k=0;k<5;k++)plane(.23,4.5,-9.6+k*.36,23.5,roadPaint,.112);
 walk(0,10,0,-41.6,3.0);
 walk(0,-41.6,18,-41.6,2.0);
