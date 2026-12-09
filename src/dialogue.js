@@ -347,7 +347,7 @@ export const gardenDialogue={
    ]
   },
   "person": {
-   "text": "Tem um percurso pouco linear. Estuda Engenharia Mecânica, mas também trabalha na área de informática. À primeira vista parecem áreas diferentes, não parecem?",
+   "text": "O Micael estuda Engenharia Informática na Universidade Aberta desde 2024. E o curioso é que também trabalha na área de IT, por isso consegue cruzar aquilo que aprende com os desafios do dia a dia.",
    "choices": [
     [
      "Continuar",
@@ -356,7 +356,7 @@ export const gardenDialogue={
    ]
   },
   "connection": {
-   "text": "Na prática, as duas obrigam a perceber como as coisas funcionam e a encontrar soluções quando algo não corre como esperado. É uma ligação interessante entre o trabalho e os estudos.",
+   "text": "No trabalho, precisa de perceber como os sistemas funcionam e resolver problemas reais. Na universidade, aprofunda os fundamentos da informática e da programação. São duas perspetivas que se complementam.",
    "choices": [
     [
      "Como começou?",
@@ -394,7 +394,7 @@ export const gardenDialogue={
    ]
   },
   "study": {
-   "text": "Voltar a estudar em 2024 foi mais uma etapa desse percurso. Conjugar uma licenciatura com o trabalho exige organização, sobretudo quando as duas áreas têm desafios tão diferentes.",
+   "text": "Voltar a estudar em 2024 foi mais uma etapa desse percurso. Conjugar uma licenciatura com o trabalho exige organização, mesmo quando ambos estão ligados à informática.",
    "choices": [
     [
      "E o trabalho?",
