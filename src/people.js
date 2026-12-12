@@ -59,7 +59,7 @@ export function createPeople({scene,obstacles}){
   function sample(d){const s=segments.find(v=>d<=v.start+v.len)||segments[segments.length-1];const k=Math.max(0,Math.min(1,(d-s.start)/s.len));return [s.a[0]+(s.b[0]-s.a[0])*k,s.a[1]+(s.b[1]-s.a[1])*k];}
   function update(dt,player,camera,mode){
    const near=camera.position.distanceToSquared(root.position)<65*65;
-   root.visible=near;if(!near)return;
+   root.visible=mode==='aerial'||near;if(!root.visible)return;
    t+=dt;
    let moving=false;
    if(route){
