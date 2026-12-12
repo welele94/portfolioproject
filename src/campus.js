@@ -745,11 +745,13 @@ function getInteraction(){
   if(floorAction)return floorAction;
   // Door anchors stay at the doorway even when the leaves swing open.
   const player=navigation.getPlayerPosition();
-  let nearest=null,best=2.0**2;
+  let nearest=null,best=Infinity;
   for(const action of proximityActions){
     const dx=player.x-action.proximity.x,dz=player.z-action.proximity.z;
     const distance=dx*dx+dz*dz;
-    if(distance<=best){nearest=action;best=distance;}
+    const entrance=action.proximity&&(Math.hypot(action.proximity.x+19,action.proximity.z-39.89)<.3||Math.hypot(action.proximity.x-20,action.proximity.z-40.39)<.3||Math.hypot(action.proximity.x-18,action.proximity.z+43.11)<.3||Math.hypot(action.proximity.x-20,action.proximity.z-2)<.3);
+    const radius=entrance?3.5:2.0;
+    if(distance<=radius*radius&&distance<=best){nearest=action;best=distance;}
   }
   if(nearest)return nearest;
   camera.updateMatrixWorld(true);
