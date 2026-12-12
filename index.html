@@ -46,6 +46,7 @@ a{color:#9addff}footer a{pointer-events:auto}
 .loading-meta{display:flex;justify-content:space-between;margin-top:12px;font-size:12px;color:#c5d5df;gap:12px;text-align:left}
 #loading-retry{margin:22px auto 0;padding:10px 18px;background:#263f52;color:white;border:1px solid #d7be77;border-radius:7px;cursor:pointer}
 @media(prefers-reduced-motion:reduce){#loading-screen,#loading-fill{transition:none}}
+#fps-hint{position:absolute;top:50%;left:50%;right:auto;bottom:auto;transform:translate(-50%,-50%);pointer-events:none;white-space:nowrap;font-size:18px;padding:14px 22px;max-width:none} #controls-help{position:absolute;top:18px;right:18px;color:white;background:#14222de8;border-radius:10px;padding:8px 13px;font:14px system-ui} #controls-help summary{cursor:pointer;list-style:none;font-weight:bold;text-align:right} #controls-help p{line-height:1.7;margin:8px 0 0} 
 </style>
 </head>
 <body>
@@ -76,7 +77,8 @@ a{color:#9addff}footer a{pointer-events:auto}
 <div class="nav-actions"><button id="view-toggle" type="button">Jogar em first-person (V)</button><button id="route-restart" type="button">Reiniciar percurso (R)</button></div>
 <div id="player-hud" hidden><p id="nav-status">Pronto para explorar</p><p>Tempo: <strong id="route-timer">0.0 s</strong> · Distância: <strong id="route-distance">—</strong></p></div>
 <div id="crosshair" hidden>+</div>
-<div id="fps-hint" hidden>Clica no cenário para ativar o rato. Esc liberta o cursor. Segue a sinalética para explorar os edifícios.</div>
+<div id="fps-hint" hidden>Clica para explorar</div>
+<details id="controls-help"><summary aria-label="Ajuda dos controlos">?</summary><p>WASD / setas — andar<br>Rato — olhar<br>Shift — correr<br>E — interagir<br>V — alternar vista<br>R — reiniciar<br>Esc — libertar o rato</p></details>
 <div id="project-prompt" hidden role="status">E — Explorar projeto</div>
 <div class="project-overlay" id="project-modal" hidden>
   <section class="project-card" role="dialog" aria-modal="true" aria-labelledby="project-title">
