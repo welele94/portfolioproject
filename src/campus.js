@@ -114,7 +114,7 @@ function tree(x,z,scale=1,variant=0) {
   const trunkHeight=3.25*scale, canopyRadius=1.55*scale;
   const c=new THREE.Mesh(metricCylinder(new THREE.CylinderGeometry(.19*scale,.29*scale,trunkHeight,12),trunk,.24*scale,trunkHeight),trunk);
   c.position.set(x,trunkHeight/2,z);c.castShadow=true;scene.add(c);
-  const canopy=new THREE.Mesh(new THREE.IcosahedronGeometry(canopyRadius,2),leaves[Math.floor((Math.abs(x*13+z*17))%leaves.length)]);
+  const canopy=new THREE.Mesh(new THREE.IcosahedronGeometry(canopyRadius,4),leaves[Math.floor((Math.abs(x*13+z*17))%leaves.length)]);
   if(variant===1){
     const pos=canopy.geometry.attributes.position;
     for(let i=0;i<pos.count;i++){
@@ -122,7 +122,18 @@ function tree(x,z,scale=1,variant=0) {
       const f=1+.09*Math.sin(X*4/scale+Z*3/scale)*Math.cos(Y*4/scale);
       pos.setXYZ(i,X*f*1.18,Y*f*.84,Z*f*1.12);
     }
-    pos.needsUpdate=true;canopy.geometry.computeVertexNormals();canopy.geometry.computeBoundingSphere();
+    pos.needsUpdate=true;
+    // Average normals at coincident vertices for smooth shading of the deformed canopy.
+    canopy.geometry.computeVertexNormals();
+    const normals=canopy.geometry.attributes.normal, sums=new Map();
+    const key=i=>[pos.getX(i),pos.getY(i),pos.getZ(i)].map(v=>Math.round(v*100000)).join(',');
+    for(let i=0;i<pos.count;i++){
+      const k=key(i),n=sums.get(k)||new THREE.Vector3();
+      n.x+=normals.getX(i);n.y+=normals.getY(i);n.z+=normals.getZ(i);sums.set(k,n);
+    }
+    for(const n of sums.values())n.normalize();
+    for(let i=0;i<pos.count;i++){const n=sums.get(key(i));normals.setXYZ(i,n.x,n.y,n.z);}
+    normals.needsUpdate=true;canopy.geometry.computeBoundingSphere();
   }
   canopy.position.set(x,trunkHeight+canopyRadius*.85,z);canopy.castShadow=true;scene.add(canopy);
 }
