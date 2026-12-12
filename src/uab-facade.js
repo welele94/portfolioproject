@@ -38,8 +38,8 @@ export function uabFacade(group,top){
    for(const s of [-1,1])box(.25,2.48,.20,s*1.14,1.24,.12,stone,g);
    box(2.53,.21,.23,0,2.48,.15,cream,g);
    box(2.85,.13,.28,0,2.65,.17,stone,g);
-   const cv=document.createElement('canvas');cv.width=1024;cv.height=256;const ctx=cv.getContext('2d');ctx.fillStyle='#e4d7bd';ctx.fillRect(0,0,1024,256);ctx.fillStyle='#3d3b31';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 69px Georgia';ctx.fillText('UNIVERSIDADE ABERTA',512,128,970);
-   const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;const sign=new THREE.Mesh(new THREE.PlaneGeometry(2.65,.33),new THREE.MeshBasicMaterial({map:tex,toneMapped:false}));sign.position.set(0,2.90,.17);g.add(sign);
+   const cv=document.createElement('canvas');cv.width=1024;cv.height=80;const ctx=cv.getContext('2d');ctx.fillStyle='#e4d7bd';ctx.fillRect(0,0,1024,80);ctx.fillStyle='#3d3b31';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 66px Georgia';ctx.fillText('UNIVERSIDADE ABERTA',512,40,970);
+   const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;const sign=new THREE.Mesh(new THREE.PlaneGeometry(2.45,.19),new THREE.MeshBasicMaterial({map:tex,toneMapped:false}));sign.position.set(0,2.48,.268);g.add(sign);
 
   }
  }
