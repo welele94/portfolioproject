@@ -107,7 +107,7 @@ function structure(name,x,z,w,d,h,accent=roofMat,floors=2){
   windows(x,z,w,d,h,floors);
 
 }
-function tree(x,z,scale=1) {
+function tree(x,z,scale=1,variant=0) {
   // Colisão apenas com o tronco, não com toda a copa.
   addCircleObstacle(x,z,.31*scale);
   // Árvores de parque: ~6 m de altura para escala 1, sem copa ao nível dos olhos.
@@ -115,6 +115,15 @@ function tree(x,z,scale=1) {
   const c=new THREE.Mesh(metricCylinder(new THREE.CylinderGeometry(.19*scale,.29*scale,trunkHeight,12),trunk,.24*scale,trunkHeight),trunk);
   c.position.set(x,trunkHeight/2,z);c.castShadow=true;scene.add(c);
   const canopy=new THREE.Mesh(new THREE.IcosahedronGeometry(canopyRadius,2),leaves[Math.floor((Math.abs(x*13+z*17))%leaves.length)]);
+  if(variant===1){
+    const pos=canopy.geometry.attributes.position;
+    for(let i=0;i<pos.count;i++){
+      const X=pos.getX(i),Y=pos.getY(i),Z=pos.getZ(i);
+      const f=1+.09*Math.sin(X*4/scale+Z*3/scale)*Math.cos(Y*4/scale);
+      pos.setXYZ(i,X*f*1.18,Y*f*.84,Z*f*1.12);
+    }
+    pos.needsUpdate=true;canopy.geometry.computeVertexNormals();canopy.geometry.computeBoundingSphere();
+  }
   canopy.position.set(x,trunkHeight+canopyRadius*.85,z);canopy.castShadow=true;scene.add(canopy);
 }
 // Wooden wayfinding signs. Independent front/back textures avoid mirrored text.
@@ -436,7 +445,9 @@ addBoxObstacle(-20.2,-3,11.2,40);
 
 // Árvores periféricas.
 // Move residential trees clear of the neighbouring houses, including their crowns.
-for(const z of [25.5,42])tree(-25.5,z,.85);
+tree(-25.5,25.5,.85);
+// Additional trees on open lawns, away from paths, parking and buildings.
+for(const [x,z,s,v] of [[0,35,.95,1],[4,39,.78,0],[-4,37,.85,1],[-4,-4,.9,1],[5,-5,1.05,1],[5,-16,.82,0],[-4,-17,.95,0],[4,-32,.88,1]])tree(x,z,s,v);
 // Keep trunks and full crowns outside UAb (x: 12–28, z: 27.5–40.5).
 // Retain a tree north of the building, clear of the facade and perimeter road.
 tree(25.5,25,.85);
