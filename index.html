@@ -47,6 +47,7 @@ a{color:#9addff}footer a{pointer-events:auto}
 #loading-retry{margin:22px auto 0;padding:10px 18px;background:#263f52;color:white;border:1px solid #d7be77;border-radius:7px;cursor:pointer}
 @media(prefers-reduced-motion:reduce){#loading-screen,#loading-fill{transition:none}}
 #fps-hint{position:absolute;top:50%;left:50%;right:auto;bottom:auto;transform:translate(-50%,-50%);pointer-events:none;white-space:nowrap;font-size:18px;padding:14px 22px;max-width:none} #controls-help{position:absolute;top:18px;right:18px;color:white;background:#14222de8;border-radius:10px;padding:8px 13px;font:14px system-ui} #controls-help summary{cursor:pointer;list-style:none;font-weight:bold;text-align:right} #controls-help p{line-height:1.7;margin:8px 0 0} 
+.nav-actions{left:50%;bottom:24px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);justify-content:center;gap:12px;background:#14222de8;color:#fff;border:1px solid #ffffff26;border-radius:12px;padding:8px 12px;font:12px system-ui;box-sizing:border-box}.nav-actions span,.nav-actions button{white-space:nowrap}.nav-actions button{padding:3px 5px;border:0;background:transparent;font:inherit}.nav-actions kbd{display:inline-block;background:#ffffff20;border:1px solid #ffffff35;border-radius:4px;padding:3px 5px;margin-right:3px;font:600 11px system-ui}.nav-actions button:disabled{opacity:.45;cursor:default}#player-hud{display:none!important}
 </style>
 </head>
 <body>
@@ -74,7 +75,7 @@ a{color:#9addff}footer a{pointer-events:auto}
 <canvas id="world" aria-label="Planta 3D do campus do portfólio"></canvas>
 
 <div class="scale-controls" style="display:none"><button id="scale-toggle" type="button" aria-pressed="false">Mostrar pessoa (H)</button><div id="scale-status" role="status">Referência humana: oculta</div></div>
-<div class="nav-actions"><button id="view-toggle" type="button">Jogar em first-person (V)</button><button id="route-restart" type="button">Reiniciar percurso (R)</button></div>
+<div class="nav-actions" aria-label="Controlos de navegação"><span><kbd>WASD</kbd> Andar</span><span><kbd>Shift</kbd> Correr</span><span><kbd>E</kbd> Interagir</span><button id="view-toggle" type="button"><kbd>V</kbd> <span id="view-label">Explorar</span></button><button id="route-restart" type="button"><kbd>R</kbd> Reiniciar</button></div>
 <div id="player-hud" hidden><p id="nav-status">Pronto para explorar</p><p>Tempo: <strong id="route-timer">0.0 s</strong> · Distância: <strong id="route-distance">—</strong></p></div>
 <div id="crosshair" hidden>+</div>
 <div id="fps-hint" hidden>Clica para explorar</div>
