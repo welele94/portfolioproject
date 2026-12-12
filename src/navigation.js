@@ -72,7 +72,7 @@ export function createNavigation({camera, canvas, controls, obstacles, spawn, de
     }
     camera.updateProjectionMatrix();
     mode=next;
-    if(viewButton)viewButton.textContent=mode==='first'?'Vista aérea (V)':'Jogar em first-person (V)';
+    const viewLabel=document.querySelector('#view-label');if(viewLabel)viewLabel.textContent=mode==='first'?'Vista aérea':'Explorar';
     if(hud)hud.hidden=mode!=='first';
     if(crosshair)crosshair.hidden=mode!=='first';
     if(status)status.textContent=mode==='first'?'First-person: clica no mundo para ativar o rato':'Vista aérea: roda e aproxima a câmara';
