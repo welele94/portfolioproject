@@ -397,11 +397,11 @@ for(const X of [12,14.8,21.4,24]){
   block(2.36,1.16,.045,X,2.35,-42.79,officeGlass,scene,false);
   block(.055,1.16,.04,X,2.35,-42.75,dockTrim,scene,false);
 }
-const truckBlue=mat('#175b98'),truckWhite=mat('#e7e9e9'),truckTire=mat('#22262b'),truckGlass=mat('#526d82',{roughness:.35});
+const truckBlue=mat('#175b98'),truckYellow=mat('#ffcc00'),truckTire=mat('#22262b'),truckGlass=mat('#526d82',{roughness:.35});
 function parkedTruck(x,z){
   // Camião articulado de ~16 m, traseira junto ao cais.
   const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
-  block(2.55,2.75,12.0,0,2.48,0,truckWhite,g);
+  block(2.55,2.75,12.0,0,2.48,0,truckYellow,g);
   block(2.4,.30,14.4,0,.92,-.65,dark,g);
   block(2.48,2.60,3.2,0,2.0,-7.7,truckBlue,g);
   block(2.12,.78,.08,0,2.72,-9.34,truckGlass,g);
@@ -413,7 +413,7 @@ function parkedTruck(x,z){
       wheel.rotation.z=Math.PI/2;wheel.position.set(s*1.18,.53,zz);g.add(wheel);
     }
     const cv=document.createElement('canvas');cv.width=512;cv.height=128;
-    const ctx=cv.getContext('2d');ctx.fillStyle='#e7e9e9';ctx.fillRect(0,0,512,128);ctx.fillStyle='#175b98';ctx.font='bold 90px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('DACHSER',256,64,480);
+    const ctx=cv.getContext('2d');ctx.fillStyle='#ffcc00';ctx.fillRect(0,0,512,128);ctx.fillStyle='#175b98';ctx.font='bold 90px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('DACHSER',256,64,480);
     const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;
     const sign=new THREE.Mesh(new THREE.PlaneGeometry(7.5,1.875),new THREE.MeshBasicMaterial({map:t}));sign.position.set(s*1.281,2.5,0);sign.rotation.y=s*Math.PI/2;g.add(sign);
   }
