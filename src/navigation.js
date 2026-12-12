@@ -22,6 +22,7 @@ export function createNavigation({camera, canvas, controls, obstacles, spawn, de
   const hud = document.querySelector('#player-hud');
   const help = document.querySelector('#fps-hint');
 
+  function syncExploreHint(){if(help)help.hidden=paused||mode!=='first'||document.pointerLockElement===canvas;}
   function collides(x,z) {
     if(x-radius<BOUNDS.minX||x+radius>BOUNDS.maxX||z-radius<BOUNDS.minZ||z+radius>BOUNDS.maxZ)return true;
     for(const o of obstacles) {
@@ -75,7 +76,7 @@ export function createNavigation({camera, canvas, controls, obstacles, spawn, de
     if(hud)hud.hidden=mode!=='first';
     if(crosshair)crosshair.hidden=mode!=='first';
     if(status)status.textContent=mode==='first'?'First-person: clica no mundo para ativar o rato':'Vista aérea: roda e aproxima a câmara';
-    if(help)help.hidden=mode!=='first';
+    syncExploreHint();
   }
   function reset() {
     stand();
@@ -94,6 +95,7 @@ export function createNavigation({camera, canvas, controls, obstacles, spawn, de
     }
   });
   document.addEventListener('pointerlockchange',()=>{
+    syncExploreHint();
     if(mode==='first'&&status) status.textContent=document.pointerLockElement===canvas?'WASD andar · Shift correr · V vista aérea · R reiniciar':'Clica no cenário para controlar o rato';
   });
   document.addEventListener('mousemove',event=>{
@@ -135,10 +137,10 @@ export function createNavigation({camera, canvas, controls, obstacles, spawn, de
     if(!completed&&Math.hypot(player.x-destination.x,player.z-destination.z)<1.8) {
       completed=true;
       if(status)status.textContent='Chegaste à porta dos Projetos! Tempo: '+elapsed.toFixed(1)+' s';
-      if(help)help.textContent='Destino alcançado! R reinicia o percurso.';
+
     }
     updateHud();
   }
   updateHud();
-  return { update, sit, stand, isSeated:()=>!!seated, setPaused(value){paused=value;keys.clear();if(viewButton)viewButton.disabled=value;if(restartButton)restartButton.disabled=value;}, getMode:()=>mode, getPlayerPosition:()=>player, setMode };
+  return { update, sit, stand, isSeated:()=>!!seated, setPaused(value){paused=value;keys.clear();syncExploreHint();if(viewButton)viewButton.disabled=value;if(restartButton)restartButton.disabled=value;}, getMode:()=>mode, getPlayerPosition:()=>player, setMode };
 }
