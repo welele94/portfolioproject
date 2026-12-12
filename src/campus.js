@@ -836,7 +836,6 @@ new ResizeObserver(resize).observe(canvas);resize();
 const clock=new THREE.Clock();
 let interactionTick=0,cachedAction=null,shadowTick=0;
 let frames=0,frameTime=0;
-const fpsLabel=document.createElement('span');fpsLabel.style.cssText='position:fixed;right:12px;bottom:12px;background:#172634dd;color:white;padding:5px 8px;border-radius:5px;font:12px system-ui;pointer-events:none;z-index:5';document.body.appendChild(fpsLabel);
 bootBuilding=false;
 // DefaultLoadingManager does not expose pending counts; onStart/onLoad maintain readiness.
 if(!boot?.assetStarted)initialAssetsReady=true;
@@ -844,7 +843,7 @@ boot?.set(55,'A preparar a renderização…');
 renderer.setAnimationLoop(()=>{
   const rawDt=clock.getDelta(),dt=Math.min(rawDt,.05);
   frames++;frameTime+=rawDt;shadowTick+=rawDt;
-  if(frameTime>=1){fpsLabel.textContent=Math.round(frames/frameTime)+' FPS · '+renderer.info.render.calls+' draws';frames=0;frameTime=0;}
+  if(frameTime>=1){frames=0;frameTime=0;}
   if(shadowTick>=.25){renderer.shadowMap.needsUpdate=true;shadowTick=0;}
 
   fountainAnimation.update(dt,camera);
