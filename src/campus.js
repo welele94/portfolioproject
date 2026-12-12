@@ -833,7 +833,7 @@ renderer.setAnimationLoop(()=>{
   const action=cachedAction;
   if(prompt){
     prompt.hidden=!action;
-    if(action)prompt.textContent='E — '+action.label();
+    if(action)prompt.textContent='E — '+(action.label()==='Abrir porta'?'Entra e explora':action.label());
   }
   if(navigation.getMode()==='aerial'){controls.update();scene.fog.near=200;scene.fog.far=300;}else{scene.fog.near=105;scene.fog.far=175;}
 
