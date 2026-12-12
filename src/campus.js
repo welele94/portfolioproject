@@ -269,7 +269,7 @@ const basinBottom=new THREE.Mesh(new THREE.CylinderGeometry(2.48,2.48,.08,64),wh
 const fountainWater=new THREE.Mesh(new THREE.CircleGeometry(2.20,64),new THREE.MeshStandardMaterial({color:0x249ac5,roughness:.22,metalness:.18}));fountainWater.rotation.x=-Math.PI/2;fountainWater.position.set(0,.39,15);scene.add(fountainWater);
 const nozzle=new THREE.Mesh(new THREE.CylinderGeometry(.13,.21,.23,24),dark);nozzle.position.set(0,.40,15);scene.add(nozzle);
 const fountainAnimation=createFountain(scene,0,15,.395);
-for(const [x,z] of [[-5,8],[-4.5,22],[-5,30],[5,30]]) tree(x,z,.85);
+for(const [x,z] of [[-5,8],[-4.5,22],[9.5,10.5],[10.5,17.5],[-5,30],[5,30]]) tree(x,z,.85);
 // Rest bays at the perimeter, leaving the plaza and main paths unobstructed.
 const benchWood=exteriorMaterial('wood','#a1805d'),benchMetal=mat('#39474b');
 for(const [x,z,r] of [[-4.45,10.55,1.42],[6.15,15,1.42],[0,21.1,2.25]])pavedCircle(x,z,r);
