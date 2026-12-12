@@ -662,6 +662,17 @@ const navigation=createNavigation({
   spawn:{x:-19,z:42},destination,eyeHeight:HUMAN.eyeHeight
 });
 
+// Discrete entrance plaques, fixed to the facade above each real doorway.
+function entrancePlaque(text,x,y,z,w){
+  const g=new THREE.Group();g.position.set(x,y,z);scene.add(g);
+  block(w,.36,.065,0,0,0,signWood,g,false);
+  woodenFace(text,null,w-.025,.34,0,0,.038,0,g);
+}
+entrancePlaque('Entra · A minha história',-19,2.55,40.24,2.35);
+entrancePlaque('Entra · Percurso académico',20,2.58,40.85,2.65);
+entrancePlaque('Entra · Percurso profissional',18,2.72,-42.70,2.85);
+entrancePlaque('Entra · Descobre os projetos',20,2.75,2.16,2.85);
+
 // Agrupar geometria estática por material e célula espacial, mantendo portas,
 // quadros, instâncias, luzes e grupos de teto com comportamento próprio.
 const dynamicMeshes=new Set([...projectsHall.interactables,...interiors.interactables,...campusPeople.interactables].flatMap(a=>a.meshes));
