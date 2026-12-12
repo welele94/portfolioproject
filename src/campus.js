@@ -455,6 +455,8 @@ function addPathVegetation(){
   }
   function clear(x,z){
     if(Math.abs(x)>25.9||Math.abs(z)>42)return false;
+    // Keep the short UAb entrance approach free of isolated hedge fragments.
+    if(Math.abs(x-20)<2.5&&z>=40.5&&z<=42)return false;
     if(x>uabParking.left-.5&&x<uabParking.right+.5&&z>uabParking.near-.5&&z<uabParking.far+.8)return false;
     if(Math.abs(x-residentialRoad.x)<residentialRoad.w/2+.38&&Math.abs(z-residentialRoad.z)<residentialRoad.d/2+.38)return false;
     if(Math.abs(x+19.7)<10&&Math.abs(z-23.5)<2.7)return false;
