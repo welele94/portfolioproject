@@ -14,8 +14,9 @@ Os ficheiros PROCESSO.md e DESTAQUES.md complementam esta declaração, document
 
 ## Recursos
 
-- Three.js r160, incluindo OrbitControls e BufferGeometryUtils: licença MIT; carregado por jsDelivr na versão de desenvolvimento.
-- JavaScript, HTML e CSS; Python 3 para servir os ficheiros localmente.
+- Three.js 0.160.0 (https://github.com/mrdoob/three.js), licença MIT, incluindo os módulos OrbitControls e BufferGeometryUtils (mergeGeometries). A versão original carrega a biblioteca via jsDelivr; a versão autónoma incorpora-a no HTML.
+- esbuild 0.25.12 (https://github.com/evanw/esbuild), licença MIT: dependência de desenvolvimento utilizada para agregar os módulos JavaScript e produzir o HTML autónomo. O script build-offline.mjs incorpora as imagens como data URLs e copia a licença do Three.js para dist/THREE-LICENSE.txt.
+- JavaScript, HTML, CSS e WebGL: tecnologias de execução no navegador. Python 3: servidor HTTP local para a versão original. Node.js e npm: ferramentas de preparação da versão autónoma.
 - Geometria, materiais e sinalização gerados por código com assistência de IA.
 - Imagens de apresentação: capturas de ecrã dos próprios projetos, fornecidas pelo autor. Não foram utilizados logótipos institucionais externos, segundo a confirmação do autor.
 
