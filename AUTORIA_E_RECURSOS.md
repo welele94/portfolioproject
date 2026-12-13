@@ -1,8 +1,8 @@
 # Autoria e recursos
 
-## Contributo individual e utilização de inteligência artificial
+## Autoria e decisões de desenvolvimento
 
-O portefólio foi desenvolvido por Micael Santos com assistência do ChatGPT e do Claude na geração e revisão de código, exploração de alternativas técnicas e resolução de problemas. A assistência não se limitou à correção de sintaxe: abrangeu também propostas de implementação de funcionalidades e geometria.
+Autor: Micael Santos. Durante o desenvolvimento foram utilizados ChatGPT e Claude como ferramentas de apoio à geração e revisão de código, à implementação de funcionalidades e geometria e à resolução de problemas técnicos.
 
 O meu contributo consistiu na definição do conceito, desenho da planta, seleção dos projetos, organização narrativa, definição dos requisitos, avaliação visual e funcional das implementações e orientação das revisões. O desenvolvimento foi iterativo: testei as propostas no navegador, identifiquei problemas e solicitei alterações em função dos resultados.
 
@@ -17,7 +17,7 @@ Os ficheiros PROCESSO.md e DESTAQUES.md complementam esta declaração, document
 - Three.js 0.160.0 (https://github.com/mrdoob/three.js), licença MIT, incluindo os módulos OrbitControls e BufferGeometryUtils (mergeGeometries). A versão original carrega a biblioteca via jsDelivr; a versão autónoma incorpora-a no HTML.
 - esbuild 0.25.12 (https://github.com/evanw/esbuild), licença MIT: dependência de desenvolvimento utilizada para agregar os módulos JavaScript e produzir o HTML autónomo. O script build-offline.mjs incorpora as imagens como data URLs e copia a licença do Three.js para dist/THREE-LICENSE.txt.
 - JavaScript, HTML, CSS e WebGL: tecnologias de execução no navegador. Python 3: servidor HTTP local para a versão original. Node.js e npm: ferramentas de preparação da versão autónoma.
-- Geometria, materiais e sinalização gerados por código com assistência de IA.
+- Geometria, materiais e sinalização construídos proceduralmente no código do projeto.
 - Imagens de apresentação: capturas de ecrã dos próprios projetos, fornecidas pelo autor. Não foram utilizados logótipos institucionais externos, segundo a confirmação do autor.
 
 A autoria deste portefólio distingue-se da autoria dos projetos nele apresentados. O contributo individual em eventuais projetos de equipa deve ser identificado sem atribuir ao autor trabalho de outros participantes.
