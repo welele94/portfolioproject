@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portefólio — Micael Santos</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#c3d9e9;font-family:system-ui,Arial,sans-serif}
+#world{display:block;width:100vw;height:100dvh;touch-action:none}
+.panel{position:absolute;top:18px;left:18px;background:#14222de8;color:white;border:1px solid #ffffff30;border-radius:14px;padding:16px 20px;max-width:370px;pointer-events:none}
+.panel h1{font-size:18px;margin:0 0 5px}.panel p{font-size:13px;line-height:1.5;margin:0;color:#d3dce5}
+footer{position:absolute;bottom:16px;left:16px;background:#14222de0;color:#fff;padding:9px 13px;border-radius:10px;font-size:12px}
+a{color:#9addff}footer a{pointer-events:auto}
+.nav-actions{position:absolute;bottom:65px;left:18px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.nav-actions button{padding:11px 14px;background:#14222df0;color:white;border:1px solid #ffffff55;border-radius:9px;font:600 13px system-ui;cursor:pointer}
+.nav-actions button:hover{background:#235c75}
+#player-hud{position:absolute;bottom:118px;left:18px;background:#14222de8;color:#fff;padding:12px 15px;border-radius:12px;font-size:13px}
+#player-hud p{margin:4px 0}#nav-status{font-weight:600}
+#crosshair{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;color:white;font:28px system-ui;text-shadow:0 0 4px #123}
+#fps-hint{position:absolute;bottom:65px;right:18px;max-width:300px;color:white;background:#14222de8;padding:10px;border-radius:9px;font:12px system-ui}
+#project-prompt{position:absolute;left:50%;bottom:105px;transform:translateX(-50%);padding:12px 20px;border:1px solid #6ad6ec9c;color:#fff;background:#142d43f2;border-radius:10px;font:600 14px system-ui;pointer-events:none;white-space:nowrap}
+.project-overlay{position:fixed;inset:0;background:#061323b8;display:grid;place-items:center;z-index:20;padding:24px}
+.project-card{width:min(540px,100%);color:#ecf6ff;background:#14283b;border:1px solid #65b8e5;border-radius:18px;padding:25px;box-shadow:0 20px 70px #0008}
+#project-image{display:block;width:100%;max-height:32vh;object-fit:contain;background:#0e1d2c;border-radius:8px;margin:12px 0}.project-card{max-height:90dvh;overflow:auto}
+.project-card h2{font-size:26px;margin:0 0 8px}
+.project-card p{line-height:1.6}
+#project-subtitle{color:#8eddf6;font-weight:600}
+.project-buttons{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.project-buttons a,.project-buttons button{display:inline-block;border:1px solid #65b8e5;color:white;background:#24557b;border-radius:9px;padding:10px 15px;font:600 14px system-ui;text-decoration:none;cursor:pointer}
+.project-buttons button{background:#32404b}
+[hidden]{display:none!important}
+@media(max-width:650px){#player-hud{bottom:140px}.nav-actions{bottom:64px}#fps-hint{bottom:122px;right:8px;max-width:170px}}
+.scale-controls{position:absolute;top:18px;right:18px;display:flex;flex-direction:column;gap:7px;align-items:flex-end;color:white}
+.scale-controls button{border:1px solid #ffffff55;border-radius:9px;background:#14222de8;color:white;padding:11px 15px;cursor:pointer;font:600 13px system-ui}
+.scale-controls button:hover,.scale-controls button[aria-pressed="true"]{background:#235c75}
+#scale-status{font:12px system-ui;background:#14222de8;padding:6px 9px;border-radius:7px}
+@media(max-width:650px){.panel{max-width:55%;font-size:11px}.scale-controls{top:auto;bottom:56px}}
+#loading-screen{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 35%,#263d4c,#101d28 65%);color:#f3f6f7;transition:opacity .35s ease}
+#loading-screen.is-done{opacity:0;pointer-events:none}
+.loading-inner{width:min(440px,86vw);text-align:center}
+.loading-symbol{width:64px;height:64px;margin:0 auto 30px;display:grid;place-items:center;border:1px solid #ffffff44;border-radius:16px;background:#ffffff0b;font-size:30px;font-weight:600;letter-spacing:-2px;color:#e5c779}
+.loading-kicker{font-size:11px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:#b1c8d6}
+.loading-inner h1{font-size:clamp(28px,6vw,43px);font-weight:600;letter-spacing:-.04em;margin:12px 0 8px}
+.loading-inner p{font-size:14px;color:#b8cbd7;margin:0 0 30px}
+.loading-track{height:5px;border-radius:5px;background:#ffffff20;overflow:hidden}
+#loading-fill{height:100%;width:4%;background:#e5c779;border-radius:5px;transition:width .25s ease}
+.loading-meta{display:flex;justify-content:space-between;margin-top:12px;font-size:12px;color:#c5d5df;gap:12px;text-align:left}
+#loading-retry{margin:22px auto 0;padding:10px 18px;background:#263f52;color:white;border:1px solid #d7be77;border-radius:7px;cursor:pointer}
+@media(prefers-reduced-motion:reduce){#loading-screen,#loading-fill{transition:none}}
+#fps-hint{position:absolute;top:50%;left:50%;right:auto;bottom:auto;transform:translate(-50%,-50%);pointer-events:none;white-space:nowrap;font-size:18px;padding:14px 22px;max-width:none} #controls-help{position:absolute;top:18px;right:18px;color:white;background:#14222de8;border-radius:10px;padding:8px 13px;font:14px system-ui} #controls-help summary{cursor:pointer;list-style:none;font-weight:bold;text-align:right} #controls-help p{line-height:1.7;margin:8px 0 0} 
+.nav-actions{left:50%;bottom:24px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);justify-content:center;gap:12px;background:#14222de8;color:#fff;border:1px solid #ffffff26;border-radius:12px;padding:8px 12px;font:12px system-ui;box-sizing:border-box}.nav-actions span,.nav-actions button{white-space:nowrap}.nav-actions button{padding:3px 5px;border:0;background:transparent;font:inherit}.nav-actions kbd{display:inline-block;background:#ffffff20;border:1px solid #ffffff35;border-radius:4px;padding:3px 5px;margin-right:3px;font:600 11px system-ui}.nav-actions button:disabled{opacity:.45;cursor:default}#player-hud{display:none!important}
+</style>
+</head>
+<body>
+<div id="loading-screen" role="status" aria-live="polite">
+  <div class="loading-inner">
+    <div class="loading-symbol" aria-hidden="true">MS</div>
+    <div class="loading-kicker">Portfólio interativo · 3D</div>
+    <h1>Micael Santos</h1>
+    <p>Uma viagem pelo meu percurso.</p>
+    <div class="loading-track" id="loading-progress" role="progressbar" aria-label="Carregamento do campus" aria-valuemin="0" aria-valuemax="100" aria-valuenow="4"><div id="loading-fill"></div></div>
+    <div class="loading-meta"><span id="loading-status">A iniciar o motor gráfico…</span><span id="loading-percent">4%</span></div>
+    <button id="loading-retry" hidden onclick="location.reload()">Tentar novamente</button>
+  </div>
+</div>
+<script>
+(function(){
+ const screen=document.getElementById('loading-screen'),fill=document.getElementById('loading-fill'),status=document.getElementById('loading-status'),percent=document.getElementById('loading-percent'),bar=document.getElementById('loading-progress'),retry=document.getElementById('loading-retry');
+ let value=4,finished=false;
+ const timeout=setTimeout(()=>{if(!finished){status.textContent='O carregamento está a demorar mais do que o habitual.';retry.hidden=false;}},30000);
+ window.portfolioBoot={assetStarted:false,set(n,message){if(finished)return;value=Math.max(value,Math.min(100,Math.round(n)));fill.style.width=value+'%';percent.textContent=value+'%';bar.setAttribute('aria-valuenow',value);status.textContent=message;},done(){finished=true;clearTimeout(timeout);screen.classList.add('is-done');setTimeout(()=>{screen.hidden=true;},350);},fail(){if(finished)return;status.textContent='Não foi possível iniciar o campus. Verifica a ligação ou o suporte WebGL.';retry.hidden=false;}};
+ window.addEventListener('error',e=>{if(e.error||e.target?.id==='campus-module')window.portfolioBoot.fail();},true);
+ window.addEventListener('unhandledrejection',()=>window.portfolioBoot.fail());
+})();
+</script>
+<canvas id="world" aria-label="Planta 3D do campus do portfólio"></canvas>
+
+<div class="scale-controls" style="display:none"><button id="scale-toggle" type="button" aria-pressed="false">Mostrar pessoa (H)</button><div id="scale-status" role="status">Referência humana: oculta</div></div>
+<div class="nav-actions" aria-label="Controlos de navegação"><span><kbd>WASD</kbd> Andar</span><span><kbd>Shift</kbd> Correr</span><span><kbd>E</kbd> Interagir</span><button id="view-toggle" type="button"><kbd>V</kbd> <span id="view-label">Explorar</span></button><button id="route-restart" type="button"><kbd>R</kbd> Reiniciar</button></div>
+<div id="player-hud" hidden><p id="nav-status">Pronto para explorar</p><p>Tempo: <strong id="route-timer">0.0 s</strong> · Distância: <strong id="route-distance">—</strong></p></div>
+<div id="crosshair" hidden>+</div>
+<div id="fps-hint" hidden>Clica para explorar</div>
+<details id="controls-help"><summary aria-label="Ajuda dos controlos">?</summary><p>WASD / setas — andar<br>Rato — olhar<br>Shift — correr<br>E — interagir<br>V — alternar vista<br>R — reiniciar<br>Esc — libertar o rato</p></details>
+<div id="project-prompt" hidden role="status">E — Explorar projeto</div>
+<div class="project-overlay" id="project-modal" hidden>
+  <section class="project-card" role="dialog" aria-modal="true" aria-labelledby="project-title">
+    <h2 id="project-title">Projeto</h2>
+    <div id="project-subtitle"></div>
+    <img id="project-image" alt="" hidden>
+    <p id="project-description"></p>
+    <div class="project-buttons">
+      <a id="project-link" href="#" target="_blank" rel="noopener noreferrer">Abrir repositório</a>
+      <button id="project-close" type="button">Fechar (Esc)</button>
+    </div>
+  </section>
+</div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module" id="campus-module" src="./src/campus.js"></script>
+</body>
+</html>

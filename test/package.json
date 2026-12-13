@@ -1,0 +1,14 @@
+{
+  "name": "portfolio-project",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:offline": "node build-offline.mjs"
+  },
+  "dependencies": {
+    "three": "0.160.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12"
+  }
+}
