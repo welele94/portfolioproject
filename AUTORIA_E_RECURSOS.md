@@ -2,7 +2,9 @@
 
 ## Autoria e decisões de desenvolvimento
 
-Autor: Micael Santos. Durante o desenvolvimento foram utilizados ChatGPT e Claude como ferramentas de apoio à geração e revisão de código, à implementação de funcionalidades e geometria e à resolução de problemas técnicos.
+Este projeto foi desenvolvido por mim, Micael Santos, e representa uma parte da história da minha vida. Através de um campus virtual interativo, procurei representar o meu percurso pessoal, académico e profissional, bem como os projetos que fui desenvolvendo ao longo desse percurso.
+
+Durante o desenvolvimento foram utilizados ChatGPT e Claude como ferramentas de apoio à geração e revisão de código, à implementação de funcionalidades e geometria e à resolução de problemas técnicos.
 
 O meu contributo consistiu na definição do conceito, desenho da planta, seleção dos projetos, organização narrativa, definição dos requisitos, avaliação visual e funcional das implementações e orientação das revisões. O desenvolvimento foi iterativo: testei as propostas no navegador, identifiquei problemas e solicitei alterações em função dos resultados.
 
