@@ -1,12 +1,22 @@
 # Autoria e recursos
 
-O conceito, a organização do espaço, a seleção dos projetos, as decisões de apresentação e os testes foram orientados por Micael Santos. Foi utilizada assistência de inteligência artificial (ChatGPT e Claude) na geração e revisão de código, propostas de implementação e correção de problemas. A implementação foi iterativa, com testes e alterações solicitadas pelo autor.
+## Contributo individual e utilização de inteligência artificial
 
-- Three.js r160, incluindo OrbitControls e BufferGeometryUtils: licença MIT; carregado por jsDelivr.
+O portefólio foi desenvolvido por Micael Santos com assistência do ChatGPT e do Claude na geração e revisão de código, exploração de alternativas técnicas e resolução de problemas. A assistência não se limitou à correção de sintaxe: abrangeu também propostas de implementação de funcionalidades e geometria.
+
+O meu contributo consistiu na definição do conceito, desenho da planta, seleção dos projetos, organização narrativa, definição dos requisitos, avaliação visual e funcional das implementações e orientação das revisões. O desenvolvimento foi iterativo: testei as propostas no navegador, identifiquei problemas e solicitei alterações em função dos resultados.
+
+Por exemplo, a perspetiva em primeira pessoa revelou desproporções entre o visitante e o mobiliário. A revisão das dimensões procurou estabelecer uma escala coerente com a altura da câmara. Identifiquei também superfícies sobrepostas, vegetação a atravessar edifícios e problemas na legibilidade da sinalização. A sobreposição de superfícies pode provocar z-fighting quando o buffer de profundidade não consegue distingui-las de forma estável. A revisão geométrica procurou eliminar essas situações, em vez de apenas esconder os sintomas.
+
+Na apresentação do NextSeat, avaliei a tentativa de representar um avião completo e optei por privilegiar a experiência de cabine, mais adequada à comunicação do projeto. Na avaliação do desempenho, observei os FPS e as chamadas de desenho para compreender o custo da cena, sem tratar observações pontuais como medições controladas.
+
+Os ficheiros PROCESSO.md e DESTAQUES.md complementam esta declaração, documentando decisões, alternativas e fundamentos técnicos. O histórico Git regista a evolução da implementação.
+
+## Recursos
+
+- Three.js r160, incluindo OrbitControls e BufferGeometryUtils: licença MIT; carregado por jsDelivr na versão de desenvolvimento.
 - JavaScript, HTML e CSS; Python 3 para servir os ficheiros localmente.
-- Geometria, materiais e sinalização gerados por código no projeto.
-- Imagens e logótipos na pasta images: recursos de apresentação dos projetos e marcas representadas. A proveniência, permissões e licenças individuais devem ser confirmadas pelo autor antes da entrega.
+- Geometria, materiais e sinalização gerados por código com assistência de IA.
+- Imagens de apresentação: capturas de ecrã dos próprios projetos, fornecidas pelo autor. Não foram utilizados logótipos institucionais externos, segundo a confirmação do autor.
 
-## Verificações pendentes
-
-Confirmar o papel individual em Buddha Club, HuntRed, Help! e NextSeat, e a origem e licença de cada imagem e logótipo. Não se presume autorização de utilização.
+A autoria deste portefólio distingue-se da autoria dos projetos nele apresentados. O contributo individual em eventuais projetos de equipa deve ser identificado sem atribuir ao autor trabalho de outros participantes.
