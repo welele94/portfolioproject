@@ -12,7 +12,7 @@ A câmara fica a 1,68 m de altura e o visitante tem um raio de colisão de 0,32 
 
 Onde experimentar: vista aérea, seguida de exploração dos jardins, edifícios e zona logística.
 
-Toda a geometria do cenário é construída por código, combinando primitivas, materiais e funções reutilizáveis. Foi adotada a referência de uma unidade por metro virtual para manter proporções coerentes. Por exemplo, a fonte tem 5 m de diâmetro e os bancos têm assentos a cerca de 45 cm do chão.
+Toda da geometria foi construída por código, combinando primitivas, materiais e funções reutilizáveis. Foi adotada a referência de uma unidade por metro virtual para manter proporções coerentes. Por exemplo, a fonte tem 5 m de diâmetro e os bancos têm assentos a cerca de 45 cm do chão.
 
 As árvores usam troncos cilíndricos e copas baseadas em icosaedros. Uma segunda variante deforma os vértices para criar uma copa mais larga e irregular. Na revisão final, aumentei a subdivisão de 2 para 4 e suavizei as normais dos vértices coincidentes nas copas deformadas, reduzindo o aspeto facetado. A colisão fica limitada ao tronco. As sebes foram retiradas por apresentarem juntas visíveis e as árvores foram reposicionadas para evitar interferências com os carros e edifícios.
 
