@@ -135,7 +135,7 @@ function tree(x,z,scale=1,variant=0) {
     for(let i=0;i<pos.count;i++){const n=sums.get(key(i));normals.setXYZ(i,n.x,n.y,n.z);}
     normals.needsUpdate=true;canopy.geometry.computeBoundingSphere();
   }
-  canopy.position.set(x,trunkHeight+canopyRadius*.85,z);canopy.castShadow=true;scene.add(canopy);
+  canopy.position.set(x,trunkHeight+canopyRadius*(variant===1?.65:.85),z);canopy.castShadow=true;scene.add(canopy);
 }
 // Wooden wayfinding signs. Independent front/back textures avoid mirrored text.
 const signWood=exteriorMaterial('wood','#805b3b'),signPostWood=exteriorMaterial('wood','#67462d');
